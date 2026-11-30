@@ -7,7 +7,7 @@ import LeadPilotChronik, { LeadPilotTeaser } from './LeadPilotChronik';
 import { AnalysisBlock, RevenueBlock } from './Revenue';
 
 type MediaItem = { src: string; alt: string; caption: string; width?: number; height?: number; description?: string[] };
-type CaseMedia = { screenshots: MediaItem[]; diagram?: MediaItem; video?: { src: string; poster: string; subtitles: string; duration: number; captionsBurnedIn?: boolean } };
+type CaseMedia = { teaser?: MediaItem; screenshots: MediaItem[]; diagram?: MediaItem; video?: { src: string; poster: string; subtitles: string; duration: number; captionsBurnedIn?: boolean } };
 type MediaManifest = Record<string, CaseMedia>;
 function useMedia() {
   const [media, setMedia] = useState<MediaManifest>({});
@@ -40,8 +40,10 @@ function Header() {
       <button ref={trigger} className="menu-toggle" aria-label={open ? 'Menü schließen' : 'Menü öffnen'} aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button>
       <nav id="main-nav" className={open ? 'nav-open' : ''} aria-label="Hauptnavigation">
         <a href="/#arbeitsproben">Arbeitsproben</a>
+        <a href="/#demo">Demo</a>
         <a href="/#profil">Über mich</a>
         <NavLink to="/nachweise">Nachweise</NavLink>
+        <a href={profile.resume} target="_blank" rel="noreferrer">Lebenslauf</a>
         <a className="nav-contact" href="/#kontakt">Kontakt</a>
       </nav>
       {sheet && <p className="sheet-no" aria-label={`Seite ${Number(sheet.number)} von ${Number(sheet.total)}: ${sheet.label}`}><span>Blatt</span><strong>{sheet.number}</strong><span>/ {sheet.total}</span></p>}
@@ -67,7 +69,7 @@ function Contact() {
   return <section id="kontakt" className="contact-section">
     <div className="contact-copy">
       <h2>Gute Prozesse beginnen mit einem Gespräch.</h2>
-      <p>Du suchst jemanden, der Vertrieb aus der Praxis kennt und digitale Prozesse direkt im System umsetzt? Dann lass uns sprechen.</p>
+      <p>Sie suchen jemanden, der Vertrieb aus der Praxis kennt und digitale Prozesse direkt im System umsetzt? Dann sprechen wir.</p>
     </div>
     <div className="contact-actions">
       <a className="button on-red" href={`mailto:${profile.email}`}>Kontakt aufnehmen <ArrowUpRight size={18} aria-hidden="true" /></a>
@@ -94,45 +96,42 @@ const zones = [
   'Am Eingang: prüfen, zuordnen, Folgeaufgabe anlegen',
   'Vor dem Erstkontakt: Profile nach Kriterien priorisieren',
 ];
+const zoneShort = ['ganzer Funnel', 'Eingang der Leads', 'vor dem Erstkontakt'];
 
 function FunnelPlan() {
   const [active, setActive] = useState<number | null>(null);
-  const hover = (index: number | null) => ({ onMouseEnter: () => setActive(index), onMouseLeave: () => setActive(null), onFocus: () => setActive(index), onBlur: () => setActive(null) });
+  const hover = (index: number) => ({ onMouseEnter: () => setActive(index), onMouseLeave: () => setActive(null), onFocus: () => setActive(index), onBlur: () => setActive(null) });
+  const pos = (i: number, className: string) => <Link className={`bubble plan-pos ${className}`} to={`/cases/${cases[i].slug}`} aria-label={`Position ${cases[i].number}: ${cases[i].name} – ${zones[i]}`} {...hover(i)}>{cases[i].number}</Link>;
   return <div className={`plan ${active !== null ? `plan-active-${active + 1}` : ''}`}>
     <figure className="plan-figure">
-      <div className="plan-span" aria-hidden="true"><span className="bubble">01</span></div>
-      <div className="plan-body" aria-hidden="true">
-        <div className="plan-inflow"><span className="bubble">03</span><i /></div>
+      <div className="plan-span">{pos(0, 'plan-bubble-span')}</div>
+      <div className="plan-body">
+        <div className="plan-inflow">{pos(2, 'plan-bubble-inflow')}<i aria-hidden="true" /></div>
         <div className="plan-section">
-          <div className="plan-hatch" style={{ clipPath: `polygon(${outline.map(p => p.split(',').map(n => `${n}%`).join(' ')).join(',')})` }} />
-          <div className="plan-entry" style={{ height: `${stageHeights[0] * 100}%`, width: `${100 / funnel.length}%` }} />
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+          <div className="plan-hatch" aria-hidden="true" style={{ clipPath: `polygon(${outline.map(p => p.split(',').map(n => `${n}%`).join(' ')).join(',')})` }} />
+          <div className="plan-entry" aria-hidden="true" style={{ height: `${stageHeights[0] * 100}%`, width: `${100 / funnel.length}%` }} />
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false" aria-hidden="true">
             <polygon className="plan-outline" points={outline.join(' ')} pathLength={1} />
             {stageHeights.slice(1).map((h, i) => <line className="plan-joint" key={i} x1={((i + 1) / funnel.length) * 100} x2={((i + 1) / funnel.length) * 100} y1={50 - h * 50} y2={50 + h * 50} pathLength={1} />)}
             <line className="plan-axis" x1="-3" x2="103" y1="50" y2="50" />
           </svg>
-          <span className="bubble plan-bubble-entry">02</span>
+          {pos(1, 'plan-bubble-entry')}
         </div>
       </div>
       <ol className="plan-chain" aria-label="Sales Funnel 2025 im LeadPilot-Szenario">
         {funnel.map(step => <li key={step.stage}><span className="chain-stage">{step.stage}</span><strong>{step.value.toLocaleString('de-DE')}</strong><small>{step.rate ? <><span className="sr-only">Conversion zur Vorstufe: </span>{step.rate}</> : <span aria-hidden="true">Start</span>}</small></li>)}
       </ol>
-      <figcaption><strong>Schnitt A–A · Sales Funnel 2025</strong><span>Nicht maßstäblich. Zahlen aus dem LeadPilot-Szenario, einem fiktiven Unternehmen. Prozentwerte: Conversion zur Vorstufe.</span></figcaption>
+      <figcaption>
+        <strong>Schnitt A–A · Sales Funnel 2025</strong>
+        <span>Vom ersten Kontakt bis zum Neukunden. MQL: vom Marketing als interessiert eingestuft. SQL: vom Vertrieb als echte Verkaufschance angenommen. Zahlen aus dem LeadPilot-Szenario, einem fiktiven Unternehmen; Prozentwerte zeigen die Conversion zur Vorstufe.</span>
+        <p className="plan-key"><span>Positionen</span>{cases.map((project, i) => <span key={project.slug} className={active === i ? 'on' : ''}><b>{project.number}</b> {project.name} · {zoneShort[i]}</span>)}</p>
+      </figcaption>
     </figure>
-    <ol className="plan-legend" aria-label="Die drei Arbeitsproben im Funnel">
-      {cases.map((project, i) => <li key={project.slug} className={active === i ? 'on' : ''}>
-        <Link to={`/cases/${project.slug}`} {...hover(i)}>
-          <span className="bubble" aria-hidden="true">{project.number}</span>
-          <span className="legend-text"><strong>{project.name}</strong><span>{zones[i]}</span></span>
-          <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" />
-        </Link>
-      </li>)}
-    </ol>
   </div>;
 }
 
 function PositionRow({ project, media }: { project: CaseStudy; media?: CaseMedia }) {
-  const image = media?.screenshots[0];
+  const image = media?.teaser ?? media?.screenshots[0];
   return <article className="pos-row">
     <span className="bubble bubble-lg" aria-hidden="true">{project.number}</span>
     <div className="pos-text">
@@ -143,7 +142,8 @@ function PositionRow({ project, media }: { project: CaseStudy; media?: CaseMedia
       <Link to={`/cases/${project.slug}`} className="text-link" aria-label={`${project.name}: Arbeitsprobe ansehen`}>Arbeitsprobe ansehen <ArrowRight size={16} aria-hidden="true" /></Link>
     </div>
     <Link className="pos-view" to={`/cases/${project.slug}`} tabIndex={-1} aria-hidden="true">
-      {image ? <img src={image.src} alt="" loading="lazy" width="1440" height="1000" /> : <span className="pos-view-empty">{project.name}</span>}
+      <span className="pos-view-label"><span>Detail {project.number}</span><span>{image?.caption ?? 'Ausschnitt'}</span></span>
+      {image ? <img src={image.src} alt="" loading="lazy" width={image.width ?? 1440} height={image.height ?? 960} /> : <span className="pos-view-empty">{project.name}</span>}
     </Link>
   </article>;
 }
@@ -156,13 +156,6 @@ function Home() {
         <h1 tabIndex={-1}>Vertrieb kennen. Prozesse <em>weiterdenken.</em></h1>
         <p className="hero-description">Ich komme aus dem B2B-Vertrieb. Heute verbinde ich diese Erfahrung mit CRM, Daten und KI – und baue digitale Vertriebsprozesse in eigenen Praxisprojekten direkt nach.</p>
         <div className="hero-actions"><a className="button" href="#arbeitsproben">Arbeitsproben ansehen <ArrowDown size={17} aria-hidden="true" /></a><a className="button quiet" href={profile.resume} target="_blank" rel="noreferrer">Lebenslauf als PDF <ArrowUpRight size={17} aria-hidden="true" /></a></div>
-        <dl className="hero-person">
-          <div className="hero-portrait"><img src="/images/marc.webp" alt="Marc Pönisch" width="96" height="96" /></div>
-          <div><dt>Name</dt><dd>Marc Pönisch</dd></div>
-          <div><dt>Ort</dt><dd>Leipzig</dd></div>
-          <div><dt>Schwerpunkt</dt><dd>B2B-Vertrieb & CRM</dd></div>
-          <div><dt>Aktuell</dt><dd>Weiterbildung zum Digital Sales Manager</dd></div>
-        </dl>
       </div>
       <FunnelPlan />
     </section>
@@ -172,9 +165,9 @@ function Home() {
       <div className="pos-list">{cases.map(project => <PositionRow project={project} media={media[project.slug]} key={project.slug} />)}</div>
     </section>
 
-    <section className="detail-section" aria-label="Routing-Demo zum Ausprobieren">
+    <section id="demo" className="detail-section" aria-label="Routing-Demo zum Ausprobieren">
       <div className="detail-note">
-        <p className="drawing-title"><strong>Detail zu Position 02</strong><span>M 1:1 · läuft im Browser</span></p>
+        <p className="drawing-title"><strong>Live-Demo: Anfragen übergeben</strong><span>Position 02 · zum Ausprobieren im Browser</span></p>
         <p>Vier Testfälle zeigen die Verarbeitung derselben synthetischen Anfrage. Die Demo greift auf kein externes CRM zu.</p>
         <Link className="text-link" to="/cases/lead-routing">Zur vollständigen Routing-Arbeitsprobe <ArrowRight size={16} aria-hidden="true" /></Link>
       </div>

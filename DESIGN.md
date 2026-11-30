@@ -31,7 +31,7 @@ Die Seite ist ein Planblatt aus der Baustoff-Welt, aus der Marc kommt. Jede Rout
 - **Neubau-Rot** (`red`): Hauptaktion, Entscheidungen (Revisionsdreieck), aktive Zone in der Zeichnung, das Kontaktfeld als ganze Fläche.
 - **Markergelb** (`marker`): ausschließlich Hover, Auswahl und Textmarkierung.
 - **Grün** (`ok`): nur Statusquadrate und bestandene Prüfungen, immer mit Text.
-- LeadPilot-Flächen (dunkles Grün-Türkis) gehören zur Projektidentität und bleiben auf Chronik und Teaser begrenzt.
+- LeadPilot-Flächen (dunkles Grün-Türkis) gehören zur Projektidentität und bleiben auf die Chronik begrenzt. Der Teaser auf der Startseite zeigt das Logo auf Blattfläche, damit er die Arbeitsproben nicht überstrahlt.
 
 ## Typografie
 
@@ -46,7 +46,8 @@ Keine Rundungen außer Positionskreisen. Rahmen 1.5 px für Blatt, Schriftfelder
 
 ## Bausteine
 
-- **Positionskreis** (`.bubble`): Nummer einer Arbeitsprobe oder eines Abschnitts.
+- **Positionskreis** (`.bubble`): Nummer einer Arbeitsprobe oder eines Abschnitts. In der Funnel-Zeichnung sind die Kreise Links zu den Arbeitsproben; die Zeile „Positionen“ in der Bildunterschrift erklärt sie.
+- **Detail-Rahmen** (`.pos-view`): Ausschnitt aus der aktuellen Oberfläche in lesbarer Größe, mit Kopfzeile „Detail 0x“.
 - **Zeichnungstitel** (`.drawing-title`): Name mit Unterstrich, Zusatz darunter.
 - **Revisionsdreieck** (`.rev-mark`): markiert Entscheidungen.
 - **Schriftfeld**: Fußzeile jedes Blatts, Personenfeld im Einstieg, Metadaten der Case-Blätter.
