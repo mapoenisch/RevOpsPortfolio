@@ -11,7 +11,44 @@ permissions:
   contents: read
 
 jobs:
+  inhalte:
+    name: Inhalte aller Varianten identisch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - run: node scripts/inhalte-sync.mjs --pruefen
+
+  varianten:
+    name: Variante ${{ matrix.variante }} bauen
+    needs: inhalte
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [portfolio-mecha, portfolio-fable-alternative]
+    defaults:
+      run:
+        working-directory: ${{ matrix.variante }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ matrix.variante }}/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
   build:
+    needs: inhalte
     runs-on: ubuntu-latest
     defaults:
       run:

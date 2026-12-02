@@ -1,5 +1,12 @@
 {
   "leadpilot": {
+    "teaser": {
+      "src": "/media/leadpilot-detail.webp",
+      "alt": "",
+      "caption": "Funnel-Stufen · Ausschnitt 1:1",
+      "width": 600,
+      "height": 400
+    },
     "diagram": {
       "src": "/media/diagrams/leadpilot.svg",
       "alt": "LeadPilot-Architektur: React-Oberfläche, Datenadapter und Supabase mit getrennten historischen Daten, Simulation und Live-Kennzahlen.",
@@ -59,6 +66,13 @@
     }
   },
   "lead-routing": {
+    "teaser": {
+      "src": "/media/lead-routing-detail.webp",
+      "alt": "",
+      "caption": "Ergebnis eines Testfalls · Ausschnitt",
+      "width": 1140,
+      "height": 760
+    },
     "diagram": {
       "src": "/media/diagrams/lead-routing.svg",
       "alt": "Inbound-Routing: geschützter n8n-Webhook, Validierung und Dublettenprüfung im Gateway, HubSpot-Kontakt und verknüpfte Aufgabe mit gespeicherten Zwischenständen.",
@@ -89,6 +103,13 @@
     }
   },
   "ki-prospecting": {
+    "teaser": {
+      "src": "/media/ki-prospecting-detail.webp",
+      "alt": "",
+      "caption": "Bewertung im Detail · Ausschnitt",
+      "width": 930,
+      "height": 620
+    },
     "diagram": {
       "src": "/media/diagrams/ki-prospecting.svg",
       "alt": "KI-Prospecting: 50 synthetische Profile, lokale Vorfilterung ohne KI, regelbasierter Score, lokales Modell und validierter Kontaktentwurf ab 75 Punkten bei positiver KI-Relevanz.",

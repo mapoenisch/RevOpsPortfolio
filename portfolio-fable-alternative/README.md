@@ -1,6 +1,6 @@
 # Portfolio Marc Pönisch – Variante „Werkplan“
 
-Alternative Designvariante des Bewerbungsportfolios. Inhalte, Zahlen, Nachweise und Demos stammen unverändert aus dem Hauptportfolio (`~/Projekte/RevOpsPortfolio/gtm-portfolio`); neu ist nur die Gestaltung.
+Alternative Designvariante des Bewerbungsportfolios. Inhalte, Zahlen, Nachweise und Demos kommen aus dem gemeinsamen Ordner `../inhalte/` (siehe README im Repo-Root); neu ist nur die Gestaltung.
 
 ## Starten
 
@@ -15,6 +15,6 @@ npm run check    # Tests und Build
 - `src/App.tsx` – Seiten: Übersicht, drei Case-Blätter, Nachweise, Hinweise
 - `src/LeadPilotChronik.tsx` – Projektchronik
 - `src/Demos.tsx`, `demos/` – Routing- und Prospecting-Demo
-- `src/content.ts` – alle Texte und Zahlen
+- `src/content.ts` – alle Texte und Zahlen (gespiegelt aus `../inhalte/`, dort ändern)
 - `src/werkplan.css` – das gesamte Design
 - `DESIGN.md` – Designsystem dieser Variante
