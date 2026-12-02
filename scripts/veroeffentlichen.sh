@@ -49,8 +49,9 @@ BRANCH="variante/$VARIANTE-$(date +%Y%m%d-%H%M)"
 git -C "$KLON" checkout -q -b "$BRANCH"
 
 echo "› $VARIANTE nach $ZIEL_ORDNER/ kopieren"
-rsync -a --delete \
-  --exclude node_modules --exclude dist --exclude .env --exclude '.env.*' --include .env.example \
+# --delete-excluded: Ausschlüsse gelten nur für die Quelle; Reste alter Varianten im Ziel werden entfernt.
+rsync -a --delete --delete-excluded \
+  --include .env.example --exclude node_modules --exclude dist --exclude .env --exclude '.env.*' \
   --exclude .DS_Store --exclude 'evidence/private' --exclude 'evidence/browser' \
   --exclude 'video/quellen' --exclude 'video/parts' --exclude 'video/export' --exclude 'video/master' \
   --exclude 'demos/hubspot' --exclude cap-projekte \
