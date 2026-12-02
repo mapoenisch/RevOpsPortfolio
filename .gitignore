@@ -15,3 +15,6 @@ gtm-portfolio/work/
 **/video/quellen/
 **/video/parts/
 **/video/export/
+
+# Lokaler Klon von ma-poenisch-portfolio (scripts/veroeffentlichen.sh)
+.veroeffentlichen/

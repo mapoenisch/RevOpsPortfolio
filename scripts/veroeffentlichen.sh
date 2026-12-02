@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Kopiert eine Portfolio-Variante in das Veröffentlichungs-Repo ma-poenisch-portfolio
+# und öffnet dort einen Pull Request. Erst das Mergen des PRs macht sie live (Cloudflare).
+#
+#   scripts/veroeffentlichen.sh <variante>
+#   z. B. scripts/veroeffentlichen.sh portfolio-mecha
+#
+# Im Ziel-Repo liegt die Website immer im Ordner gtm-portfolio/, weil Cloudflare
+# von dort baut (wrangler.jsonc). Welche Variante gerade live ist, steht in
+# gtm-portfolio/VARIANTE.txt.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+VARIANTE="${1:-}"
+ZIEL_REPO="mapoenisch/ma-poenisch-portfolio"
+ZIEL_ORDNER="gtm-portfolio"
+KLON="$ROOT/.veroeffentlichen/ma-poenisch-portfolio"
+
+if [[ -z "$VARIANTE" || ! -f "$ROOT/$VARIANTE/package.json" ]]; then
+  echo "Aufruf: scripts/veroeffentlichen.sh <variante>"
+  echo "Verfügbare Varianten:"
+  for d in "$ROOT"/*/; do n="$(basename "$d")"; [[ "$n" != inhalte && -f "$d/package.json" ]] && echo "  - $n"; done
+  exit 1
+fi
+
+echo "› Inhalte prüfen"
+node "$ROOT/scripts/inhalte-sync.mjs" --pruefen
+
+if [[ -n "$(git -C "$ROOT" status --porcelain -- "$VARIANTE" inhalte)" ]]; then
+  echo "✗ $VARIANTE oder inhalte/ hat nicht committete Änderungen. Erst committen, dann veröffentlichen."
+  exit 1
+fi
+QUELL_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
+
+echo "› $VARIANTE bauen und testen"
+(cd "$ROOT/$VARIANTE" && npm ci --silent && npm test && npm run build)
+
+echo "› Veröffentlichungs-Repo holen"
+if [[ -d "$KLON/.git" ]]; then
+  git -C "$KLON" fetch -q origin
+  git -C "$KLON" checkout -q main
+  git -C "$KLON" reset -q --hard origin/main
+else
+  mkdir -p "$(dirname "$KLON")"
+  gh repo clone "$ZIEL_REPO" "$KLON" -- -q
+fi
+
+BRANCH="variante/$VARIANTE-$(date +%Y%m%d-%H%M)"
+git -C "$KLON" checkout -q -b "$BRANCH"
+
+echo "› $VARIANTE nach $ZIEL_ORDNER/ kopieren"
+# --delete-excluded: Ausschlüsse gelten nur für die Quelle; Reste alter Varianten im Ziel werden entfernt.
+rsync -a --delete --delete-excluded \
+  --include .env.example --exclude node_modules --exclude dist --exclude .env --exclude '.env.*' \
+  --exclude .DS_Store --exclude 'evidence/private' --exclude 'evidence/browser' \
+  --exclude 'video/quellen' --exclude 'video/parts' --exclude 'video/export' --exclude 'video/master' \
+  --exclude 'demos/hubspot' --exclude cap-projekte \
+  "$ROOT/$VARIANTE/" "$KLON/$ZIEL_ORDNER/"
+printf '%s\nQuelle: RevOpsPortfolio@%s\n' "$VARIANTE" "$QUELL_COMMIT" > "$KLON/$ZIEL_ORDNER/VARIANTE.txt"
+
+git -C "$KLON" add -A
+if git -C "$KLON" diff --cached --quiet; then
+  echo "✓ Keine Änderungen – $VARIANTE ist bereits genau so veröffentlicht."
+  exit 0
+fi
+git -C "$KLON" commit -q -m "Portfolio-Variante $VARIANTE veröffentlichen (RevOpsPortfolio@$QUELL_COMMIT)"
+git -C "$KLON" push -q -u origin "$BRANCH"
+
+gh pr create -R "$ZIEL_REPO" --base main --head "$BRANCH" \
+  --title "Variante $VARIANTE veröffentlichen" \
+  --body "Kopiert die Variante \`$VARIANTE\` aus RevOpsPortfolio@$QUELL_COMMIT nach \`$ZIEL_ORDNER/\`. Nach dem Merge baut Cloudflare die Seite neu."
+echo "✓ PR erstellt. Merge = live."
