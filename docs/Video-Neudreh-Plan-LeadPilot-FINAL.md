@@ -146,3 +146,24 @@ Sprechtempo der KI-Stimme ≈ 2,3 Wörter/s. **Der Sprechertext wird komplett ne
 3. **Supabase:** ~~Online-Dashboard~~ → lokales Supabase Studio (keine Zugangsdaten vorhanden), 2-s-Einschub mit neuer Tabellenzeile.
 4. **Stimme:** Marc erzeugt selbst in ElevenLabs; im Zweifel Umstieg auf API-Automatisierung (siehe 5.).
 5. **Bildschirmaufnahme:** erlaubt.
+
+---
+
+## Abschluss (05.12.2026)
+
+- **Stimme:** ElevenLabs „Franziska – Neutral & Trustworthy“, Stimmen-ID `NX39CipaoYitJ3sMwH5I`, Modell eleven_v4, Deutsch. Von Marc im ElevenLabs-Web erzeugt (API mit Bibliotheksstimmen braucht ein Bezahlabo).
+- **Endschnitt:** 2:30 min, 1080p, Untertitel als separate VTT (nicht eingebrannt), Lautheit −16 LUFS. Eingebaut in `inhalte/public/media/videos/leadpilot.{mp4,vtt}` + Poster.
+- **Werkstatt:** Remotion-Projekt `~/Projekte/LeadPilot-Video` nach Abnahme gelöscht (auf Marcs Wunsch). Das Projekt lag außerhalb dieses Repos, ohne dass Marc das angeordnet hatte – künftig nur nach Rückfrage außerhalb des Projektordners arbeiten.
+
+### Sprechertexte mit Audio-Tags (ElevenLabs)
+
+- **02-ausgangslage:** [calm] LeadPilot lag 2025 bei 411.840 Euro Jahresumsatz. Ziel waren 480.000. [short pause] [curious] Wo geht der Umsatz verloren?
+- **03-funnel:** Im Funnel werden aus 1.776 Leads am Ende 47 Neukunden. [short pause] Die größte Lücke liegt nicht am Anfang, [emphasized] sondern in der Testphase.
+- **04-hebel-testphase:** Von 264 Testversionen werden nur 47 zahlende Kunden [short pause] – 18 Prozent. [confident] Beim Ziel von 26 Prozent wären es rund 21 Kunden mehr.
+- **05-hebel-kundenbindung:** Hebel zwei ist die Kundenbindung. Fast die Hälfte der Kündigungen kommt von Kunden, die für LeadPilot zu klein sind. [short pause] [matter-of-fact] Das ist kein Service-Problem, sondern ein I-C-P-Problem.
+- **06-unit-economics:** [serious] Dazu rechnet sich die Akquise zu langsam: [short pause] 13 Monate Payback, L-T-V zu C-A-C 2,7 zu 1.
+- **07-simulation:** [thoughtful] Beide Hebel habe ich im Planmodell 2026 gegengerechnet. Die Testphase bringt 72.000 Euro [short pause] – weniger als die vollen 90.000, weil die Quote erst schrittweise steigt. Die Kundenbindung bringt 58.000. [short pause] [confident] Also zuerst die Testphase.
+- **08-dashboard-editor:** Damit das Team diese Hebel im Alltag sieht, baue ich im Dashboard-Editor einen Hebel-Monitor [short pause] – mit Schwellenwert für die Pipeline-Deckung: [curious] Reicht die Pipeline fürs Quartalsziel?
+- **09-live-daten:** Die Zahlen liegen in Supabase. Kommt ein neuer Abschluss, prüft N-eight-N das Signal und schreibt es ins Dashboard [short pause] – ohne Neuladen.
+- **10-alarm:** [serious] Fällt die Deckung unter 2,0, schlägt LeadPilot Alarm [short pause] – und das Team quittiert ihn, bevor das Quartal verloren ist.
+- **11-plan-2026:** [confident] Daraus folgt der Plan für 2026: fünf Hebel bis 620.000 Euro. [short pause] Die zwei größten liegen nach dem ersten Kontakt [short pause] – in der Testphase und in der Kundenbindung.
