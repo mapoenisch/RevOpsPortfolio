@@ -14,7 +14,7 @@ export type CaseAnalysis = {
 
 export type RevenueAnalysis = {
   intro: string; source: string;
-  funnel: { stage: string; value: number; rate?: string }[];
+  funnel: { stage: string; value: number; rate?: string; parallel?: boolean }[];
   kpis: { label: string; value: string; target: string }[];
   findings: { title: string; text: string }[];
   bridge: { start: number; target: number; drivers: { label: string; value: number; simulated?: number }[]; simulation?: string };
@@ -53,9 +53,9 @@ export const cases: CaseStudy[] = [
         { stage: 'Leads', value: 1776 },
         { stage: 'MQL', value: 516, rate: '29,1 %' },
         { stage: 'SQL', value: 192, rate: '37,2 %' },
-        { stage: 'Testversionen', value: 264, rate: 'inkl. Self-Service' },
-        { stage: 'Angebote', value: 108, rate: '56,3 % ab SQL' },
+        { stage: 'Angebote', value: 108, rate: '56,3 %' },
         { stage: 'Neukunden', value: 47, rate: '43,5 %' },
+        { stage: 'Testversionen', value: 264, rate: 'parallel', parallel: true },
       ],
       kpis: [
         { label: 'ARR', value: '411.840 €', target: 'Ziel 480.000 €' },

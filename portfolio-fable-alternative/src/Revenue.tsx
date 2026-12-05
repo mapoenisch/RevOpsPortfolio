@@ -10,7 +10,7 @@ export function RevenueBlock({ data }: { data: RevenueAnalysis }) {
     <p>{data.intro}</p>
 
     <div className="rv-panel"><div className="rv-panel-head"><h3>Der Funnel 2025</h3><span>Conversion zur Vorstufe</span></div>
-      <ol className="rv-funnel">{data.funnel.map(step => <li key={step.stage}><span className="rv-stage">{step.stage}</span><span className="rv-bar"><span style={{ width: `${Math.max(3, step.value / top * 100)}%` }} /></span><strong>{step.value.toLocaleString('de-DE')}</strong><small>{step.rate ?? '–'}</small></li>)}</ol>
+      <ol className="rv-funnel">{data.funnel.map(step => <li key={step.stage} className={step.parallel ? 'rv-side' : undefined}><span className="rv-stage">{step.stage}</span><span className="rv-bar"><span style={{ width: `${Math.max(3, step.value / top * 100)}%` }} /></span><strong>{step.value.toLocaleString('de-DE')}</strong><small>{step.rate ?? '–'}</small></li>)}</ol>
     </div>
 
     <div className="rv-kpis">{data.kpis.map(k => <div key={k.label}><span>{k.label}</span><strong>{k.value}</strong><small><span className="rv-miss">verfehlt</span> {k.target}</small></div>)}</div>
