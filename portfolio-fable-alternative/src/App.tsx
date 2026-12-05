@@ -80,7 +80,8 @@ function Contact() {
 }
 
 /* Schnitt durch den Funnel: Stufenhöhe nach Wurzel des Wertes, die Maßkette nennt die echten Zahlen. */
-const funnel = cases[0].revenue!.funnel;
+const funnel = cases[0].revenue!.funnel.filter(step => !step.parallel);
+const sideSteps = cases[0].revenue!.funnel.filter(step => step.parallel);
 const stageHeights = funnel.map(step => Math.sqrt(step.value / funnel[0].value));
 const outline = (() => {
   const top: string[] = []; const bottom: string[] = [];
@@ -124,6 +125,7 @@ function FunnelPlan() {
       <figcaption>
         <strong>Schnitt A–A · Sales Funnel 2025</strong>
         <span>Vom ersten Kontakt bis zum Neukunden. MQL: vom Marketing als interessiert eingestuft. SQL: vom Vertrieb als echte Verkaufschance angenommen. Zahlen aus dem LeadPilot-Szenario, einem fiktiven Unternehmen; Prozentwerte zeigen die Conversion zur Vorstufe.</span>
+        {sideSteps.map(step => <span key={step.stage} className="plan-side"><b>Nebenzweig · {step.stage} {step.value.toLocaleString('de-DE')}</b> inkl. Self-Service; läuft parallel zum Funnel und ist keine Stufe nach SQL.</span>)}
         <p className="plan-key"><span>Positionen</span>{cases.map((project, i) => <span key={project.slug} className={active === i ? 'on' : ''}><b>{project.number}</b> {project.name} · {zoneShort[i]}</span>)}</p>
       </figcaption>
     </figure>
