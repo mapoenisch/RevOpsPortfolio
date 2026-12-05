@@ -61,8 +61,8 @@
       "src": "/media/videos/leadpilot.mp4",
       "poster": "/media/videos/leadpilot-poster.webp",
       "subtitles": "/media/videos/leadpilot.vtt",
-      "duration": 93,
-      "captionsBurnedIn": true
+      "duration": 150,
+      "captionsBurnedIn": false
     }
   },
   "lead-routing": {

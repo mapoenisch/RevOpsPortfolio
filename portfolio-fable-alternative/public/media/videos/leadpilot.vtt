@@ -1,25 +1,123 @@
 WEBVTT
 
-00:00.400 --> 00:11.190
-LeadPilot lag 2025 bei 411.840 Euro Jahresumsatz, deutlich unter Plan. Die Frage: Wo geht der Umsatz verloren?
+1
+00:00:09.177 --> 00:00:15.527
+LeadPilot lag 2025 bei
+411.840 Euro Jahresumsatz.
 
-00:12.000 --> 00:21.140
-Im Funnel wird aus 1.776 Leads am Ende 47 Neukunden. Die Lücke liegt aber nicht am Anfang, sondern in der Testphase.
+2
+00:00:15.577 --> 00:00:20.824
+Ziel waren 480.000.
+Wo geht der Umsatz verloren?
 
-00:24.000 --> 00:30.290
-Nur 18 Prozent der Testkunden zahlen. Acht Punkte mehr wären rund 21 Kunden zusätzlich.
+3
+00:00:21.520 --> 00:00:28.500
+Im Funnel werden aus 1.776
+Leads am Ende 47 Neukunden.
 
-00:34.000 --> 00:42.880
-Der zweite Hebel ist Kundenbindung. Gekündigt haben fast nur Kleinstkunden. Das ist kein Service-Problem, sondern ein ICP-Problem.
+4
+00:00:28.550 --> 00:00:32.683
+Die größte Lücke liegt nicht am Anfang,
+sondern in der Testphase.
 
-00:43.500 --> 00:52.610
-Dazu rechnet sich die Akquise zu langsam: 13 Monate Payback, LTV zu CAC 2,7 zu 1.
+5
+00:00:33.413 --> 00:00:40.033
+Von 264 Testversionen werden nur
+47 zahlende Kunden – 18 Prozent.
 
-00:59.000 --> 01:08.980
-Beide Hebel habe ich in der Simulation gegengerechnet: 30 Tage, je ein Szenario. Trial bringt fast 28.000 Euro, Churn gut 20.000.
+6
+00:00:40.083 --> 00:00:44.594
+Beim Ziel von 26 Prozent
+wären es rund 21 Kunden mehr.
 
-01:09.567 --> 01:16.827
-Die Zahlen kommen nicht aus einer Folie. Sie liegen in Supabase, und n8n spielt neue Werte live ins Dashboard.
+7
+00:00:45.960 --> 00:00:48.420
+Hebel zwei ist die Kundenbindung.
 
-01:25.833 --> 01:32.933
-Daraus ergibt sich der Plan für 2026: fünf Hebel, die zwei größten nach dem ersten Kontakt.
+8
+00:00:48.470 --> 00:00:53.080
+Fast die Hälfte der Kündigungen kommt von
+Kunden, die für LeadPilot zu klein sind.
+
+9
+00:00:53.130 --> 00:00:57.501
+Das ist kein Service-Problem,
+sondern ein ICP-Problem.
+
+10
+00:00:58.267 --> 00:01:06.476
+Dazu rechnet sich die Akquise zu langsam:
+13 Monate Payback, LTV zu CAC 2,7 zu 1.
+
+11
+00:01:07.603 --> 00:01:12.033
+Beide Hebel habe ich im
+Planmodell 2026 gegengerechnet.
+
+12
+00:01:12.083 --> 00:01:15.228
+Die Testphase bringt 72.000 Euro
+
+13
+00:01:15.278 --> 00:01:20.033
+– weniger als die vollen 90.000,
+weil die Quote erst schrittweise steigt.
+
+14
+00:01:20.083 --> 00:01:25.273
+Die Kundenbindung bringt 58.000.
+Also zuerst die Testphase.
+
+15
+00:01:26.810 --> 00:01:29.390
+Damit das Team diese
+Hebel im Alltag sieht,
+
+16
+00:01:29.440 --> 00:01:32.110
+baue ich im Dashboard-Editor
+einen Hebel-Monitor
+
+17
+00:01:32.160 --> 00:01:37.748
+– mit Schwellenwert für die Pipeline-Deckung:
+Reicht die Pipeline fürs Quartalsziel?
+
+18
+00:01:42.397 --> 00:01:44.557
+Die Zahlen liegen in Supabase.
+
+19
+00:01:44.607 --> 00:01:48.942
+Kommt ein neuer Abschluss, prüft n8n das
+Signal und schreibt es ins Dashboard
+
+20
+00:01:48.992 --> 00:01:50.911
+– ohne Neuladen.
+
+21
+00:01:58.453 --> 00:02:00.873
+Fällt die Deckung unter 2,0,
+schlägt LeadPilot Alarm
+
+22
+00:02:00.923 --> 00:02:06.011
+– und das Team quittiert ihn,
+bevor das Quartal verloren ist.
+
+23
+00:02:08.610 --> 00:02:15.580
+Daraus folgt der Plan für 2026:
+fünf Hebel bis 620.000 Euro.
+
+24
+00:02:15.630 --> 00:02:18.550
+Die zwei größten liegen
+nach dem ersten Kontakt
+
+25
+00:02:18.600 --> 00:02:21.637
+– in der Testphase und
+in der Kundenbindung.
+
