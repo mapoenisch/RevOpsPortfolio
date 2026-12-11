@@ -19,14 +19,10 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const QUELLE = join(ROOT, 'inhalte');
 
 // Was gemeinsam ist. Neue gemeinsame Inhalte hier eintragen.
+// Achtung: public/ steht bewusst NICHT hier – jede Variante liest die statischen
+// Dateien über `publicDir` direkt aus inhalte/public (siehe vite.config.ts).
 export const GEMEINSAM = [
   'src/content.ts',
-  'public/data',
-  'public/downloads',
-  'public/images',
-  'public/leadpilot',
-  'public/media',
-  'public/nachweise',
   'demos/prospecting',
   'demos/routing',
 ];

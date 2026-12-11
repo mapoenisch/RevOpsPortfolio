@@ -47,7 +47,7 @@ try {
   await page.getByLabel('Testfall',{exact:true}).selectOption('error');
   await page.getByRole('button',{name:'Anfrage prüfen'}).click();
   await page.getByText('Zwischenstand gesichert',{exact:true}).waitFor();
-  const media=JSON.parse(await readFile(`${root}public/data/media.json`,'utf8'));
+  const media=JSON.parse(await readFile(`${root}../inhalte/public/data/media.json`,'utf8'));
   console.log('Routing geprüft; Diagramme prüfen');
   for(const slug of ['leadpilot','lead-routing','ki-prospecting']) {
     const diagram=media[slug].diagram;assert.ok(diagram,slug+': Diagramm vorhanden');

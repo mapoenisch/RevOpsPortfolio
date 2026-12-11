@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = Path('/Users/marcpoenisch/Projekte/LeadPilot - Eine fiktive Geschäftsidee/LeadPilot - Unternehmensdaten-Projekt Kontext/LeadPilot_Unternehmens_Dashboard.html')
-ASSETS = ROOT/'public/leadpilot/assets'
+ASSETS = ROOT/'../inhalte/public/leadpilot/assets'
 EVIDENCE = ROOT/'evidence/leadpilot'
 TOKEN = secrets.token_urlsafe(32)
 NAMES = {'location':'standort-v25','profile':'profil-v25','legacy_location':'standort-frueher','legacy_profile':'profil-frueher'}

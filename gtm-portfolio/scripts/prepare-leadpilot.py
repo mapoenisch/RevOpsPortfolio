@@ -12,7 +12,7 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 LP = Path('/Users/marcpoenisch/Projekte/LeadPilot - Eine fiktive Geschäftsidee')
 DBA = Path('/Users/marcpoenisch/Documents/DBA Batch 8')
-MEDIA = ROOT/'public/leadpilot/assets'
+MEDIA = ROOT/'../inhalte/public/leadpilot/assets'
 EVIDENCE = ROOT/'evidence/leadpilot'
 EXPO = LP/'Marketing/LeadPilot-Expo-Marketingpaket'
 MARKETING = LP/'Marketing'

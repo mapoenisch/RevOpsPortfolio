@@ -96,7 +96,7 @@ try {
   await page.getByRole('button',{name:'Anfrage prüfen'}).click();
   await page.getByText('Übergabe unvollständig',{exact:true}).waitFor();
   console.log('Diagramme und Downloads prüfen');
-  const media=JSON.parse(await readFile(`${root}public/data/media.json`,'utf8'));
+  const media=JSON.parse(await readFile(`${root}../inhalte/public/data/media.json`,'utf8'));
   for(const slug of ['leadpilot','lead-routing','ki-prospecting']) {
     const diagram=media[slug].diagram;assert.ok(diagram,slug+': Diagramm vorhanden');
     await page.goto(base+`/cases/${slug}`);

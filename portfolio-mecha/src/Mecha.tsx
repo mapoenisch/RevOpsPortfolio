@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, FileText, Menu, X } from 'lucide-react';
 import { cases, certificates, profile } from './content';
-import media from '../public/data/media.json';
+import media from '../../inhalte/public/data/media.json';
 import MpSculpture from './MpSculpture';
 
 const anchors = [

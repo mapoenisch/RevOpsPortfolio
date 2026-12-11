@@ -20,20 +20,20 @@ const selections = [
   ['business-analyse.pdf', /Abschlusszertifikat_Grundwissen Business-Analyse.*\.pdf$/],
   ['demandbase-marketing-operations.pdf', /marketing-operations-it-administrator-Badge.*\.pdf$/],
 ];
-await Promise.all(['public/images','public/nachweise','public/downloads','evidence'].map(p=>mkdir(`${root}${p}`,{recursive:true})));
+await Promise.all(['../inhalte/public/images','../inhalte/public/nachweise','../inhalte/public/downloads','evidence'].map(p=>mkdir(`${root}${p}`,{recursive:true})));
 const manifest = [];
 for (const [target, pattern] of selections) {
   const matches = available.filter(p => pattern.test(p));
   if(matches.length !== 1) throw new Error(`Quelle für ${target} nicht eindeutig: ${matches.length}`);
-  const source = matches[0]; const destination = `${root}public/nachweise/${target}`;
+  const source = matches[0]; const destination = `${root}../inhalte/public/nachweise/${target}`;
   await copyFile(source, destination);
   const original = await readFile(source); const copied = await readFile(destination);
   const sha = data => createHash('sha256').update(data).digest('hex');
   if(sha(original) !== sha(copied)) throw new Error('COPY_MISMATCH');
-  manifest.push({ source, target: `public/nachweise/${target}`, sha256: sha(copied), verified: true, check: 'Originalinhalt visuell bzw. per PDF-Text geprüft; Kopie bytegleich.' });
+  manifest.push({ source, target: `../inhalte/public/nachweise/${target}`, sha256: sha(copied), verified: true, check: 'Originalinhalt visuell bzw. per PDF-Text geprüft; Kopie bytegleich.' });
 }
 const portrait = fileURLToPath(new URL('../../Untitled Project Kopie.png', import.meta.url));
-await sharp(portrait).webp({quality:92}).toFile(`${root}public/images/marc.webp`);
-await copyFile(`${root}demos/routing/workflow.n8n.json`, `${root}public/downloads/lead-routing.n8n.json`);
+await sharp(portrait).webp({quality:92}).toFile(`${root}../inhalte/public/images/marc.webp`);
+await copyFile(`${root}demos/routing/workflow.n8n.json`, `${root}../inhalte/public/downloads/lead-routing.n8n.json`);
 await writeFile(`${root}evidence/asset-sources.json`, JSON.stringify({ generatedAt: new Date().toISOString(), portrait: { source: portrait, transformation: 'Unverändertes Motiv, WebP-Konvertierung' }, certificates: manifest }, null, 2));
 console.log(`${manifest.length} Originalnachweise bytegleich kopiert; Bewerbungsfoto konvertiert; n8n-Export bereitgestellt.`);

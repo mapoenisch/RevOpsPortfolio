@@ -5,7 +5,7 @@ const require = createRequire('/Users/marcpoenisch/Projekte/RevOpsPortfolio/gtm-
 const sharp = require('sharp'); const { chromium } = require('playwright');
 const K = '/Users/marcpoenisch/Projekte/LeadPilot - Eine fiktive Geschäftsidee/LeadPilot - Unternehmensdaten-Projekt Kontext/';
 const M = '/Users/marcpoenisch/Projekte/LeadPilot - Eine fiktive Geschäftsidee/Marketing/';
-const out = '/Users/marcpoenisch/Projekte/RevOpsPortfolio/gtm-portfolio/public/leadpilot/assets/docs/';
+const out = '/Users/marcpoenisch/Projekte/RevOpsPortfolio/inhalte/public/leadpilot/assets/docs/';
 const docs = [
   ['icp', K+'LeadPilot - ICP.pdf'], ['buyer-persona', K+'LeadPilot - Buyer Persona.md'],
   ['strategische-analyse', K+'LeadPilot - Strategische Analyse & Zielgruppenpriorisierung.md'],

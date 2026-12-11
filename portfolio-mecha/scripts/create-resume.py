@@ -7,7 +7,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
 root = Path(__file__).resolve().parent.parent
-output = root / 'public/downloads/Marc-Poenisch-Lebenslauf.pdf'
+output = root / '../inhalte/public/downloads/Marc-Poenisch-Lebenslauf.pdf'
 output.parent.mkdir(parents=True, exist_ok=True)
 font_dir = Path('/System/Library/Fonts/Supplemental')
 pdfmetrics.registerFont(TTFont('CV', str(font_dir/'Arial.ttf')))

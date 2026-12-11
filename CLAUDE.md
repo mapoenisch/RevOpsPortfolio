@@ -4,8 +4,8 @@ Dieses Repo enthält mehrere Designvarianten derselben Portfolio-Website (jeder 
 
 ## Inhalte müssen in allen Varianten identisch sein
 
-- Gemeinsame Inhalte (Texte/Zahlen in `content.ts`, Lebenslauf, Nachweise, Bilder, Videos, Daten, Demos) **nur in `inhalte/` ändern**, danach `node scripts/inhalte-sync.mjs` ausführen und alle Varianten gemeinsam committen.
-- Niemals `<variante>/src/content.ts` oder gespiegelte Ordner unter `<variante>/public/` bzw. `<variante>/demos/` direkt bearbeiten. Liste der gespiegelten Pfade: `GEMEINSAM` in `scripts/inhalte-sync.mjs`.
+- Gemeinsame Inhalte **nur in `inhalte/` ändern**. Statische Dateien (Lebenslauf, Nachweise, Bilder, Videos, Daten) liegen ausschließlich in `inhalte/public/` und werden von jeder Variante direkt über `publicDir` (siehe `vite.config.ts`) gelesen – niemals einen `<variante>/public/`-Ordner anlegen.
+- Für `content.ts` und `demos/` nach der Änderung `node scripts/inhalte-sync.mjs` ausführen und alle Varianten gemeinsam committen. Niemals `<variante>/src/content.ts` oder `<variante>/demos/` direkt bearbeiten. Liste der gespiegelten Pfade: `GEMEINSAM` in `scripts/inhalte-sync.mjs`.
 - Inhaltliche Texte, die fest in Komponenten stehen (`App.tsx`, `Demos.tsx`, `LeadPilotChronik.tsx`, `Revenue.tsx`, `Mecha.tsx` …), in **jeder** Variante gleich ändern. Besser: den Text nach `inhalte/src/content.ts` verschieben.
 - Vor dem Abschluss immer `node scripts/inhalte-sync.mjs --pruefen` laufen lassen.
 

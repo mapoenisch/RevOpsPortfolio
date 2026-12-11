@@ -20,16 +20,18 @@ Alle gemeinsamen Inhalte liegen in **`inhalte/`**:
 - `inhalte/public/` – Lebenslauf, Nachweise, Bilder, Videos, Daten
 - `inhalte/demos/` – Routing- und Prospecting-Demo
 
+`inhalte/public/` existiert nur **einmal**: Jede Variante liest die statischen Dateien über `publicDir` in ihrer `vite.config.ts` direkt aus `inhalte/public` (es gibt bewusst keinen `<variante>/public`-Ordner mehr). `content.ts` und `demos/` werden dagegen in die Varianten gespiegelt.
+
 **Ablauf bei einer Inhaltsänderung:**
 
 ```bash
-# 1. Änderung in inhalte/ machen, dann in alle Varianten kopieren:
+# 1. Änderung in inhalte/ machen, dann content.ts und demos/ verteilen:
 node scripts/inhalte-sync.mjs
 # 2. Prüfen, ob alles identisch ist (läuft auch automatisch in GitHub):
 node scripts/inhalte-sync.mjs --pruefen
 ```
 
-Nie direkt in `<variante>/src/content.ts` oder `<variante>/public/…` ändern – der nächste Sync überschreibt das, und die Prüfung in GitHub schlägt fehl.
+Nie direkt in `<variante>/src/content.ts` oder `<variante>/demos/…` ändern – der nächste Sync überschreibt das, und die Prüfung in GitHub schlägt fehl. Statische Dateien (Medien, Nachweise, PDFs) immer direkt in `inhalte/public/` ändern; sie werden nicht kopiert.
 
 Texte, die noch fest in Komponenten stehen (z. B. `Demos.tsx`, `App.tsx`), werden nicht automatisch gespiegelt. Wer dort Inhalt ändert, ändert ihn in allen Varianten.
 

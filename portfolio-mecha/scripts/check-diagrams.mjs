@@ -8,7 +8,7 @@ const sources = [
   ['lead-routing','../Diagramm zu Case Study 2/Case Study 2- Inbound Lead-Routing (n8n + HubSpot).svg'],
   ['ki-prospecting','../Diagramm zu Case Study 3/Case Study 3- Mehrstufiges KI-Prospecting & Scoring.svg'],
 ];
-const media = JSON.parse(await readFile('public/data/media.json','utf8'));
+const media = JSON.parse(await readFile('../inhalte/public/data/media.json','utf8'));
 await mkdir('evidence/diagrams',{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const results=[];

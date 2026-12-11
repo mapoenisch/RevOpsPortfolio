@@ -56,6 +56,9 @@ rsync -a --delete --delete-excluded \
   --exclude 'video/quellen' --exclude 'video/parts' --exclude 'video/export' --exclude 'video/master' \
   --exclude 'demos/hubspot' --exclude cap-projekte \
   "$ROOT/$VARIANTE/" "$KLON/$ZIEL_ORDNER/"
+# Die statischen Medien liegen nur noch in inhalte/public; die Variante liest sie
+# zur Build-Zeit über publicDir aus ../inhalte/public. Also mit ins Ziel-Repo kopieren.
+rsync -a --delete --exclude .DS_Store "$ROOT/inhalte/public/" "$KLON/inhalte/public/"
 printf '%s\nQuelle: RevOpsPortfolio@%s\n' "$VARIANTE" "$QUELL_COMMIT" > "$KLON/$ZIEL_ORDNER/VARIANTE.txt"
 
 git -C "$KLON" add -A

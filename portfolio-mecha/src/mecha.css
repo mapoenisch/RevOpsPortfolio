@@ -1,8 +1,8 @@
 /* Mecha reference: fixed 1/3 sidebar, Flecha editorial type, hairlines,
    asymmetric media, white canvas and maroon contact action. Portfolio data
    and all detailed case routes remain the owning source of the content. */
-@font-face{font-family:Mecha Sans;src:url('/fonts/mecha-sans.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
-@font-face{font-family:Mecha Serif;src:url('/fonts/mecha-serif.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Mecha Sans;src:url('./assets/fonts/mecha-sans.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:Mecha Serif;src:url('./assets/fonts/mecha-serif.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
 :root{--ink:#262933;--muted:#62636b;--line:#dcdcdf;--blue:#921942;--blue-soft:#f6edf0;--paper:#fff;--radius:0px;--mecha-sidebar:33.333333%;--mecha-gutter:28px;font-family:Mecha Sans,Arial,sans-serif;background:#fff;color:var(--ink)}
 html{scroll-padding-top:85px}body{background:#fff}::selection{background:#921942;color:#fff}a:hover{color:#921942}:focus-visible{outline:2px solid #921942;outline-offset:5px;border-radius:0}
 .mecha-site{font-family:Mecha Sans,Arial,sans-serif;font-weight:400}.mecha-site h1,.mecha-site h2{font-family:Mecha Serif,Georgia,serif;font-weight:400;letter-spacing:-.045em;line-height:.98}.mecha-site h3{font-family:Mecha Sans,Arial,sans-serif;font-weight:400}.mecha-site p{color:var(--muted)}
