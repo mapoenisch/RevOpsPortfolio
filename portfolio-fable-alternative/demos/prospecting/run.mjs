@@ -1,9 +1,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { profiles } from './fixtures.mjs';
 import { scoreProfile, validateAiResponse, validateOpener } from './core.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+// Die Varianten liefern inhalte/public als publicDir aus. Ein Lauf aus <variante>/demos würde sonst
+// in ein nicht ausgeliefertes <variante>/public schreiben – deshalb immer nach inhalte/public.
+const sharedRoot = basename(root) === 'inhalte' ? root : join(root, '..', 'inhalte');
 try { process.loadEnvFile(`${root}.env.local`); } catch {}
 const model = process.env.OLLAMA_MODEL || 'qwen3:1.7b';
 const base = process.env.OLLAMA_URL || 'http://127.0.0.1:11435';
@@ -51,7 +55,7 @@ for (const profile of profiles) {
   if (!rulesOnly) console.log(`${profile.id}: ${result.score} Punkte; KI=${result.aiStatus}`);
 }
 const report = { generatedAt: new Date().toISOString(), dataset: '50 synthetische Testprofile, Version 1', status: rulesOnly ? 'rules-verified' : stats.aiErrors === 0 && stats.aiValid === stats.eligible ? 'local-ai-verified' : 'ai-partial', model: rulesOnly ? null : model, cloudModel: cloud ? process.env.OPENAI_MODEL : null, durationMs: Date.now() - started, stats, results, limitations: ['Regelbasierte Priorisierung, keine Erfolgsprognose.', 'Alle Profile sind erfunden. Keine LinkedIn-Abfrage.', 'KI-Antworten sind strukturell geprüft; fachliche Qualität muss geprüft werden.', 'Es wird keine Nachricht versandt.'] };
-await mkdir(`${root}public/data`, { recursive: true });
-await writeFile(`${root}public/data/prospecting-report.json`, JSON.stringify(report, null, 2));
+await mkdir(join(sharedRoot, 'public/data'), { recursive: true });
+await writeFile(join(sharedRoot, 'public/data/prospecting-report.json'), JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ status: report.status, durationMs: report.durationMs, stats }, null, 2));
 if (!rulesOnly && stats.aiErrors) process.exitCode = 1;
