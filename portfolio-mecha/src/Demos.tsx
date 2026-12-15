@@ -59,23 +59,40 @@ export function ProspectingDemo() {
   const current = rows.find(r => r.profile.id === selected)!;
   const ai = report?.results.find(r => r.profile.id === selected);
   const comparison = ['LP-P003', 'LP-P004'].map(id => ({ row: rows.find(r => r.profile.id === id)!, entry: report?.results.find(r => r.profile.id === id) }));
-  const comparisonReady = comparison.every(item => item.entry);
-  const reportField = (entry: (typeof comparison)[number]['entry'], text: string) => reportStatus === 'loading' ? 'Laufbericht wird geladen …' : entry ? text : 'Laufbericht nicht verfügbar.';
+  const comparisonQuestion = comparison.every(item => item.entry?.ai?.relevant) && comparison.filter(item => item.entry?.opener).length === 1 ? 'Beide Profile hält die KI für relevant. Warum bekommt nur eines einen Kontaktentwurf?' : 'Was entscheidet die Schwelle von 75 Punkten?';
+  const reportField = (entry: (typeof comparison)[number]['entry'], text: string) => reportStatus === 'loading' ? 'Laufbericht wird geladen …' : reportStatus === 'error' || !entry ? 'Laufbericht nicht verfügbar.' : text;
+  const aiText = (entry: (typeof comparison)[number]['entry']) => entry?.ai ? (entry.ai.relevant ? 'Relevant' : 'Nicht relevant') : entry?.aiStatus === 'error' ? 'KI-Einschätzung fehlgeschlagen' : entry?.aiStatus === 'not-run' ? 'KI-Einschätzung nicht ausgeführt' : entry?.aiStatus === 'prefiltered' ? 'Vor dem Modellaufruf ausgesondert' : 'Keine KI-Einschätzung im Lauf';
+  const draftText = (entry: (typeof comparison)[number]['entry']) => entry?.opener ? 'Kontaktentwurf vorhanden · nicht versandt' : entry?.ai ? 'Kein Kontaktentwurf' : 'Kein Entwurf · keine KI-Einschätzung';
+  const comparisonSummary = (() => {
+    if (reportStatus === 'loading') return 'Laufbericht wird geladen …';
+    if (reportStatus === 'error' || comparison.some(item => !item.entry)) return 'Laufbericht nicht verfügbar.';
+    if (comparison.some(item => !item.entry!.ai)) {
+      const statuses = comparison.map(item => item.entry!.aiStatus);
+      if (statuses.includes('error')) return 'Die KI-Einschätzung ist für mindestens ein Profil fehlgeschlagen.';
+      if (statuses.every(status => status === 'not-run' || status === 'prefiltered')) return 'Die KI-Einschätzung wurde im gespeicherten Lauf für mindestens ein Profil nicht ausgeführt.';
+      return 'Für mindestens ein Profil enthält der gespeicherte Lauf keine KI-Einschätzung.';
+    }
+    const relevant = comparison.filter(item => item.entry!.ai!.relevant);
+    const drafted = comparison.filter(item => item.entry!.opener);
+    const relevanz = relevant.length === 2 ? 'Im gespeicherten Lauf stuft die KI beide Profile als relevant ein.' : relevant.length === 0 ? 'Im gespeicherten Lauf stuft die KI keines der beiden Profile als relevant ein.' : `Im gespeicherten Lauf stuft die KI nur ${relevant[0].row.profile.company} als relevant ein.`;
+    const entwurf = drafted.length === 1 ? `Nur ${drafted[0].row.profile.company} erreicht die Schwelle von 75 Punkten und erhält einen Kontaktentwurf.` : drafted.length === 2 ? 'Beide erreichen die Schwelle von 75 Punkten und erhalten einen Kontaktentwurf.' : 'Keines der beiden Profile erhält einen Kontaktentwurf.';
+    return `${relevanz} ${entwurf}`;
+  })();
   return <div className="prospecting-demo">
     <div className="demo-toolbar"><span className="tiny-label"><span className="live-dot" /> Nachvollziehbare Priorisierung</span><span className="mono">CASE 03</span></div>
     <div className="score-summary"><div><strong>50</strong><span>Testprofile</span></div><div><strong>6</strong><span>Kriterien</span></div><div><strong>75</strong><span>Punkte als Schwelle</span></div></div>
     <div className="score-compare">
-      <div className="score-compare-intro"><p>{comparisonReady ? 'Beide Profile hält die KI für relevant. Warum bekommt nur eines einen Kontaktentwurf?' : 'Was entscheidet die Schwelle von 75 Punkten?'}</p><button type="button" className="button blue" aria-expanded={compareOpen} aria-controls="prospect-compare" onClick={() => setCompareOpen(open => !open)}>Bewertung vergleichen <ChevronDown size={16} aria-hidden="true" /></button></div>
+      <div className="score-compare-intro"><p>{comparisonQuestion}</p><button type="button" className="button blue" aria-expanded={compareOpen} aria-controls="prospect-compare" onClick={() => setCompareOpen(open => !open)}>Bewertung vergleichen <ChevronDown size={16} aria-hidden="true" /></button></div>
       <div id="prospect-compare" className="score-compare-body" hidden={!compareOpen}>
         <p className="score-compare-note">Synthetische Testprofile · Punkte aus festen Regeln, KI-Einschätzung aus dem gespeicherten Laufbericht.</p>
         <div className="score-compare-grid">{comparison.map(({ row, entry }) => <article key={row.profile.id} className="score-compare-card">
           <header><strong>{row.profile.company}</strong><span>{row.profile.id}</span></header>
           <p className="score-compare-total">{row.score}<span>/ 100</span></p>
           <ul className="criteria">{row.criteria.map((c: { id: string; label: string; max: number; points: number }) => <li key={c.id}><span>{c.label}</span><strong>{c.points}<span>/{c.max}</span></strong></li>)}</ul>
-          <dl className="score-compare-facts"><div><dt>KI-Einschätzung</dt><dd>{reportField(entry, entry?.ai?.relevant ? 'Relevant' : 'Nicht relevant')}</dd></div><div><dt>Ergebnis im gespeicherten Lauf</dt><dd>{reportField(entry, entry?.opener ? 'Kontaktentwurf vorhanden · nicht versandt' : 'Kein Kontaktentwurf')}</dd></div></dl>
+          <dl className="score-compare-facts"><div><dt>KI-Einschätzung</dt><dd>{reportField(entry, aiText(entry))}</dd></div><div><dt>Ergebnis im gespeicherten Lauf</dt><dd>{reportField(entry, draftText(entry))}</dd></div></dl>
         </article>)}</div>
         <p className="score-compare-threshold">Entscheidungsschwelle: <strong>75 Punkte</strong> und eine positive KI-Relevanz.</p>
-        <p className="score-compare-summary">{comparisonReady ? 'Im gespeicherten Lauf stuft die KI beide Profile als relevant ein. Nur Testunternehmen 04 erreicht die Schwelle von 75 Punkten und erhält einen Kontaktentwurf.' : reportStatus === 'loading' ? 'Laufbericht wird geladen …' : 'Laufbericht nicht verfügbar.'}</p>
+        <p className="score-compare-summary">{comparisonSummary}</p>
       </div>
     </div>
     <div className="score-tools"><label className="search-label"><Search size={17} /><span className="sr-only">Testprofile durchsuchen</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Testfirma oder Rolle suchen" /></label><label><span className="sr-only">Profile filtern</span><select value={filter} onChange={e => setFilter(e.target.value)}><option value="all">Alle Profile</option><option value="priority">Priorisiert · ab 75</option><option value="excluded">Ausgesondert</option></select></label></div>
