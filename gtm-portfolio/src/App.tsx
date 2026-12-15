@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Download, ExternalLink, FileText, Layers3, Mail, Menu, Plus, X } from 'lucide-react';
-import { cases, certificates, profile, type CaseStudy } from './content';
+import { cases, certificates, profile, type CaseStudy, imprintBasis, legalNotes } from './content';
 import { RoutingDemo, ProspectingDemo, useProspectReport } from './Demos';
 import LeadPilotChronik, { LeadPilotTeaser } from './LeadPilotChronik';
 import { setSeo } from './seo';
@@ -21,15 +21,16 @@ function Header() {
   const [open, setOpen] = useState(false); const trigger = useRef<HTMLButtonElement>(null); const location = useLocation();
   useEffect(() => { setOpen(false); }, [location]);
   useEffect(() => { const escape = (e: KeyboardEvent) => { if (e.key === 'Escape' && open) { setOpen(false); trigger.current?.focus(); } }; document.addEventListener('keydown', escape); return () => document.removeEventListener('keydown', escape); }, [open]);
+  useEffect(() => { if (!open) return; const previous = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = previous; }; }, [open]);
   return <><a className="skip-link" href="#inhalt">Zum Inhalt</a><header className="site-header"><Link className="wordmark" to="/" aria-label="Marc Pönisch – Startseite"><span className="monogram">mp<span>.</span></span><span>Marc Pönisch</span></Link><button ref={trigger} className="menu-toggle" aria-label={open ? 'Menü schließen' : 'Menü öffnen'} aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button><nav id="main-nav" className={open ? 'nav-open' : ''} aria-label="Hauptnavigation"><a href="/#arbeitsproben">Arbeitsproben</a><a href="/#profil">Über mich</a><NavLink to="/nachweise">Nachweise</NavLink><a className="nav-contact" href="/#kontakt">Kontakt <ArrowRight size={16} /></a></nav></header></>;
 }
 
 function Footer() {
-  return <footer className="site-footer"><div><strong>Marc Pönisch</strong><span>Vertriebspraxis. Klare Prozesse. Digitale Umsetzung.</span></div><div><Link to="/hinweise">Hinweise & Datenschutz</Link><span>© 2026</span></div></footer>;
+  return <footer className="site-footer"><div><strong>Marc Pönisch</strong><span>Vertriebspraxis. Klare Prozesse. Digitale Umsetzung.</span></div><div><Link to="/hinweise">Impressum & Datenschutz</Link><span>© 2026</span></div></footer>;
 }
 
 function Contact() {
-  return <section id="kontakt" className="contact-section section-pad"><div><span className="eyebrow">Der nächste Schritt</span><h2>Gute Prozesse beginnen<br />mit einem Gespräch.</h2><p>Du suchst jemanden, der Vertrieb aus der Praxis kennt<br className="desktop-break" /> und digitale Prozesse direkt im System umsetzt? Dann lass uns sprechen.</p></div><div className="contact-actions"><a className="button blue" href={`mailto:${profile.email}`}>Kontakt aufnehmen <ArrowUpRight size={18} /></a><a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">Auf LinkedIn vernetzen <Arrow size={19} /></a><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Projekte auf GitHub <Arrow size={19} /></a></div></section>;
+  return <section id="kontakt" className="contact-section section-pad"><div><span className="eyebrow">Der nächste Schritt</span><h2>Gute Prozesse beginnen<br />mit einem Gespräch.</h2><p>Du suchst jemanden, der Vertrieb aus der Praxis kennt<br className="desktop-break" /> und digitale Prozesse direkt im System umsetzt? Dann lass uns sprechen.</p><p className="contact-mail">Per E-Mail: <a href={`mailto:${profile.email}`}>{profile.email}</a></p></div><div className="contact-actions"><a className="button blue" href={`mailto:${profile.email}`}>Kontakt aufnehmen <ArrowUpRight size={18} /></a><a className="text-link" href={profile.linkedin} target="_blank" rel="noreferrer">Auf LinkedIn vernetzen <Arrow size={19} /></a><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Projekte auf GitHub <Arrow size={19} /></a></div></section>;
 }
 
 function ProjectCard({ project, media }: { project: CaseStudy; media?: CaseMedia }) {
@@ -58,7 +59,7 @@ function Home() {
     <section className="hero section-pad">
       <div className="hero-copy">
         <span className="eyebrow"><span className="blue-square" /> B2B-Vertrieb & CRM</span>
-        <h1 tabIndex={-1}>Vertrieb kennen.<br />Prozesse<br /><span>weiterdenken.</span></h1>
+        <h1 tabIndex={-1}><span className="hero-name">Marc Pönisch · B2B-Vertrieb & CRM · {profile.city}</span>Vertrieb kennen.<br />Prozesse<br /><span>weiterdenken.</span></h1>
         <p className="hero-description">Ich komme aus dem B2B-Vertrieb. Heute verbinde ich diese Erfahrung mit CRM, Daten und KI – und baue digitale Vertriebsprozesse in eigenen Praxisprojekten direkt nach.</p>
         <div className="hero-actions"><a className="button blue" href="#arbeitsproben">Arbeitsproben ansehen <ArrowDown size={17} /></a><a className="button quiet" href={profile.resume} target="_blank" rel="noreferrer">Lebenslauf als PDF <Arrow /></a></div>
         <div className="hero-person"><img src="/images/marc.webp" alt="Marc Pönisch" width="48" height="48" /><div><strong>Marc Pönisch</strong><span>Leipzig · Weiterbildung zum Digital Sales Manager</span></div></div>
@@ -73,7 +74,7 @@ function Home() {
       <div className="project-grid">{cases.map(project => <ProjectCard project={project} media={media[project.slug]} key={project.slug} />)}</div>
     </section>
     <section id="profil" className="about-section section-pad">
-      <div className="about-portrait"><img src="/images/marc.webp" alt="Marc Pönisch, kaufmännischer Hintergrund im B2B-Vertrieb" width="480" height="640" loading="lazy" /><span>Marc Pönisch · Leipzig</span></div>
+      <div className="about-portrait"><img src="/images/marc.webp" alt="Porträtfoto von Marc Pönisch" width="480" height="640" loading="lazy" /><span>Marc Pönisch · Leipzig</span></div>
       <div className="about-copy">
         <h2>Gelernt am Telefon<br />und im ERP-System.</h2>
         <p className="large-copy">Bei der Raiffeisen Waren GmbH in Erfurt habe ich über 30 Stammkunden aus dem Baustoffhandel betreut und jede Woche mehr als 20 Angebote geschrieben. Nachgefasst habe ich am Telefon.</p>
@@ -85,7 +86,7 @@ function Home() {
       </div>
     </section>
     <section className="qualifications-section section-pad" aria-labelledby="qualifications-title">
-      <div className="section-heading"><div><h2 id="qualifications-title">Wissen mit Grundlage.</h2></div><Link className="text-link" to="/nachweise">Alle Nachweise ansehen <ArrowRight size={17}/></Link></div>
+      <div className="section-heading"><div><h2 id="qualifications-title">Nachweise: Wissen mit Grundlage.</h2></div><Link className="text-link" to="/nachweise">Alle Nachweise ansehen <ArrowRight size={17}/></Link></div>
       <div className="qualification-preview">{certificates.slice(0, 3).map(c => <a href={`/nachweise/${c.file}`} key={c.file} target="_blank" rel="noreferrer"><div className="certificate-icon"><FileText size={21}/></div><span><small>{c.issuer}</small><strong>{c.title}</strong><span>{c.kind}{c.date && ` · ${c.date.slice(-4)}`}</span></span><Arrow /></a>)}</div>
       <p className="section-note">Ausgewählte Zertifikate aus meiner Weiterbildung und ergänzenden Kursen.</p>
     </section>
@@ -145,17 +146,17 @@ function SectionLabel({ number, children }: { number: string; children: ReactNod
 
 function Certificates() {
   const [topic, setTopic] = useState('Alle'); const topics = ['Alle', ...new Set(certificates.map(c => c.topic))]; const filtered = certificates.filter(c => topic === 'Alle' || c.topic === topic);
-  return <div className="certificates-page section-pad"><Link className="back-link" to="/"><ArrowLeft size={16}/> Zur Startseite</Link><span className="eyebrow">Qualifikationen</span><h1 tabIndex={-1}>Wissen mit Grundlage.</h1><p className="case-lead">Ausgewählte Originalnachweise zu CRM, Vertrieb, Reporting und KI.<br />Die Art des Nachweises ist jeweils benannt.</p><div className="filter-buttons" aria-label="Nachweise nach Thema filtern">{topics.map(t => <button key={t} aria-pressed={t === topic} className={topic === t ? 'active' : ''} onClick={() => setTopic(t)}>{t}</button>)}</div><p className="result-caption" aria-live="polite">{filtered.length} Nachweise</p><div className="certificate-grid">{filtered.map(c => <article key={c.file}><span className="certificate-provider">{c.issuer}</span><FileText className="certificate-file-icon" size={28}/><h2>{c.title}</h2><p>{c.text}</p><div className="certificate-meta"><span>{c.kind}</span>{c.date && <span>Ausgestellt: {c.date}</span>}{c.until && <span>Gültig bis: {c.until}</span>}</div><a href={`/nachweise/${c.file}`} target="_blank" rel="noreferrer" className="text-link">Originalnachweis öffnen <Arrow /></a></article>)}</div><div className="boundary-note"><strong>Weiterbildung läuft.</strong><p>Die Weiterbildung zum Digital Sales Manager läuft seit dem 18.05.2026. Der Abschluss ist für Februar 2027 geplant.</p></div></div>;
+  return <div className="certificates-page section-pad"><Link className="back-link" to="/"><ArrowLeft size={16}/> Zur Startseite</Link><span className="eyebrow">Qualifikationen</span><h1 tabIndex={-1}>Nachweise: Wissen mit Grundlage.</h1><p className="case-lead">Ausgewählte Originalnachweise zu CRM, Vertrieb, Reporting und KI.<br />Die Art des Nachweises ist jeweils benannt.</p><div className="filter-buttons" aria-label="Nachweise nach Thema filtern">{topics.map(t => <button key={t} aria-pressed={t === topic} className={topic === t ? 'active' : ''} onClick={() => setTopic(t)}>{t}</button>)}</div><p className="result-caption" aria-live="polite">{filtered.length} Nachweise</p><div className="certificate-grid">{filtered.map(c => <article key={c.file}><span className="certificate-provider">{c.issuer}</span><FileText className="certificate-file-icon" size={28}/><h2>{c.title}</h2><p>{c.text}</p><div className="certificate-meta"><span>{c.kind}</span>{c.date && <span>Ausgestellt: {c.date}</span>}{c.until && <span>Gültig bis: {c.until}</span>}</div><a href={`/nachweise/${c.file}`} target="_blank" rel="noreferrer" className="text-link">Originalnachweis öffnen <Arrow /></a></article>)}</div><div className="boundary-note"><strong>Weiterbildung läuft.</strong><p>Die Weiterbildung zum Digital Sales Manager läuft seit dem 18.05.2026. Der Abschluss ist für Februar 2027 geplant.</p></div></div>;
 }
 
-function Notes() { return <div className="legal-page section-pad"><span className="eyebrow">Transparenz</span><h1 tabIndex={-1}>Hinweise zu diesem Portfolio.</h1><h2>Lokale Vorschau</h2><p>Diese Fassung ist zur lokalen Durchsicht gedacht. Es ist keine öffentliche Veröffentlichung erfolgt. Öffentliche Anbieterangaben werden vor einer Veröffentlichung ergänzt.</p><h2>Person und Kontakt</h2><p>Marc Pönisch · Leipzig<br/><a href={`mailto:${profile.email}`}>{profile.email}</a></p><h2>Projekte und Beispieldaten</h2><p>LeadPilot ist ein fiktives Unternehmen. Die weiteren Demos nutzen erfundene Testdaten. Sie belegen keine realen Kundenergebnisse. Der jeweilige Projektstand und offene externe Testläufe werden auf den Case-Seiten erläutert.</p><h2>KI-Unterstützung</h2><p>Konzeption, Texte und Software entstehen mit KI-Unterstützung. Fachliche Anforderungen, Entscheidungen und die Prüfung der Ergebnisse bleiben bei Marc.</p><h2>Datenverarbeitung in der Vorschau</h2><p>Die Website nutzt keine Analyse-Dienste, Tracking-Cookies oder extern geladenen Schriftarten. Die interaktiven Arbeitsproben verarbeiten Eingaben im Browser. Die Website sendet sie weder an HubSpot noch an einen KI-Anbieter. Beim Öffnen externer Links gelten die Bedingungen der jeweiligen Website.</p><h2>Nachweise</h2><p>Die verlinkten Lernnachweise sind Kopien vorhandener Originaldateien. Zertifizierungen, Kursabschlüsse und digitale Badges werden unterschiedlich bezeichnet.</p></div>; }
+function Notes() { return <div className="legal-page section-pad"><h1 tabIndex={-1}>Impressum und Hinweise.</h1><h2>Impressum</h2><p>{imprintBasis}</p><div data-nosnippet><p>{profile.name}<br />{profile.street}<br />{profile.postcode} {profile.city}</p><p>E-Mail: <a href={`mailto:${profile.email}`}>{profile.email}</a></p></div>{legalNotes.map(note => <Fragment key={note.heading}><h2>{note.heading}</h2>{note.paragraphs.map(text => <p key={text}>{text}</p>)}</Fragment>)}</div>; }
 function NotFound() { return <div className="not-found section-pad"><span className="eyebrow">404</span><h1 tabIndex={-1}>Hier geht es nicht weiter.</h1><p>Diese Seite gibt es in diesem Portfolio nicht.</p><Link className="button blue" to="/">Zur Startseite <ArrowRight size={17}/></Link></div>; }
 
 export default function App() {
   const location = useLocation();
   const previousPath = useRef(location.pathname);
   useEffect(() => {
-    const titles: Record<string, string> = { '/': 'Marc Pönisch · SalesOps & RevOps', '/leadpilot': 'LeadPilot · Projektchronik', '/nachweise': 'Qualifikationen · Marc Pönisch', '/hinweise': 'Hinweise · Marc Pönisch' };
+    const titles: Record<string, string> = { '/': 'Marc Pönisch · B2B-Vertrieb & CRM', '/leadpilot': 'LeadPilot · Projektchronik', '/nachweise': 'Qualifikationen · Marc Pönisch', '/hinweise': 'Impressum & Hinweise · Marc Pönisch' };
     const project = cases.find(c => location.pathname === `/cases/${c.slug}`);
     setSeo(location.pathname, titles[location.pathname] || (project ? `${project.name} · Marc Pönisch` : 'Seite nicht gefunden · Marc Pönisch'));
     if (location.hash) { requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView()); }

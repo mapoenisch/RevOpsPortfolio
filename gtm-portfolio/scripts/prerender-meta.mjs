@@ -16,13 +16,23 @@ const BASIS = 'https://marc-poenisch.de';
 const SEITEN = [
   { pfad: '/leadpilot', titel: 'LeadPilot · Projektchronik', beschreibung: 'Die LeadPilot-Projektchronik: von der Geschäftsidee über Marketing, Unternehmensdaten und Pitch bis zu Dashboard und Designsystem.' },
   { pfad: '/nachweise', titel: 'Qualifikationen · Marc Pönisch', beschreibung: 'Qualifikationen und Originalnachweise zu CRM, Vertrieb, Reporting und KI – mit Art des Nachweises und Filterung nach Thema.' },
-  { pfad: '/hinweise', titel: 'Hinweise · Marc Pönisch', beschreibung: 'Hinweise zu Person, Beispieldaten, KI-Unterstützung, Datenschutz und Nachweisen in diesem Portfolio von Marc Pönisch.' },
+  { pfad: '/hinweise', noindex: true, titel: 'Impressum & Hinweise · Marc Pönisch', beschreibung: 'Impressum, Datenschutz und Hinweise zu Beispieldaten, KI-Unterstützung und Nachweisen im Portfolio von Marc Pönisch.' },
   { pfad: '/cases/leadpilot', titel: 'LeadPilot · Marc Pönisch', beschreibung: 'Dashboard-CRM für ein fiktives B2B-SaaS-Unternehmen: Funnel, Lead-Übergabe, Unit Economics und Kundenbindung als Arbeitsprobe.' },
   { pfad: '/cases/lead-routing', titel: 'Anfragen sauber übergeben · Marc Pönisch', beschreibung: 'Routing-Prototyp: Anfragen prüfen, Dubletten erkennen und genau eine Folgeaufgabe vorbereiten – getestet mit n8n und HubSpot.' },
   { pfad: '/cases/ki-prospecting', titel: 'Passende Profile erkennen · Marc Pönisch', beschreibung: 'Priorisierung mit erklärbaren Regeln: 50 synthetische Profile, sechs Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.' },
 ];
 
-const vorlage = readFileSync(join(DIST, 'index.html'), 'utf8');
+const roheVorlage = readFileSync(join(DIST, 'index.html'), 'utf8');
+
+// Kontaktwege für den <noscript>-Ersatzinhalt kommen aus src/content.ts,
+// damit eine geänderte Adresse automatisch auch hier landet.
+const inhalt = readFileSync(join(WURZEL, 'src', 'content.ts'), 'utf8');
+function profilFeld(name) {
+  const treffer = inhalt.match(new RegExp(`${name}: '([^']+)'`));
+  if (!treffer) throw new Error(`src/content.ts ohne profile.${name}`);
+  return treffer[1];
+}
+const PROFIL = { email: profilFeld('email'), linkedin: profilFeld('linkedin'), github: profilFeld('github'), resume: profilFeld('resume') };
 
 function esc(text) {
   return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -33,15 +43,48 @@ function ersetze(html, muster, ersatz) {
   return html.replace(muster, ersatz);
 }
 
-function mitMeta(html, { titel, beschreibung, url }) {
+// Ersatzinhalt für Besucher und Crawler ohne JavaScript. Er nennt nur, was
+// auch sichtbar auf der Seite steht (siehe SEO-Leitplanken in CLAUDE.md).
+function ersatzinhalt({ titel, beschreibung }) {
+  const links = [
+    ['/', 'Startseite'],
+    ...SEITEN.map(s => [s.pfad, s.titel.replace(/ · Marc Pönisch$/, '')]),
+    [PROFIL.resume, 'Lebenslauf als PDF'],
+    [`mailto:${PROFIL.email}`, `E-Mail: ${PROFIL.email}`],
+    [PROFIL.linkedin, 'LinkedIn'],
+    [PROFIL.github, 'GitHub'],
+  ];
+  return `<noscript><div style="max-width:42rem;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.5">`
+    + `<h1>${esc(titel)}</h1><p>${esc(beschreibung)}</p>`
+    + `<p>Die interaktiven Inhalte dieser Seite brauchen JavaScript. Ohne JavaScript erreichen Sie Marc Pönisch so:</p>`
+    + `<ul>${links.map(([href, text]) => `<li><a href="${esc(href)}">${esc(text)}</a></li>`).join('')}</ul></div></noscript>`;
+}
+
+function mitMeta(html, { titel, beschreibung, url, noindex = false }) {
+  html = ersetze(html, /<noscript>[\s\S]*?<\/noscript>/, ersatzinhalt({ titel, beschreibung }));
   html = ersetze(html, /<title>[^<]*<\/title>/, `<title>${esc(titel)}</title>`);
   html = ersetze(html, /<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(beschreibung)}" />`);
   html = ersetze(html, /<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${esc(url)}" />`);
   html = ersetze(html, /<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${esc(url)}" />`);
   html = ersetze(html, /<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${esc(titel)}" />`);
   html = ersetze(html, /<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(beschreibung)}" />`);
+  // Impressum mit Wohnanschrift: erreichbar, aber nicht im Suchindex (SEO-Leitplanke 2).
+  if (noindex) html = html.replace('</head>', '    <meta name="robots" content="noindex" />\n  </head>');
   return html;
 }
+
+// Startseite: Titel und Beschreibung stehen bereits in index.html.
+function auslesen(muster) {
+  const treffer = roheVorlage.match(muster);
+  if (!treffer) throw new Error(`dist/index.html ohne erwartetes Muster: ${muster}`);
+  return treffer[1].replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+}
+const vorlage = roheVorlage.replace(/<noscript>[\s\S]*?<\/noscript>/, ersatzinhalt({
+  titel: auslesen(/<title>([^<]*)<\/title>/),
+  beschreibung: auslesen(/<meta name="description" content="([^"]*)"/),
+}));
+writeFileSync(join(DIST, 'index.html'), vorlage);
+console.log('geschrieben: dist/index.html (Ersatzinhalt)');
 
 for (const seite of SEITEN) {
   const datei = join(DIST, `${seite.pfad.slice(1)}.html`);
