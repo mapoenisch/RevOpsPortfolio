@@ -71,7 +71,7 @@ const TOUR_STEPS: { label: string; action: FlowAction; size: 42 | 120; holdMs: n
 export function RoutingFlowDemo() {
   const rootRef = useRef<HTMLDivElement>(null);
   const storeRef = useRef<Map<string, unknown>>(new Map());
-  const crmDbRef = useRef<{ contacts: Map<string, string>; tasks: Map<string, string> }>({ contacts: new Map(), tasks: new Map() });
+  const crmDbRef = useRef<{ contacts: Map<string, string>; tasks: Map<string, string>; nextContact: number; nextTask: number }>({ contacts: new Map(), tasks: new Map(), nextContact: 1, nextTask: 1 });
   const requestsRef = useRef(0);
   const timersRef = useRef<number[]>([]);
   const tourTimerRef = useRef<number | null>(null);
@@ -151,7 +151,7 @@ export function RoutingFlowDemo() {
       async upsertContact(item: { email: string }) {
         contactUpserted = true;
         if (!crmDbRef.current.contacts.has(item.email)) {
-          const nextId = `DEMO-K${String(crmDbRef.current.contacts.size + 1).padStart(2, '0')}`;
+          const nextId = `DEMO-K${String(crmDbRef.current.nextContact++).padStart(2, '0')}`;
           crmDbRef.current.contacts.set(item.email, nextId);
         }
         return { id: crmDbRef.current.contacts.get(item.email)! };
@@ -159,7 +159,7 @@ export function RoutingFlowDemo() {
       async ensureTask(_contactId: string, item: { email: string }) {
         if (action === 'outage') throw new Error('CRM_TASK_TIMEOUT');
         if (!crmDbRef.current.tasks.has(item.email)) {
-          const nextId = `DEMO-A${String(crmDbRef.current.tasks.size + 1).padStart(2, '0')}`;
+          const nextId = `DEMO-A${String(crmDbRef.current.nextTask++).padStart(2, '0')}`;
           crmDbRef.current.tasks.set(item.email, nextId);
         }
         return { id: crmDbRef.current.tasks.get(item.email)! };
@@ -258,7 +258,7 @@ export function RoutingFlowDemo() {
     latestRunRef.current = null;
     hasAutoPlayedRef.current = true;
     storeRef.current = new Map();
-    crmDbRef.current = { contacts: new Map(), tasks: new Map() };
+    crmDbRef.current = { contacts: new Map(), tasks: new Map(), nextContact: 1, nextTask: 1 };
     requestsRef.current = 0;
     setActiveStage(-1);
     setSettled(false);
@@ -304,7 +304,7 @@ export function RoutingFlowDemo() {
     latestRunRef.current = null;
     hasAutoPlayedRef.current = true;
     storeRef.current = new Map();
-    crmDbRef.current = { contacts: new Map(), tasks: new Map() };
+    crmDbRef.current = { contacts: new Map(), tasks: new Map(), nextContact: 1, nextTask: 1 };
     requestsRef.current = 0;
     setCounts({ requests: 0, contacts: 0, tasks: 0 });
     setTourStep(0);
