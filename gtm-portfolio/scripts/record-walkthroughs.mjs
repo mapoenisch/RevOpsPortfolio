@@ -6,6 +6,7 @@ await mkdir('.cache/video',{recursive:true}); await mkdir('../inhalte/public/med
 const requested=process.argv.slice(2);
 const selected=requested.length?requested:['lead-routing'];
 if(selected.includes('ki-prospecting'))throw new Error('ki-prospecting hat keinen Walkthrough mehr und wird nicht aufgenommen.');
+if(selected.includes('lead-routing'))throw new Error('lead-routing nutzt statt der Bildschirmaufnahme die interaktive Ablauf-Simulation.');
 if(selected.some(slug=>slug!=='lead-routing'))throw new Error('Unbekannter Demo-Slug');
 const browser=await chromium.launch({channel:'chrome',headless:true});
 async function record(slug) {

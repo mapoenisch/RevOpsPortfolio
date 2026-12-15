@@ -110,13 +110,7 @@
         "alt": "Lokale Routing-Demo nach erfolgreicher Prüfung einer synthetischen Anfrage",
         "caption": "Lokale Demo · ein Kontakt und eine Folgeaufgabe · synthetische Daten"
       }
-    ],
-    "video": {
-      "src": "/media/videos/lead-routing.mp4",
-      "poster": "/media/lead-routing.webp",
-      "subtitles": "/media/videos/lead-routing.vtt",
-      "duration": 90
-    }
+    ]
   },
   "ki-prospecting": {
     "teaser": {

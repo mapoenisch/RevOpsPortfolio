@@ -82,8 +82,11 @@ try {
     homeChecks.push(metrics);
   }
   await page.setViewportSize({width:1440,height:1000});
-  console.log('Routing-Unterseite: vier Testfälle');
+  console.log('Routing-Unterseite: vier Testfälle und Live-Pipeline');
+  const routingMediaRequests=[];
+  page.on('request', r => { if(/lead-routing\.(mp4|vtt)/.test(r.url())) routingMediaRequests.push(r.url()); });
   await page.goto(base+'/cases/lead-routing');
+  assert.equal(await page.locator('#arbeitsprobe video').count(),0,'Lead-Routing: kein Videoplayer');
   await page.getByRole('button',{name:'Anfrage prüfen'}).click();
   await page.getByText('Sauber übergeben',{exact:true}).waitFor();
   await page.getByLabel('Testfall',{exact:true}).selectOption('duplicate');
@@ -95,6 +98,27 @@ try {
   await page.getByLabel('Testfall',{exact:true}).selectOption('error');
   await page.getByRole('button',{name:'Anfrage prüfen'}).click();
   await page.getByText('Übergabe unvollständig',{exact:true}).waitFor();
+  const flow=page.locator('.routing-flow');
+  await flow.scrollIntoViewIfNeeded();
+  await flow.getByRole('button',{name:'Speicher der Pipeline-Simulation leeren'}).click();
+  await flow.getByRole('button',{name:'Anfrage senden'}).click();
+  await flow.locator('.flow-status-head strong').getByText('HTTP 201',{exact:true}).waitFor();
+  await flow.getByRole('button',{name:'Anfrage senden'}).click();
+  await flow.locator('.flow-status-head strong').getByText('HTTP 200',{exact:true}).waitFor();
+  await flow.getByRole('button',{name:'120 MA (≥ 50)'}).click();
+  await flow.getByRole('button',{name:'Anfrage senden'}).click();
+  await flow.locator('.flow-counters').getByText('Account Management',{exact:true}).waitFor();
+  await flow.getByRole('button',{name:'Ohne Unternehmen'}).click();
+  await flow.locator('.flow-status-head strong').getByText('HTTP 422',{exact:true}).waitFor();
+  await flow.getByRole('button',{name:'CRM-Ausfall testen'}).click();
+  await flow.locator('.flow-status-head strong').getByText('HTTP 503',{exact:true}).waitFor();
+  await flow.getByRole('button',{name:'Vorgang fortsetzen'}).click();
+  await flow.locator('.flow-status-head strong').getByText('HTTP 201',{exact:true}).waitFor();
+  assert.deepEqual(await flow.locator('.flow-counters dd').allInnerTexts(),['6','3','3','Inside Sales']);
+  await page.setViewportSize({width:375,height:900});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'kein horizontaler Überlauf bei Live-Pipeline');
+  assert.deepEqual(routingMediaRequests,[],'Lead-Routing fordert weder MP4 noch VTT an');
+  await page.setViewportSize({width:1440,height:1000});
   console.log('Diagramme und Downloads prüfen');
   const media=JSON.parse(await readFile(`${root}../inhalte/public/data/media.json`,'utf8'));
   for(const slug of ['leadpilot','lead-routing','ki-prospecting']) {

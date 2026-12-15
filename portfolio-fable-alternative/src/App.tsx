@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Download, Layers3, Plus, X } from 'lucide-react';
 import { cases, certificates, profile, type CaseStudy, imprintBasis, legalNotes } from './content';
-import { RoutingDemo, ProspectingDemo, useProspectReport } from './Demos';
+import { RoutingDemo, RoutingFlowDemo, ProspectingDemo, useProspectReport } from './Demos';
 import LeadPilotChronik, { LeadPilotTeaser } from './LeadPilotChronik';
 import { setSeo } from './seo';
 import { AnalysisBlock, RevenueBlock } from './Revenue';
@@ -341,7 +341,7 @@ function CasePage() {
             <ProspectingDemo />
             {report && <div className="run-evidence"><Check size={18} aria-hidden="true" /><div><strong>{report.status === 'local-ai-verified' ? 'Lokaler Modelllauf dokumentiert' : 'Stand des gespeicherten Testlaufs'}</strong><p>{report.stats.aiValid} gültige KI-Einschätzungen · {report.stats.drafts} Kontaktentwürfe · {report.stats.aiErrors} Fehler. {report.model ? `Modell: ${report.model}.` : 'Modellschritt noch nicht ausgeführt.'} Cloud-Aufrufe: {report.stats.cloudCalls}.</p></div></div>}
           </> : <ImageViewer items={currentMedia?.screenshots || []} additional={currentMedia?.additionalScreenshots || []} />}
-          {project.slug === 'lead-routing' && <Walkthrough project={project} media={currentMedia} />}
+          {project.slug === 'lead-routing' && <RoutingFlowDemo />}
         </section>
         <section id="mein-beitrag"><SectionHead number={label(4)} label="Mein Beitrag" title="Fachlich führen. Mit KI umsetzen." /><ul className="contribution-list">{project.contribution.map(c => <li key={c}><Check size={18} aria-hidden="true" /><span>{c}</span></li>)}</ul><p className="small-copy">Ich baue mit KI-Coding-Agenten. Anforderungen, fachliche Regeln und die Abnahme der Ergebnisse verantworte ich selbst.</p></section>
         <section id="ergebnis"><SectionHead number={label(5)} label="Ergebnis & Einordnung" title="Was dabei herausgekommen ist." />

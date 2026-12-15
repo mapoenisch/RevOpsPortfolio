@@ -1,5 +1,5 @@
-import { useMemo, useState, useEffect } from 'react';
-import { ArrowRight, Check, ChevronDown, CircleAlert, Copy, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { Fragment, useMemo, useState, useEffect, useRef } from 'react';
+import { ArrowRight, Check, ChevronDown, CircleAlert, Copy, Database, GitBranch, Mail, Pause, Play, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { createRouter } from '../demos/routing/core.mjs';
 import { profiles } from '../demos/prospecting/fixtures.mjs';
 import { scoreProfile } from '../demos/prospecting/core.mjs';
@@ -50,6 +50,470 @@ export function RoutingDemo({ compact = false }: { compact?: boolean }) {
       {!compact && <ol className="execution-log">{result.steps.map((s, i) => <li key={s}><span>{String(i + 1).padStart(2, '0')}</span>{s}</li>)}</ol>}
     </> : <><div className="result-placeholder"><span className="status-outline" />Bereit für den Testlauf</div><p>Wähle einen Fall und prüfe die Verarbeitung.</p></>}</div>
     <div className="demo-foot"><span>Keine externen Schreibzugriffe</span><button type="button" className="text-action" onClick={reset} aria-label="Demo zurücksetzen"><RotateCcw size={16} aria-hidden="true"/> Zurücksetzen</button></div>
+  </div>;
+}
+
+type FlowAction = 'send' | 'missing' | 'outage' | 'resume';
+type FlowStageState = 'idle' | 'active' | 'done' | 'warn' | 'error' | 'skipped';
+type FlowRun = {
+  action: FlowAction;
+  rawEmail: string;
+  normalizedEmail: string;
+  company: string;
+  employees: number;
+  status: 'ready' | 'accepted' | 'duplicate' | 'review' | 'error';
+  httpCode: string;
+  ownerLabel: string;
+  contactId: string | null;
+  taskId: string | null;
+  contactReused: boolean;
+  message: string;
+  endStage: number;
+};
+
+const FLOW_LEADS = {
+  small: { eventId: 'flow-42-01', email: ' Mara@Testfirma.example ', firstName: 'Mara', lastName: 'Beispiel', company: 'Testfirma', employees: 42, source: 'demo' },
+  large: { eventId: 'flow-120-01', email: ' Lukas@Nordwerk.example ', firstName: 'Lukas', lastName: 'Nord', company: 'Nordwerk GmbH', employees: 120, source: 'demo' },
+  missing: { eventId: 'flow-missing-01', email: ' Clara@Unvollstaendig.example ', firstName: 'Clara', lastName: 'Fehlt', company: '', employees: 42, source: 'demo' },
+  outage: { eventId: 'flow-outage-01', email: ' Jonas@Beispiel.example ', firstName: 'Jonas', lastName: 'Kranz', company: 'Beispielfirma', employees: 42, source: 'demo' },
+};
+
+const TOUR_STEPS: { label: string; action: FlowAction; size: 42 | 120; holdMs: number }[] = [
+  { label: 'Vollständige Anfrage (42 MA → Inside Sales)', action: 'send', size: 42, holdMs: 2600 },
+  { label: 'Erneuter Eingang derselben Mail (Dublette abgefangen)', action: 'send', size: 42, holdMs: 2600 },
+  { label: 'Großkunde mit 120 MA (Account Management)', action: 'send', size: 120, holdMs: 2600 },
+  { label: 'CRM-Ausfall nach Kontaktanlage (Zwischenstand gesichert)', action: 'outage', size: 42, holdMs: 2700 },
+  { label: 'Wiederaufnahme: nur fehlende Aufgabe nachholen', action: 'resume', size: 42, holdMs: 2600 },
+];
+
+export function RoutingFlowDemo() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const storeRef = useRef<Map<string, unknown>>(new Map());
+  const crmDbRef = useRef<{ contacts: Map<string, string>; tasks: Map<string, string> }>({ contacts: new Map(), tasks: new Map() });
+  const requestsRef = useRef(0);
+  const timersRef = useRef<number[]>([]);
+  const hasAutoPlayedRef = useRef(false);
+
+  const [teamSize, setTeamSize] = useState<42 | 120>(42);
+  const [activeStage, setActiveStage] = useState(-1);
+  const [settled, setSettled] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [tourStep, setTourStep] = useState<number | null>(null);
+  const [counts, setCounts] = useState({ requests: 0, contacts: 0, tasks: 0 });
+  const [run, setRun] = useState<FlowRun>({
+    action: 'send',
+    rawEmail: FLOW_LEADS.small.email,
+    normalizedEmail: 'mara@testfirma.example',
+    company: FLOW_LEADS.small.company,
+    employees: 42,
+    status: 'ready',
+    httpCode: '—',
+    ownerLabel: '—',
+    contactId: null,
+    taskId: null,
+    contactReused: false,
+    message: 'Wähle eine Aktion oder starte den geführten Durchlauf.',
+    endStage: 4,
+  });
+
+  const clearTimers = () => {
+    for (const id of timersRef.current) window.clearTimeout(id);
+    timersRef.current = [];
+  };
+
+  const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  async function executeFlow(action: FlowAction, sizeOverride?: 42 | 120, fromTour = false) {
+    clearTimers();
+    if (!fromTour) setTourStep(null);
+    hasAutoPlayedRef.current = true;
+    const effectiveSize = sizeOverride ?? teamSize;
+    if (sizeOverride) setTeamSize(sizeOverride);
+
+    if (action === 'outage') {
+      const outageKey = 'email:jonas@beispiel.example';
+      const entry = storeRef.current.get(outageKey) as { status?: string } | undefined;
+      if (entry?.status === 'done') {
+        storeRef.current.delete(outageKey);
+        storeRef.current.delete('event:flow-outage-01');
+        crmDbRef.current.contacts.delete('jonas@beispiel.example');
+        crmDbRef.current.tasks.delete('jonas@beispiel.example');
+      }
+    }
+
+    const lead = action === 'missing'
+      ? FLOW_LEADS.missing
+      : action === 'outage' || action === 'resume'
+        ? FLOW_LEADS.outage
+        : effectiveSize >= 50
+          ? FLOW_LEADS.large
+          : FLOW_LEADS.small;
+
+    let contactUpserted = false;
+    const crm = {
+      async upsertContact(item: { email: string }) {
+        contactUpserted = true;
+        if (!crmDbRef.current.contacts.has(item.email)) {
+          const nextId = `DEMO-K${String(crmDbRef.current.contacts.size + 1).padStart(2, '0')}`;
+          crmDbRef.current.contacts.set(item.email, nextId);
+        }
+        return { id: crmDbRef.current.contacts.get(item.email)! };
+      },
+      async ensureTask(_contactId: string, item: { email: string }) {
+        if (action === 'outage') throw new Error('CRM_TASK_TIMEOUT');
+        if (!crmDbRef.current.tasks.has(item.email)) {
+          const nextId = `DEMO-A${String(crmDbRef.current.tasks.size + 1).padStart(2, '0')}`;
+          crmDbRef.current.tasks.set(item.email, nextId);
+        }
+        return { id: crmDbRef.current.tasks.get(item.email)! };
+      },
+    };
+
+    const router = createRouter({ crm, store: storeRef.current });
+    const res = await router.route(lead) as {
+      status: 'accepted' | 'duplicate' | 'review' | 'error';
+      contactId?: string;
+      taskId?: string;
+      owner?: string;
+      reason?: string;
+    };
+
+    const normalizedEmail = lead.email.trim().toLowerCase();
+    const savedRecord = storeRef.current.get(`email:${normalizedEmail}`) as { contactId?: string; taskId?: string } | undefined;
+    const ownerLabel = res.owner === 'account-management'
+      ? 'Account Management'
+      : res.owner === 'inside-sales'
+        ? 'Inside Sales'
+        : res.status === 'review'
+          ? 'Manuelle Prüfung'
+          : lead.employees >= 50
+            ? 'Account Management'
+            : 'Inside Sales';
+
+    const endStage = res.status === 'review' ? 1 : res.status === 'duplicate' ? 2 : 4;
+    const httpCode = res.status === 'review' ? 'HTTP 422' : res.status === 'duplicate' ? 'HTTP 200' : res.status === 'error' ? 'HTTP 503' : 'HTTP 201';
+    const contactId = res.contactId ?? savedRecord?.contactId ?? null;
+    const taskId = res.taskId ?? savedRecord?.taskId ?? null;
+    const contactReused = action === 'resume' && !contactUpserted && Boolean(contactId);
+
+    const message = res.status === 'review'
+      ? `Pflichtangabe fehlt: „Unternehmen“ ist leer. Ausgang HTTP 422 · keine CRM-Änderung.`
+      : res.status === 'duplicate'
+        ? `Dublette erkannt (${normalizedEmail}): HTTP 200 · vorhandener Kontakt ${contactId} und Aufgabe ${taskId} bleiben ohne Duplikat.`
+        : res.status === 'error'
+          ? `CRM-Unterbrechung nach Kontaktanlage (${contactId}): Zwischenstand gesichert, Aufgabe noch offen. „Vorgang fortsetzen“ holt nur die Aufgabe nach.`
+          : contactReused
+            ? `Vorgang aus Zwischenstand fortgesetzt: Kontakt ${contactId} übersprungen, fehlende Folgeaufgabe ${taskId} ergänzt (${ownerLabel}).`
+            : `Sauber übergeben (${httpCode}): „${lead.email}“ → „${normalizedEmail}“ · ${lead.employees} Beschäftigte → ${ownerLabel} · ${contactId} + ${taskId}.`;
+
+    const nextRun: FlowRun = {
+      action,
+      rawEmail: lead.email,
+      normalizedEmail,
+      company: lead.company,
+      employees: lead.employees,
+      status: res.status,
+      httpCode,
+      ownerLabel,
+      contactId,
+      taskId,
+      contactReused,
+      message,
+      endStage,
+    };
+
+    requestsRef.current += 1;
+    const nextCounts = {
+      requests: requestsRef.current,
+      contacts: crmDbRef.current.contacts.size,
+      tasks: crmDbRef.current.tasks.size,
+    };
+
+    setRun(nextRun);
+
+    if (prefersReducedMotion()) {
+      setActiveStage(endStage);
+      setSettled(true);
+      setCounts(nextCounts);
+      return;
+    }
+
+    setSettled(false);
+    setActiveStage(0);
+    const stepMs = 280;
+    for (let step = 1; step <= endStage; step++) {
+      const id = window.setTimeout(() => setActiveStage(step), step * stepMs);
+      timersRef.current.push(id);
+    }
+    const finishId = window.setTimeout(() => {
+      setSettled(true);
+      setCounts(nextCounts);
+    }, (endStage + 1) * stepMs);
+    timersRef.current.push(finishId);
+  }
+
+  function resetAll() {
+    clearTimers();
+    setTourStep(null);
+    hasAutoPlayedRef.current = true;
+    storeRef.current = new Map();
+    crmDbRef.current = { contacts: new Map(), tasks: new Map() };
+    requestsRef.current = 0;
+    setActiveStage(-1);
+    setSettled(false);
+    setCounts({ requests: 0, contacts: 0, tasks: 0 });
+    const lead = teamSize >= 50 ? FLOW_LEADS.large : FLOW_LEADS.small;
+    setRun({
+      action: 'send',
+      rawEmail: lead.email,
+      normalizedEmail: lead.email.trim().toLowerCase(),
+      company: lead.company,
+      employees: lead.employees,
+      status: 'ready',
+      httpCode: '—',
+      ownerLabel: '—',
+      contactId: null,
+      taskId: null,
+      contactReused: false,
+      message: 'Speicher und simuliertes CRM geleert. Bereit für einen neuen Lauf.',
+      endStage: 4,
+    });
+  }
+
+  function toggleTour() {
+    if (tourStep !== null) {
+      clearTimers();
+      setTourStep(null);
+      return;
+    }
+    clearTimers();
+    hasAutoPlayedRef.current = true;
+    storeRef.current = new Map();
+    crmDbRef.current = { contacts: new Map(), tasks: new Map() };
+    requestsRef.current = 0;
+    setCounts({ requests: 0, contacts: 0, tasks: 0 });
+    setTourStep(0);
+  }
+
+  useEffect(() => {
+    if (tourStep === null) return;
+    if (tourStep >= TOUR_STEPS.length) {
+      setTourStep(null);
+      return;
+    }
+    const current = TOUR_STEPS[tourStep];
+    void executeFlow(current.action, current.size, true);
+    const nextTimer = window.setTimeout(() => {
+      setTourStep(prev => (prev === null ? null : prev + 1 < TOUR_STEPS.length ? prev + 1 : null));
+    }, current.holdMs);
+    timersRef.current.push(nextTimer);
+    return () => clearTimers();
+  }, [tourStep]);
+
+  useEffect(() => {
+    const onVis = () => setPageVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.some(e => e.isIntersecting);
+      setInView(visible);
+      if (visible && !hasAutoPlayedRef.current) {
+        hasAutoPlayedRef.current = true;
+        void executeFlow('send', 42, false);
+      }
+    }, { threshold: 0.2 });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      clearTimers();
+    };
+  }, []);
+
+  const stageState = (idx: number): FlowStageState => {
+    if (activeStage < 0) return 'idle';
+    if (settled && idx > run.endStage) return 'skipped';
+    if (idx > activeStage) return 'idle';
+    if (idx === activeStage && !settled) return 'active';
+    if (idx === 1 && run.status === 'review') return 'warn';
+    if (idx === 2 && run.status === 'duplicate') return 'warn';
+    if (idx === 4 && run.status === 'error') return 'error';
+    if (settled && idx <= run.endStage) return 'done';
+    return 'done';
+  };
+
+  const stages = [
+    {
+      num: '01',
+      title: 'Eingang',
+      sub: 'n8n-Webhook',
+      icon: Mail,
+      detail: activeStage < 0
+        ? `${(teamSize >= 50 ? FLOW_LEADS.large : FLOW_LEADS.small).email.trim()} · ${teamSize} MA`
+        : `${run.rawEmail.trim()} · ${run.employees} MA`,
+      badge: activeStage >= 0 ? 'Empfangen' : 'Bereit',
+    },
+    {
+      num: '02',
+      title: 'Prüfung',
+      sub: 'Normalisieren',
+      icon: ShieldCheck,
+      detail: activeStage < 1
+        ? 'E-Mail & Pflichtfelder'
+        : run.status === 'review'
+          ? 'Unternehmen fehlt → Abbruch'
+          : run.normalizedEmail,
+      badge: activeStage < 1 ? 'Wartet' : run.status === 'review' ? 'HTTP 422' : 'Normalisiert',
+    },
+    {
+      num: '03',
+      title: 'Dubletten',
+      sub: 'Store-Abgleich',
+      icon: Database,
+      detail: activeStage < 2
+        ? 'Event-ID & E-Mail prüfen'
+        : run.status === 'review'
+          ? 'Nicht erreicht'
+          : run.status === 'duplicate'
+            ? 'Treffer · keine 2. Aufgabe'
+            : run.contactReused
+              ? `Zwischenstand (${run.contactId})`
+              : 'Kein Treffer · Vorgang neu',
+      badge: activeStage < 2 ? 'Wartet' : run.status === 'review' ? 'Übersprungen' : run.status === 'duplicate' ? 'HTTP 200' : 'Gesichert',
+    },
+    {
+      num: '04',
+      title: 'Regel',
+      sub: 'Zuständigkeit',
+      icon: GitBranch,
+      detail: activeStage < 3
+        ? '< 50 Inside · ≥ 50 Account'
+        : run.endStage < 3
+          ? 'Nicht erreicht'
+          : `${run.employees} MA → ${run.ownerLabel}`,
+      badge: activeStage < 3 ? 'Wartet' : run.endStage < 3 ? 'Übersprungen' : run.ownerLabel,
+    },
+    {
+      num: '05',
+      title: 'CRM',
+      sub: 'Kontakt & Aufgabe',
+      icon: run.status === 'error' && activeStage >= 4 ? CircleAlert : Check,
+      detail: activeStage < 4
+        ? 'Kontakt + 1 Folgeaufgabe'
+        : run.endStage < 4
+          ? 'Kein Schreibzugriff'
+          : run.status === 'error'
+            ? `Kontakt ${run.contactId} ✓ · Aufgabe offen`
+            : `${run.contactId} ✓ · ${run.taskId} ✓`,
+      badge: activeStage < 4 ? 'Wartet' : run.endStage < 4 ? 'Ohne Schreibzugriff' : run.status === 'error' ? 'Unterbrochen' : run.httpCode,
+    },
+  ];
+
+  const isAmbientActive = settled && inView && pageVisible && tourStep === null && run.status === 'accepted';
+  const showResume = settled && run.status === 'error';
+
+  const isRunning = activeStage >= 0 && !settled;
+  const statusTone = isRunning ? 'running' : run.status;
+  const statusBadge = isRunning ? 'Läuft …' : run.status === 'ready' ? 'Bereit' : run.httpCode;
+  const statusMessage = isRunning
+    ? `Anfrage (${run.rawEmail.trim()}) durchläuft Schritt ${Math.min(activeStage + 1, 5)} von 5: ${stages[Math.min(activeStage, 4)]?.title} …`
+    : run.message;
+
+  return <div ref={rootRef} className={`routing-flow ${isAmbientActive ? 'is-ambient' : ''} ${!inView || !pageVisible ? 'is-offscreen' : ''}`}>
+    <div className="flow-head">
+      <div>
+        <span className="tiny-label"><span className="live-dot" /> Live-Simulation · echte Routing-Regeln</span>
+        <h3>Der Ablauf in Bewegung</h3>
+        <p>Vom geschützten n8n-Eingang bis zur HubSpot-Übergabe · inklusive Dubletten-Stopp und gesichertem Zwischenstand.</p>
+      </div>
+      <div className="flow-head-actions">
+        <button type="button" className="button quiet flow-tour-btn" aria-pressed={tourStep !== null} onClick={toggleTour}>
+          {tourStep !== null ? <><Pause size={15} aria-hidden="true" /> Tour stoppen</> : <><Play size={15} aria-hidden="true" /> Tour abspielen</>}
+        </button>
+        <button type="button" className="text-action" onClick={resetAll} aria-label="Speicher der Pipeline-Simulation leeren">
+          <RotateCcw size={14} aria-hidden="true" /> Speicher leeren
+        </button>
+      </div>
+    </div>
+
+    <div className="flow-controls">
+      <div className="flow-size-group" role="group" aria-label="Unternehmensgröße für nächste Anfrage">
+        <span>Unternehmensgröße:</span>
+        <button type="button" className={`flow-pill ${teamSize === 42 ? 'is-selected' : ''}`} aria-pressed={teamSize === 42} onClick={() => setTeamSize(42)}>42 MA (&lt; 50)</button>
+        <button type="button" className={`flow-pill ${teamSize === 120 ? 'is-selected' : ''}`} aria-pressed={teamSize === 120} onClick={() => setTeamSize(120)}>120 MA (≥ 50)</button>
+      </div>
+      <div className="flow-action-group">
+        <button type="button" className="button blue" onClick={() => void executeFlow('send')}>Anfrage senden <ArrowRight size={15} aria-hidden="true" /></button>
+        <button type="button" className="button quiet" onClick={() => void executeFlow('missing')}>Ohne Unternehmen</button>
+        <button type="button" className="button quiet" onClick={() => void executeFlow('outage')}>CRM-Ausfall testen</button>
+      </div>
+    </div>
+
+    {tourStep !== null && (
+      <div className="flow-tour-bar" role="status" aria-live="polite">
+        <strong>Geführter Durchlauf · Schritt {tourStep + 1} / {TOUR_STEPS.length}:</strong>
+        <span>{TOUR_STEPS[tourStep]?.label}</span>
+      </div>
+    )}
+
+    <ol className="flow-track" aria-label="Verarbeitungsschritte der Pipeline">
+      {stages.map((stage, idx) => {
+        const Icon = stage.icon;
+        const state = stageState(idx);
+        const connActive = activeStage > idx && idx < run.endStage;
+        const connMoving = activeStage === idx + 1 && !settled;
+        return <Fragment key={stage.num}>
+          <li className={`flow-stage is-${state}`}>
+            <div className="flow-stage-top">
+              <span className="flow-stage-num">{stage.num}</span>
+              <span className="flow-stage-badge">{stage.badge}</span>
+            </div>
+            <div className="flow-stage-title">
+              <Icon size={16} aria-hidden="true" />
+              <div>
+                <strong>{stage.title}</strong>
+                <small>{stage.sub}</small>
+              </div>
+            </div>
+            <p className="flow-stage-detail">{stage.detail}</p>
+          </li>
+          {idx < stages.length - 1 && (
+            <li className={`flow-connector ${connActive ? 'is-passed' : ''} ${connMoving ? 'is-moving' : ''} ${settled && idx >= run.endStage ? 'is-stopped' : ''}`} aria-hidden="true">
+              <span className="flow-rail" />
+              <span className="flow-pulse" />
+            </li>
+          )}
+        </Fragment>;
+      })}
+    </ol>
+
+    <div className={`flow-status is-${statusTone}`} aria-live="polite" aria-atomic="true">
+      <div className="flow-status-copy">
+        <div className="flow-status-head">
+          <strong>{statusBadge}</strong>
+          <span>{statusMessage}</span>
+        </div>
+        {showResume && (
+          <button type="button" className="button blue flow-resume-btn" onClick={() => void executeFlow('resume')}>
+            <RefreshCw size={15} aria-hidden="true" /> Vorgang fortsetzen
+          </button>
+        )}
+      </div>
+      <dl className="flow-counters">
+        <div><dt>Eingänge</dt><dd>{counts.requests}</dd></div>
+        <div><dt>Kontakte</dt><dd>{counts.contacts}</dd></div>
+        <div><dt>Aufgaben</dt><dd>{counts.tasks}</dd></div>
+        <div><dt>Zuständig</dt><dd>{settled ? run.ownerLabel : '—'}</dd></div>
+      </dl>
+    </div>
   </div>;
 }
 
