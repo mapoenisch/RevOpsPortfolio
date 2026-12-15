@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-04T20:27:10.366Z",
+  "generatedAt": "2026-12-15T17:06:47.376Z",
   "results": [
     {
       "name": "home",
@@ -285,7 +285,7 @@
   "homeChecks": [
     {
       "width": 1440,
-      "height": 3381,
+      "height": 3642,
       "overflow": false,
       "controls": [
         {
@@ -327,7 +327,7 @@
     },
     {
       "width": 768,
-      "height": 4653,
+      "height": 5123,
       "overflow": false,
       "controls": [
         {
@@ -369,7 +369,7 @@
     },
     {
       "width": 375,
-      "height": 6618,
+      "height": 7284,
       "overflow": false,
       "controls": [
         {
@@ -411,7 +411,7 @@
     },
     {
       "width": 320,
-      "height": 6942,
+      "height": 7710,
       "overflow": false,
       "controls": [
         {
@@ -456,6 +456,7 @@
     "Startseite: vier Routing-Fälle, Daten/Regel per Tastatur, Fehlerhilfe, Reset und 44-px-Bedienflächen bei vier Breiten",
     "Routing: vier Fälle",
     "Scoring: Filter, Suche, Leerzustand",
+    "Arbeitsproben: Video-Reihenfolge, weitere Ansichten, Bildvergrößerung mobil, Profilvergleich 75 Punkte, blockierter Laufbericht",
     "Nachweise: Filter und alle Dateien",
     "Diagramme: drei SVGs, Textfassung, Download, Zoom, Einpassen, Escape und Fokusrückgabe; mobile Vergrößerung",
     "Mobiles Menü, Escape, Fokus",

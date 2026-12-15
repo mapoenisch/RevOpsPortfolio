@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
-import { ArrowRight, Check, CircleAlert, Copy, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, CircleAlert, Copy, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { createRouter } from '../demos/routing/core.mjs';
 import { profiles } from '../demos/prospecting/fixtures.mjs';
 import { scoreProfile } from '../demos/prospecting/core.mjs';
@@ -36,22 +36,48 @@ export function RoutingDemo({ compact = false }: { compact?: boolean }) {
 }
 
 export type ProspectReport = { generatedAt: string; status: string; model: string | null; durationMs: number; cloudModel: string | null; stats: { total: number; prefiltered: number; eligible: number; prioritized: number; aiReviewed: number; aiValid: number; drafts: number; aiErrors: number; localCalls: number; cloudCalls: number }; results: { profile: typeof profiles[number]; aiStatus: string; ai: { relevant: boolean; reason: string } | null; opener: string | null }[] };
-export function useProspectReport() {
-  const [report, setReport] = useState<ProspectReport | null>(null);
-  useEffect(() => { const controller = new AbortController(); fetch('/data/prospecting-report.json', { signal: controller.signal }).then(r => { if (!r.ok) throw new Error('REPORT_MISSING'); return r.json(); }).then(setReport).catch(() => {}); return () => controller.abort(); }, []);
-  return report;
+export type ProspectReportState = { report: ProspectReport | null; status: 'loading' | 'ready' | 'error' };
+export function useProspectReport(): ProspectReportState {
+  const [value, setValue] = useState<ProspectReportState>({ report: null, status: 'loading' });
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/data/prospecting-report.json', { signal: controller.signal })
+      .then(r => { if (!r.ok) throw new Error('REPORT_MISSING'); return r.json(); })
+      .then(report => setValue({ report, status: 'ready' }))
+      .catch(error => { if (error?.name !== 'AbortError') setValue({ report: null, status: 'error' }); });
+    return () => controller.abort();
+  }, []);
+  return value;
 }
 
 export function ProspectingDemo() {
-  const report = useProspectReport();
+  const { report, status: reportStatus } = useProspectReport();
   const [filter, setFilter] = useState('all'); const [selected, setSelected] = useState('LP-P001'); const [query, setQuery] = useState('');
+  const [compareOpen, setCompareOpen] = useState(false);
   const rows = useMemo(() => profiles.map(profile => ({ profile, ...scoreProfile(profile) })), []);
   const filtered = rows.filter(r => (filter === 'all' || (filter === 'priority' ? r.createOpener : !r.eligible)) && `${r.profile.company} ${r.profile.role}`.toLowerCase().includes(query.toLowerCase()));
   const current = rows.find(r => r.profile.id === selected)!;
   const ai = report?.results.find(r => r.profile.id === selected);
+  const comparison = ['LP-P003', 'LP-P004'].map(id => ({ row: rows.find(r => r.profile.id === id)!, entry: report?.results.find(r => r.profile.id === id) }));
+  const comparisonReady = comparison.every(item => item.entry);
+  const reportField = (entry: (typeof comparison)[number]['entry'], text: string) => reportStatus === 'loading' ? 'Laufbericht wird geladen …' : entry ? text : 'Laufbericht nicht verfügbar.';
   return <div className="prospecting-demo">
     <div className="demo-toolbar"><span className="tiny-label"><span className="live-dot" /> Nachvollziehbare Priorisierung</span><span className="mono">CASE 03</span></div>
     <div className="score-summary"><div><strong>50</strong><span>Testprofile</span></div><div><strong>6</strong><span>Kriterien</span></div><div><strong>75</strong><span>Punkte als Schwelle</span></div></div>
+    <div className="score-compare">
+      <div className="score-compare-intro"><p>{comparisonReady ? 'Beide Profile hält die KI für relevant. Warum bekommt nur eines einen Kontaktentwurf?' : 'Was entscheidet die Schwelle von 75 Punkten?'}</p><button type="button" className="button blue" aria-expanded={compareOpen} aria-controls="prospect-compare" onClick={() => setCompareOpen(open => !open)}>Bewertung vergleichen <ChevronDown size={16} aria-hidden="true" /></button></div>
+      <div id="prospect-compare" className="score-compare-body" hidden={!compareOpen}>
+        <p className="score-compare-note">Synthetische Testprofile · Punkte aus festen Regeln, KI-Einschätzung aus dem gespeicherten Laufbericht.</p>
+        <div className="score-compare-grid">{comparison.map(({ row, entry }) => <article key={row.profile.id} className="score-compare-card">
+          <header><strong>{row.profile.company}</strong><span>{row.profile.id}</span></header>
+          <p className="score-compare-total">{row.score}<span>/ 100</span></p>
+          <ul className="criteria">{row.criteria.map((c: { id: string; label: string; max: number; points: number }) => <li key={c.id}><span>{c.label}</span><strong>{c.points}<span>/{c.max}</span></strong></li>)}</ul>
+          <dl className="score-compare-facts"><div><dt>KI-Einschätzung</dt><dd>{reportField(entry, entry?.ai?.relevant ? 'Relevant' : 'Nicht relevant')}</dd></div><div><dt>Ergebnis im gespeicherten Lauf</dt><dd>{reportField(entry, entry?.opener ? 'Kontaktentwurf vorhanden · nicht versandt' : 'Kein Kontaktentwurf')}</dd></div></dl>
+        </article>)}</div>
+        <p className="score-compare-threshold">Entscheidungsschwelle: <strong>75 Punkte</strong> und eine positive KI-Relevanz.</p>
+        <p className="score-compare-summary">{comparisonReady ? 'Im gespeicherten Lauf stuft die KI beide Profile als relevant ein. Nur Testunternehmen 04 erreicht die Schwelle von 75 Punkten und erhält einen Kontaktentwurf.' : reportStatus === 'loading' ? 'Laufbericht wird geladen …' : 'Laufbericht nicht verfügbar.'}</p>
+      </div>
+    </div>
     <div className="score-tools"><label className="search-label"><Search size={17} /><span className="sr-only">Testprofile durchsuchen</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Testfirma oder Rolle suchen" /></label><label><span className="sr-only">Profile filtern</span><select value={filter} onChange={e => setFilter(e.target.value)}><option value="all">Alle Profile</option><option value="priority">Priorisiert · ab 75</option><option value="excluded">Ausgesondert</option></select></label></div>
     <div className="score-layout"><div className="score-list" aria-label="Synthetische Testprofile"><div className="list-caption">{filtered.length} Profile · vollständig erfundene Daten</div>{filtered.length ? filtered.map(r => <button className={`score-row ${selected === r.profile.id ? 'selected' : ''}`} key={r.profile.id} onClick={() => setSelected(r.profile.id)} aria-pressed={selected === r.profile.id}><span><strong>{r.profile.company}</strong><small>{r.profile.role} · {r.profile.country}</small></span><span className={`score-value ${r.createOpener ? 'high' : ''}`}>{r.score}<span className="sr-only"> von 100 Punkten</span></span></button>) : <p className="empty-state">Keine passenden Testprofile.</p>}</div>
     <div className="score-detail"><span className="tiny-label">Bewertung im Detail</span><h3>{current.profile.company}</h3><p>{current.profile.role} · {current.profile.employees} Beschäftigte</p><div className="score-total">{current.score}<span>/ 100</span></div>{current.eligible ? <ul className="criteria">{current.criteria.map((c: { id: string; label: string; max: number; points: number }) => <li key={c.id}><span>{c.label}</span><strong>{c.points}<span>/{c.max}</span></strong></li>)}</ul> : <p className="notice">{current.reason}</p>}<div className="ai-context"><span className="tiny-label">Ergänzende KI-Einschätzung</span><p>{ai?.ai?.reason || (current.eligible ? 'Für dieses Profil liegt noch keine geprüfte Modellantwort vor.' : 'Vor dem Modellaufruf ausgesondert.')}</p>{ai?.opener && <blockquote>{ai.opener}<small>KI-Entwurf · nicht versandt</small></blockquote>}</div></div></div>

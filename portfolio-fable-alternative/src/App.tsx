@@ -8,7 +8,7 @@ import { setSeo } from './seo';
 import { AnalysisBlock, RevenueBlock } from './Revenue';
 
 type MediaItem = { src: string; alt: string; caption: string; width?: number; height?: number; description?: string[] };
-type CaseMedia = { teaser?: MediaItem; screenshots: MediaItem[]; diagram?: MediaItem; video?: { src: string; poster: string; subtitles: string; duration: number; captionsBurnedIn?: boolean } };
+type CaseMedia = { teaser?: MediaItem; screenshots: MediaItem[]; additionalScreenshots?: MediaItem[]; diagram?: MediaItem; video?: { src: string; poster: string; subtitles: string; duration: number; captionsBurnedIn?: boolean } };
 type MediaManifest = Record<string, CaseMedia>;
 function useMedia() {
   const [media, setMedia] = useState<MediaManifest>({});
@@ -253,11 +253,13 @@ function Home() {
   </div>;
 }
 
-function ImageViewer({ items }: { items: MediaItem[] }) {
+function ImageViewer({ items, additional = [] }: { items: MediaItem[]; additional?: MediaItem[] }) {
   const dialog = useRef<HTMLDialogElement>(null); const [active, setActive] = useState<MediaItem | null>(null);
-  if (!items.length) return <div className="pending-media"><Layers3 size={25} aria-hidden="true" /><h3>Aktuelle Anwendungsaufnahmen folgen.</h3><p>Aufgenommen wird eine regulär angemeldete Sitzung. Bis dahin beschreiben die Texte den geprüften Quellstand.</p></div>;
+  if (!items.length && !additional.length) return <div className="pending-media"><Layers3 size={25} aria-hidden="true" /><h3>Aktuelle Anwendungsaufnahmen folgen.</h3><p>Aufgenommen wird eine regulär angemeldete Sitzung. Bis dahin beschreiben die Texte den geprüften Quellstand.</p></div>;
+  const figure = (item: MediaItem) => <figure key={item.src}><button className="screenshot-button" onClick={() => { setActive(item); dialog.current?.showModal(); }} aria-label={`${item.caption} vergrößern`}><img src={item.src} alt={item.alt} loading="lazy" width={item.width ?? 1440} height={item.height ?? 1000} /><span><Plus size={18} aria-hidden="true" /></span></button><figcaption>{item.caption}</figcaption></figure>;
   return <>
-    <div className="screenshot-grid">{items.map(item => <figure key={item.src}><button className="screenshot-button" onClick={() => { setActive(item); dialog.current?.showModal(); }} aria-label={`${item.caption} vergrößern`}><img src={item.src} alt={item.alt} loading="lazy" width="1440" height="1000" /><span><Plus size={18} aria-hidden="true" /></span></button><figcaption>{item.caption}</figcaption></figure>)}</div>
+    {!!items.length && <div className="screenshot-grid">{items.map(figure)}</div>}
+    {!!additional.length && <details className="more-screenshots"><summary>Weitere Ansichten ansehen <ChevronDown size={18} aria-hidden="true" /></summary><div className="screenshot-grid">{additional.map(figure)}</div></details>}
     <dialog ref={dialog} className="image-dialog" aria-label={active?.caption || 'Arbeitsprobe vergrößert'} onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}><button className="dialog-close" onClick={() => dialog.current?.close()} aria-label="Bildansicht schließen"><X aria-hidden="true" /></button>{active && <><img src={active.src} alt={active.alt} /><p>{active.caption}</p></>}</dialog>
   </>;
 }
@@ -295,7 +297,7 @@ function SectionHead({ number, label, title }: { number: string; label: string; 
 }
 
 function CasePage() {
-  const { slug } = useParams(); const project = cases.find(c => c.slug === slug); const media = useMedia(); const report = useProspectReport();
+  const { slug } = useParams(); const project = cases.find(c => c.slug === slug); const media = useMedia(); const { report } = useProspectReport();
   if (!project) return <NotFound />;
   const currentMedia = media[project.slug];
   const shift = project.revenue || project.analysis ? 1 : 0; const label = (n: number) => String(n + (n > 1 ? shift : 0)).padStart(2, '0');
@@ -329,6 +331,7 @@ function CasePage() {
           {currentMedia?.diagram ? <DiagramViewer key={currentMedia.diagram.src} item={currentMedia.diagram} /> : <div className="diagram-slot"><Layers3 size={28} aria-hidden="true" /><div><h3>Architekturdiagramm in Vorbereitung</h3><p>Der Ablauf ist oben beschrieben. Die grafische Darstellung wird ergänzt.</p></div></div>}
         </section>
         <section id="arbeitsprobe"><SectionHead number={label(3)} label="Die Arbeitsprobe" title="Den Ablauf greifbar machen." />
+          {project.slug === 'leadpilot' && <Walkthrough project={project} media={currentMedia} />}
           {project.slug === 'lead-routing' ? <>
             <p>Vier Testfälle zeigen die Verarbeitung derselben synthetischen Anfrage. Die Demo greift auf kein externes CRM zu.</p>
             <RoutingDemo />
@@ -337,8 +340,8 @@ function CasePage() {
             <p>Wähle ein Testprofil und prüfe, wie die Bewertung entsteht. Die KI-Texte stammen aus dem gespeicherten Laufbericht.</p>
             <ProspectingDemo />
             {report && <div className="run-evidence"><Check size={18} aria-hidden="true" /><div><strong>{report.status === 'local-ai-verified' ? 'Lokaler Modelllauf dokumentiert' : 'Stand des gespeicherten Testlaufs'}</strong><p>{report.stats.aiValid} gültige KI-Einschätzungen · {report.stats.drafts} Kontaktentwürfe · {report.stats.aiErrors} Fehler. {report.model ? `Modell: ${report.model}.` : 'Modellschritt noch nicht ausgeführt.'} Cloud-Aufrufe: {report.stats.cloudCalls}.</p></div></div>}
-          </> : <ImageViewer items={currentMedia?.screenshots || []} />}
-          <Walkthrough project={project} media={currentMedia} />
+          </> : <ImageViewer items={currentMedia?.screenshots || []} additional={currentMedia?.additionalScreenshots || []} />}
+          {project.slug === 'lead-routing' && <Walkthrough project={project} media={currentMedia} />}
         </section>
         <section id="mein-beitrag"><SectionHead number={label(4)} label="Mein Beitrag" title="Fachlich führen. Mit KI umsetzen." /><ul className="contribution-list">{project.contribution.map(c => <li key={c}><Check size={18} aria-hidden="true" /><span>{c}</span></li>)}</ul><p className="small-copy">Ich baue mit KI-Coding-Agenten. Anforderungen, fachliche Regeln und die Abnahme der Ergebnisse verantworte ich selbst.</p></section>
         <section id="ergebnis"><SectionHead number={label(5)} label="Ergebnis & Einordnung" title="Was dabei herausgekommen ist." />

@@ -22,39 +22,55 @@
     },
     "screenshots": [
       {
-        "src": "/media/leadpilot-funnel.webp",
-        "alt": "Sales Funnel 2025 · Stufen-Conversion von 1.776 Leads bis 47 Neukunden",
-        "caption": "Sales Funnel 2025 · Stufen-Conversion von 1.776 Leads bis 47 Neukunden"
+        "src": "/media/leadpilot-funnel-v4.webp",
+        "alt": "Sales Funnel 2025 · 1.776 Leads, 264 gestartete Testversionen und 47 Neukunden · LeadPilot v4.0",
+        "caption": "Sales Funnel 2025 · 1.776 Leads, 264 Testversionen, 47 Neukunden · LeadPilot v4.0",
+        "width": 1440,
+        "height": 1900
       },
       {
+        "src": "/media/leadpilot-scenario-compare-v4.webp",
+        "alt": "Szenariovergleich über 30 Ticks · Basis v1 gegen Alternative v2 · ARR 411.840 € in beiden Versionen · LeadPilot v4.0",
+        "caption": "Szenariovergleich über 30 Ticks · Basis v1 gegen Alternative v2 · ARR 411.840 € in beiden Versionen · LeadPilot v4.0",
+        "width": 1100,
+        "height": 968
+      },
+      {
+        "src": "/media/leadpilot-arr-details-v4.webp",
+        "alt": "ARR im Detail · Definition als MRR × 12, Wert 411.840 EUR, Stand 31.12.2025, Quelle Stammdaten · LeadPilot v4.0",
+        "caption": "ARR im Detail · Definition, Stand 31.12.2025 und Quelle Stammdaten · LeadPilot v4.0",
+        "width": 1440,
+        "height": 1000
+      }
+    ],
+    "additionalScreenshots": [
+      {
         "src": "/media/leadpilot-sla.webp",
-        "alt": "SLA Marketing & Sales · Übergabepunkt und Pflichten beider Teams",
-        "caption": "SLA Marketing & Sales · Übergabepunkt und Pflichten beider Teams"
+        "alt": "SLA Marketing & Sales · Übergabepunkt und Pflichten beider Teams · LeadPilot v2.5.0",
+        "caption": "SLA Marketing & Sales · Übergabepunkt und Pflichten beider Teams · LeadPilot v2.5.0",
+        "width": 1440,
+        "height": 1000
       },
       {
         "src": "/media/leadpilot-channels.webp",
-        "alt": "Kanalperformance · Neukunden und Marketing-CAC je Akquisitionskanal",
-        "caption": "Kanalperformance · Neukunden und Marketing-CAC je Akquisitionskanal"
+        "alt": "Kanalperformance · Neukunden und Marketing-CAC je Akquisitionskanal · LeadPilot v2.5.0",
+        "caption": "Kanalperformance · Neukunden und Marketing-CAC je Akquisitionskanal · LeadPilot v2.5.0",
+        "width": 1440,
+        "height": 1000
       },
       {
         "src": "/media/leadpilot-unit-economics.webp",
-        "alt": "Unit Economics · CAC, Deckungsbeitrag, LTV, Payback, NRR und GRR",
-        "caption": "Unit Economics · CAC, Deckungsbeitrag, LTV, Payback, NRR und GRR"
-      },
-      {
-        "src": "/media/leadpilot-scenario-compare.webp",
-        "alt": "Szenariovergleich über 30 Tage · Churn 1,8 % (v4) +20.250 € ARR, Trial-to-Paid 26 % (v5) +27.990 € ARR gegenüber Basis (v1)",
-        "caption": "Szenariovergleich über 30 Tage · Churn 1,8 % (v4) +20.250 € ARR, Trial-to-Paid 26 % (v5) +27.990 € ARR gegenüber Basis (v1)"
+        "alt": "Unit Economics · CAC, Deckungsbeitrag, LTV, Payback, NRR und GRR · LeadPilot v2.5.0",
+        "caption": "Unit Economics · CAC, Deckungsbeitrag, LTV, Payback, NRR und GRR · LeadPilot v2.5.0",
+        "width": 1440,
+        "height": 1000
       },
       {
         "src": "/media/leadpilot-dashboard.webp",
-        "alt": "Executive Dashboard · historische Stammdaten des fiktiven Unternehmens · reguläre Testsitzung",
-        "caption": "Executive Dashboard · historische Stammdaten des fiktiven Unternehmens · reguläre Testsitzung"
-      },
-      {
-        "src": "/media/leadpilot-arr-details.webp",
-        "alt": "ARR im Detail · Definition, Zeitraum und historische Datenquelle",
-        "caption": "ARR im Detail · Definition, Zeitraum und historische Datenquelle"
+        "alt": "Executive Dashboard · historische Stammdaten des fiktiven Unternehmens · reguläre Testsitzung · LeadPilot v2.5.0",
+        "caption": "Executive Dashboard · historische Stammdaten des fiktiven Unternehmens · reguläre Testsitzung · LeadPilot v2.5.0",
+        "width": 1440,
+        "height": 1000
       }
     ],
     "video": {
@@ -131,12 +147,6 @@
         "alt": "Lokale Scoring-Demo mit synthetischen Profilen und einzeln aufgeschlüsselten Kriterien",
         "caption": "Lokale Demo · regelbasierte Bewertung und separat gekennzeichneter KI-Kontext"
       }
-    ],
-    "video": {
-      "src": "/media/videos/ki-prospecting.mp4",
-      "poster": "/media/ki-prospecting.webp",
-      "subtitles": "/media/videos/ki-prospecting.vtt",
-      "duration": 90
-    }
+    ]
   }
 }

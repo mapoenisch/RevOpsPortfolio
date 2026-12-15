@@ -21,7 +21,7 @@ try {
     await page.setViewportSize({ width, height: 1000 });
     for(const [name,path] of pages) {
       await page.goto(base+path); await page.locator('h1').waitFor(); await page.evaluate(()=>document.fonts.ready);
-      for(const picture of await page.locator('img[loading="lazy"]').all()) { await picture.scrollIntoViewIfNeeded(); await picture.evaluate(img=>img.decode().catch(()=>undefined)); }
+      for(const picture of await page.locator('img[loading="lazy"]:visible').all()) { await picture.scrollIntoViewIfNeeded(); await picture.evaluate(img=>img.decode().catch(()=>undefined)); }
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.locator('body').evaluate(async () => { await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); });
       const metrics=await page.evaluate(()=>({ overflow:document.documentElement.scrollWidth>innerWidth, brokenImages:[...document.images].filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.src), h1:document.querySelectorAll('h1').length }));
@@ -157,15 +157,67 @@ try {
     const playback=await video.evaluate(async el=>{el.muted=true;await el.play();await new Promise(resolve=>el.addEventListener('timeupdate',resolve,{once:true}));el.pause();return{duration:el.duration,time:el.currentTime,error:el.error?.code||null,tracks:el.textTracks.length};});
     assert.ok(Math.abs(playback.duration-media[slug].video.duration)<1);assert.ok(playback.time>0);assert.equal(playback.error,null);assert.equal(playback.tracks,1);
   }
-  if(media['leadpilot'].screenshots.length) {
-    await page.goto(base+'/cases/leadpilot');
-    await page.locator('.screenshot-button').first().click(); assert.equal(await page.locator('.image-dialog').isVisible(),true); await page.keyboard.press('Escape'); assert.equal(await page.locator('.image-dialog').isVisible(),false);
-  }
+  console.log('Arbeitsproben: Video-Reihenfolge, Bildansicht und Profilvergleich prüfen');
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto(base+'/cases/leadpilot'); await page.locator('h1').waitFor();
+  const order=await page.locator('#arbeitsprobe').evaluate(section=>{
+    const video=section.querySelector('video'); const grid=section.querySelector('.screenshot-grid');
+    const firstMedium=section.querySelector('.walkthrough, .screenshot-grid, .routing-demo, .prospecting-demo');
+    return {videoBeforeGrid:!!video&&!!grid&&!!(video.compareDocumentPosition(grid)&Node.DOCUMENT_POSITION_FOLLOWING),firstMedium:firstMedium?.className||''};
+  });
+  assert.equal(order.videoBeforeGrid,true,'LeadPilot: Video steht vor der Galerie');
+  assert.ok(order.firstMedium.includes('walkthrough'),'LeadPilot: Video ist das erste Medium');
+  const more=page.locator('.more-screenshots');
+  assert.equal(await more.evaluate(el=>el.open),false,'Weitere Ansichten sind standardmäßig geschlossen');
+  assert.equal(await more.locator('figure').count(),4);
+  await more.locator('summary').focus(); await page.keyboard.press('Enter'); assert.equal(await more.evaluate(el=>el.open),true);
+  for(const picture of await more.locator('img').all()) { await picture.scrollIntoViewIfNeeded(); await picture.evaluate(img=>img.decode().catch(()=>undefined)); }
+  assert.ok((await more.innerText()).includes('LeadPilot v2.5.0'));
+  const imageDims=await page.locator('.screenshot-grid').first().locator('img').evaluateAll(imgs=>imgs.map(i=>[Number(i.getAttribute('width')),Number(i.getAttribute('height'))]));
+  assert.deepEqual(imageDims,media['leadpilot'].screenshots.map(s=>[s.width,s.height]));
+  await page.setViewportSize({width:375,height:900});
+  await page.locator('.screenshot-button').first().click();
+  const imageDialog=page.locator('.image-dialog'); assert.equal(await imageDialog.isVisible(),true);
+  await imageDialog.screenshot({path:root+'evidence/browser/leadpilot-image-mobile.png'});
+  await page.keyboard.press('Escape'); assert.equal(await imageDialog.isVisible(),false);
+  const mediaRequests=[];
+  page.on('request', r => { if(/ki-prospecting\.(mp4|vtt)/.test(r.url())) mediaRequests.push(r.url()); });
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto(base+'/cases/ki-prospecting'); await page.locator('h1').waitFor();
+  assert.equal(await page.locator('#arbeitsprobe video').count(),0,'KI-Prospecting: kein Videoplayer');
+  const compareButton=page.getByRole('button',{name:'Bewertung vergleichen',exact:true});
+  assert.equal(await compareButton.getAttribute('aria-expanded'),'false');
+  assert.equal(await compareButton.getAttribute('aria-controls'),'prospect-compare');
+  await compareButton.focus(); await page.keyboard.press('Enter');
+  assert.equal(await compareButton.getAttribute('aria-expanded'),'true');
+  assert.equal(await page.locator('#prospect-compare').isVisible(),true);
+  assert.equal(await page.locator('#prospect-compare .score-compare-card').count(),2);
+  assert.equal(await page.locator('#prospect-compare .score-compare-card .criteria li').count(),12);
+  const compareText=await page.locator('#prospect-compare').innerText();
+  for(const needle of ['75 Punkte','Im gespeicherten Lauf stuft die KI beide Profile als relevant ein. Nur Testunternehmen 04 erreicht die Schwelle von 75 Punkten und erhält einen Kontaktentwurf.','Kein Kontaktentwurf','Kontaktentwurf vorhanden · nicht versandt']) assert.ok(compareText.includes(needle),needle);
+  await page.getByLabel('Testprofile durchsuchen').fill('Testunternehmen 01');
+  assert.equal((await page.locator('#prospect-compare .score-compare-card header strong').allInnerTexts()).join('|'),'Testunternehmen 03|Testunternehmen 04');
+  await page.setViewportSize({width:375,height:900});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'kein horizontaler Überlauf beim Vergleich');
+  assert.equal(await page.locator('#prospect-compare .score-compare-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1,'mobil untereinander');
+  await page.locator('#prospect-compare').screenshot({path:root+'evidence/browser/prospecting-compare-mobile.png'});
+  await page.route('**/prospecting-report.json', route=>route.abort());
+  await page.goto(base+'/cases/ki-prospecting'); await page.locator('h1').waitFor();
+  await page.getByLabel('Testprofile durchsuchen').fill('Testunternehmen 02');
+  await page.getByRole('button',{name:/Testunternehmen 02/}).first().click();
+  await page.getByRole('button',{name:'Bewertung vergleichen',exact:true}).click();
+  await page.getByText('Laufbericht nicht verfügbar.').first().waitFor();
+  assert.ok((await page.locator('#prospect-compare').innerText()).includes('Laufbericht nicht verfügbar.'));
+  await page.getByLabel('Profile filtern').selectOption('priority');
+  assert.ok(await page.locator('.score-row').count()>0,'Suche und Filter bleiben ohne Bericht nutzbar');
+  await page.unroute('**/prospecting-report.json');
+  assert.deepEqual(mediaRequests,[],'KI-Prospecting fordert weder MP4 noch VTT an');
+  await page.setViewportSize({width:1440,height:1000});
   assert.deepEqual(errors,[],'JavaScript-Fehler'); assert.deepEqual([...requests],[],'Unerwartete externe Netzwerkaufrufe');
   const failures=results.filter(r=>r.overflow||r.brokenImages.length||r.h1!==1||r.violations.length);
   await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/');await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:root+'evidence/browser/portfolio-desktop.png'});
   await page.setViewportSize({width:375,height:1000});await page.screenshot({path:root+'evidence/browser/portfolio-mobile.png'});
-  await writeFile(`${root}evidence/browser-results.json`,JSON.stringify({generatedAt:new Date().toISOString(),results,homeChecks,interactionTests:['Startseite: vier Routing-Fälle, Daten/Regel per Tastatur, Fehlerhilfe, Reset und 44-px-Bedienflächen bei vier Breiten','Routing: vier Fälle','Scoring: Filter, Suche, Leerzustand','Nachweise: Filter und alle Dateien','Diagramme: drei SVGs, Textfassung, Download, Zoom, Einpassen, Escape und Fokusrückgabe; mobile Vergrößerung','Mobiles Menü, Escape, Fokus','Sprunglink','Direkte Seitenaufrufe','MP4-Wiedergabe, Dauer, Untertitelspur','Keine externen Datenaufrufe'],errors,externalRequests:[...requests]},null,2));
+  await writeFile(`${root}evidence/browser-results.json`,JSON.stringify({generatedAt:new Date().toISOString(),results,homeChecks,interactionTests:['Startseite: vier Routing-Fälle, Daten/Regel per Tastatur, Fehlerhilfe, Reset und 44-px-Bedienflächen bei vier Breiten','Routing: vier Fälle','Scoring: Filter, Suche, Leerzustand','Arbeitsproben: Video-Reihenfolge, weitere Ansichten, Bildvergrößerung mobil, Profilvergleich 75 Punkte, blockierter Laufbericht','Nachweise: Filter und alle Dateien','Diagramme: drei SVGs, Textfassung, Download, Zoom, Einpassen, Escape und Fokusrückgabe; mobile Vergrößerung','Mobiles Menü, Escape, Fokus','Sprunglink','Direkte Seitenaufrufe','MP4-Wiedergabe, Dauer, Untertitelspur','Keine externen Datenaufrufe'],errors,externalRequests:[...requests]},null,2));
   console.log(JSON.stringify({views:results.length,failures:failures.map(r=>({name:r.name,width:r.width,overflow:r.overflow,violations:r.violations})),errors,externalRequests:[...requests]},null,2));
   assert.equal(failures.length,0,'Darstellungs- oder Accessibility-Fehler');
 } finally { await browser.close(); }
