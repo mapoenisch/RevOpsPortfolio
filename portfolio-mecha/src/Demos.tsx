@@ -74,6 +74,9 @@ export function RoutingFlowDemo() {
   const crmDbRef = useRef<{ contacts: Map<string, string>; tasks: Map<string, string> }>({ contacts: new Map(), tasks: new Map() });
   const requestsRef = useRef(0);
   const timersRef = useRef<number[]>([]);
+  const tourTimerRef = useRef<number | null>(null);
+  const latestRunRef = useRef<{ endStage: number } | null>(null);
+  const tourActiveRef = useRef(false);
   const hasAutoPlayedRef = useRef(false);
 
   const [teamSize, setTeamSize] = useState<42 | 120>(42);
@@ -104,11 +107,22 @@ export function RoutingFlowDemo() {
     timersRef.current = [];
   };
 
+  const clearTourTimer = () => {
+    if (tourTimerRef.current !== null) {
+      window.clearTimeout(tourTimerRef.current);
+      tourTimerRef.current = null;
+    }
+  };
+
   const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   async function executeFlow(action: FlowAction, sizeOverride?: 42 | 120, fromTour = false) {
     clearTimers();
-    if (!fromTour) setTourStep(null);
+    if (!fromTour) {
+      tourActiveRef.current = false;
+      clearTourTimer();
+      setTourStep(null);
+    }
     hasAutoPlayedRef.current = true;
     const effectiveSize = sizeOverride ?? teamSize;
     if (sizeOverride) setTeamSize(sizeOverride);
@@ -212,9 +226,10 @@ export function RoutingFlowDemo() {
       tasks: crmDbRef.current.tasks.size,
     };
 
+    latestRunRef.current = { endStage };
     setRun(nextRun);
 
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || (fromTour && !tourActiveRef.current)) {
       setActiveStage(endStage);
       setSettled(true);
       setCounts(nextCounts);
@@ -236,8 +251,11 @@ export function RoutingFlowDemo() {
   }
 
   function resetAll() {
+    tourActiveRef.current = false;
     clearTimers();
+    clearTourTimer();
     setTourStep(null);
+    latestRunRef.current = null;
     hasAutoPlayedRef.current = true;
     storeRef.current = new Map();
     crmDbRef.current = { contacts: new Map(), tasks: new Map() };
@@ -265,11 +283,25 @@ export function RoutingFlowDemo() {
 
   function toggleTour() {
     if (tourStep !== null) {
+      tourActiveRef.current = false;
+      clearTourTimer();
       clearTimers();
       setTourStep(null);
+      if (latestRunRef.current) {
+        setActiveStage(latestRunRef.current.endStage);
+        setSettled(true);
+        setCounts({
+          requests: requestsRef.current,
+          contacts: crmDbRef.current.contacts.size,
+          tasks: crmDbRef.current.tasks.size,
+        });
+      }
       return;
     }
     clearTimers();
+    clearTourTimer();
+    tourActiveRef.current = true;
+    latestRunRef.current = null;
     hasAutoPlayedRef.current = true;
     storeRef.current = new Map();
     crmDbRef.current = { contacts: new Map(), tasks: new Map() };
@@ -279,6 +311,7 @@ export function RoutingFlowDemo() {
   }
 
   useEffect(() => {
+    clearTourTimer();
     if (tourStep === null) return;
     if (tourStep >= TOUR_STEPS.length) {
       setTourStep(null);
@@ -286,11 +319,10 @@ export function RoutingFlowDemo() {
     }
     const current = TOUR_STEPS[tourStep];
     void executeFlow(current.action, current.size, true);
-    const nextTimer = window.setTimeout(() => {
+    tourTimerRef.current = window.setTimeout(() => {
       setTourStep(prev => (prev === null ? null : prev + 1 < TOUR_STEPS.length ? prev + 1 : null));
     }, current.holdMs);
-    timersRef.current.push(nextTimer);
-    return () => clearTimers();
+    return () => clearTourTimer();
   }, [tourStep]);
 
   useEffect(() => {
@@ -317,6 +349,7 @@ export function RoutingFlowDemo() {
     return () => {
       observer.disconnect();
       clearTimers();
+      clearTourTimer();
     };
   }, []);
 
