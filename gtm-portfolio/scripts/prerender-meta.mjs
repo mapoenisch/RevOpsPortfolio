@@ -73,11 +73,18 @@ function mitMeta(html, { titel, beschreibung, url, noindex = false }) {
   return html;
 }
 
+// Entitäten in einem Durchlauf auflösen. Verkettete replaceAll-Aufrufe würden
+// z. B. aus "&amp;quot;" am Ende ein Anführungszeichen machen (CodeQL js/double-escaping).
+const ENTITAETEN = { amp: '&', quot: '"', lt: '<', gt: '>' };
+function entschaerfen(text) {
+  return text.replace(/&(amp|quot|lt|gt);/g, (_, name) => ENTITAETEN[name]);
+}
+
 // Startseite: Titel und Beschreibung stehen bereits in index.html.
 function auslesen(muster) {
   const treffer = roheVorlage.match(muster);
   if (!treffer) throw new Error(`dist/index.html ohne erwartetes Muster: ${muster}`);
-  return treffer[1].replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+  return entschaerfen(treffer[1]);
 }
 const vorlage = roheVorlage.replace(/<noscript>[\s\S]*?<\/noscript>/, ersatzinhalt({
   titel: auslesen(/<title>([^<]*)<\/title>/),
