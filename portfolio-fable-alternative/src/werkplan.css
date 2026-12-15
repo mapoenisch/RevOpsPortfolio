@@ -713,7 +713,7 @@ dialog::backdrop { background: rgba(22, 25, 28, .72); }
   .diagram-trigger:hover, .screenshot-button:hover, .lp-thumb:hover { background: var(--marker); }
   .dialog-close:hover, .lp-lightbox > button:hover, .diagram-close:hover, .diagram-toolbar [role='group'] button:hover:not(:disabled), .lp-gallery-controls button:hover { background: var(--marker); }
   .next-case a:hover { background: var(--marker); }
-  .filter-buttons button:hover { background: var(--marker); }
+  .filter-buttons button:not(.active):hover { background: var(--marker); }
   .legal-page a:hover { background: var(--marker); }
   .lp-caption a:hover { background: var(--marker); }
 }
