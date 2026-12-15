@@ -374,7 +374,7 @@ function Certificates() {
   </div>;
 }
 
-function Notes() { return <div className="legal-page"><h1 tabIndex={-1}>Impressum und Hinweise.</h1><h2>Impressum</h2><p>{imprintBasis}</p><p>{profile.name}<br />{profile.street}<br />{profile.postcode} {profile.city}</p><p>E-Mail: <a href={`mailto:${profile.email}`}>{profile.email}</a></p>{legalNotes.map(note => <Fragment key={note.heading}><h2>{note.heading}</h2>{note.paragraphs.map(text => <p key={text}>{text}</p>)}</Fragment>)}</div>; }
+function Notes() { return <div className="legal-page"><h1 tabIndex={-1}>Impressum und Hinweise.</h1><h2>Impressum</h2><p>{imprintBasis}</p><div data-nosnippet><p>{profile.name}<br />{profile.street}<br />{profile.postcode} {profile.city}</p><p>E-Mail: <a href={`mailto:${profile.email}`}>{profile.email}</a></p></div>{legalNotes.map(note => <Fragment key={note.heading}><h2>{note.heading}</h2>{note.paragraphs.map(text => <p key={text}>{text}</p>)}</Fragment>)}</div>; }
 function NotFound() { return <div className="not-found"><h1 tabIndex={-1}>Hier geht es nicht weiter.</h1><p>Fehler 404: Diese Seite gibt es in diesem Portfolio nicht.</p><Link className="button" to="/">Zur Startseite <ArrowRight size={17} aria-hidden="true" /></Link></div>; }
 
 export default function App() {

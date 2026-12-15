@@ -55,4 +55,5 @@ Lokal lässt sich das Routing mit `npx wrangler dev` im Wurzelordner nachbauen (
 
 - Die Seite ist eine Client-Anwendung: Das HTML enthält nur den App-Rahmen, den Inhalt rendert JavaScript. Google rendert JavaScript, andere Crawler nur begrenzt. Ob Google den Inhalt sauber liest, zeigt erst die URL-Prüfung in der Search Console; ein späterer Umstieg auf vollständiges Vorab-Rendern bleibt möglich.
 - Die 404-Ansicht bleibt absichtlich auf noindex.
+- `/hinweise` (Impressum mit Wohnanschrift) ist absichtlich auf noindex und nicht in der Sitemap. Die Seite bleibt über die Fußzeile erreichbar; andere Datensammler als Google und Bing halten sich nicht unbedingt an noindex.
 - Die Ladegeschwindigkeit wurde nicht gemessen. Dafür braucht es Felddaten aus PageSpeed Insights.

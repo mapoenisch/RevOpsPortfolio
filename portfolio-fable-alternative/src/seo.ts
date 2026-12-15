@@ -15,6 +15,10 @@ const BESCHREIBUNGEN: Record<string, string> = {
   '/cases/ki-prospecting': 'Priorisierung mit erklärbaren Regeln: 50 synthetische Profile, sechs Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.',
 };
 
+// Seiten, die bewusst nicht in den Suchindex sollen (Impressum mit Wohnanschrift).
+// Muss mit `noindex: true` in SEITEN (scripts/prerender-meta.mjs) übereinstimmen.
+const OHNE_INDEX = new Set(['/hinweise']);
+
 function setzeMeta(attribut: 'name' | 'property', schluessel: string, inhalt: string) {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribut}="${schluessel}"]`);
   if (!element) {
@@ -42,8 +46,16 @@ export function setSeo(pfad: string, titel: string) {
   }
   canonical.href = url;
   let robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
-  if (bekannt) {
+  if (bekannt && !OHNE_INDEX.has(pfad)) {
     robots?.remove();
+  } else if (bekannt) {
+    // Bekannte Seite ohne Index: noindex, Canonical bleibt.
+    if (!robots) {
+      robots = document.createElement('meta');
+      robots.name = 'robots';
+      document.head.append(robots);
+    }
+    robots.content = 'noindex';
   } else {
     // Unbekannte Adresse (404-Ansicht): nicht in den Index aufnehmen.
     if (!robots) {
