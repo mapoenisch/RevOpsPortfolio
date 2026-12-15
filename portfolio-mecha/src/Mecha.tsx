@@ -52,7 +52,7 @@ export function MechaLayout({children}:{children:ReactNode}) {
       <a href="/#kontakt" onClick={()=>setOpen(false)}>Kontakt</a>
     </nav>
     <div className="mecha-content">{children}
-      <footer className="mecha-footer"><span>© 2026 MARC PÖNISCH</span><Link to="/hinweise">Hinweise & Datenschutz <ArrowRight size={12}/></Link><a href={profile.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={12}/></a></footer>
+      <footer className="mecha-footer"><span>© 2026 MARC PÖNISCH</span><Link to="/hinweise">Impressum & Datenschutz <ArrowRight size={12}/></Link><a href={profile.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={12}/></a></footer>
     </div>
     <a className="mecha-floating-contact" href="/#kontakt"><span aria-hidden="true">＋</span>Kontakt aufnehmen</a>
   </div>;

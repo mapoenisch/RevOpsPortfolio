@@ -16,7 +16,7 @@ const BASIS = 'https://marc-poenisch.de';
 const SEITEN = [
   { pfad: '/leadpilot', titel: 'LeadPilot · Projektchronik', beschreibung: 'Die LeadPilot-Projektchronik: von der Geschäftsidee über Marketing, Unternehmensdaten und Pitch bis zu Dashboard und Designsystem.' },
   { pfad: '/nachweise', titel: 'Qualifikationen · Marc Pönisch', beschreibung: 'Qualifikationen und Originalnachweise zu CRM, Vertrieb, Reporting und KI – mit Art des Nachweises und Filterung nach Thema.' },
-  { pfad: '/hinweise', titel: 'Hinweise · Marc Pönisch', beschreibung: 'Hinweise zu Person, Beispieldaten, KI-Unterstützung, Datenschutz und Nachweisen in diesem Portfolio von Marc Pönisch.' },
+  { pfad: '/hinweise', titel: 'Impressum & Hinweise · Marc Pönisch', beschreibung: 'Impressum, Datenschutz und Hinweise zu Beispieldaten, KI-Unterstützung und Nachweisen im Portfolio von Marc Pönisch.' },
   { pfad: '/cases/leadpilot', titel: 'LeadPilot · Marc Pönisch', beschreibung: 'Dashboard-CRM für ein fiktives B2B-SaaS-Unternehmen: Funnel, Lead-Übergabe, Unit Economics und Kundenbindung als Arbeitsprobe.' },
   { pfad: '/cases/lead-routing', titel: 'Anfragen sauber übergeben · Marc Pönisch', beschreibung: 'Routing-Prototyp: Anfragen prüfen, Dubletten erkennen und genau eine Folgeaufgabe vorbereiten – getestet mit n8n und HubSpot.' },
   { pfad: '/cases/ki-prospecting', titel: 'Passende Profile erkennen · Marc Pönisch', beschreibung: 'Priorisierung mit erklärbaren Regeln: 50 synthetische Profile, sechs Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.' },

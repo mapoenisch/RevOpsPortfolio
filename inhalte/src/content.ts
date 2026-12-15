@@ -22,10 +22,33 @@ export type RevenueAnalysis = {
 
 export const profile = {
   name: 'Marc Pönisch', email: 'ma.poenisch@gmail.com', city: 'Leipzig',
+  // Ladungsfähige Anschrift für das Impressum (§ 5 DDG, § 18 Abs. 1 MStV).
+  street: 'Erika-von-Brockdorff-Straße 4', postcode: '04159',
   linkedin: 'https://www.linkedin.com/in/marc-poenisch/',
   github: 'https://github.com/mapoenisch',
   resume: '/downloads/Marc-Poenisch-Lebenslauf.pdf',
 };
+
+// Seite /hinweise: Impressum, Datenschutz und Hinweise zum Portfolio.
+// Die Anschrift steht in profile; die Seite setzt beides zusammen.
+export const imprintBasis = 'Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV';
+export const legalNotes: { heading: string; paragraphs: string[] }[] = [
+  { heading: 'Projekte und Beispieldaten', paragraphs: [
+    'LeadPilot ist ein fiktives Unternehmen. Die weiteren Demos nutzen erfundene Testdaten. Sie belegen keine realen Kundenergebnisse. Der jeweilige Projektstand und offene externe Testläufe werden auf den Case-Seiten erläutert.',
+  ] },
+  { heading: 'KI-Unterstützung', paragraphs: [
+    'Konzeption, Texte und Software entstehen mit KI-Unterstützung. Fachliche Anforderungen, Entscheidungen und die Prüfung der Ergebnisse bleiben bei Marc.',
+  ] },
+  { heading: 'Datenschutz', paragraphs: [
+    'Verantwortlich für die Datenverarbeitung auf dieser Website ist Marc Pönisch (Anschrift und E-Mail siehe Impressum).',
+    'Die Website wird über Cloudflare (Cloudflare, Inc., USA) ausgeliefert. Beim Aufruf verarbeitet Cloudflare technisch notwendige Verbindungsdaten wie die IP-Adresse, um die Seiten auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist das berechtigte Interesse an einem sicheren und stabilen Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert.',
+    'Die Website nutzt keine Analyse-Dienste, Tracking-Cookies oder extern geladenen Schriftarten. Die interaktiven Arbeitsproben verarbeiten Eingaben nur im Browser. Die Website sendet sie weder an HubSpot noch an einen KI-Anbieter. Beim Öffnen externer Links gelten die Bedingungen der jeweiligen Website.',
+    'Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerspruch sowie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, etwa beim Sächsischen Datenschutz- und Transparenzbeauftragten.',
+  ] },
+  { heading: 'Nachweise', paragraphs: [
+    'Die verlinkten Lernnachweise sind Kopien vorhandener Originaldateien. Zertifizierungen, Kursabschlüsse und digitale Badges werden unterschiedlich bezeichnet.',
+  ] },
+];
 
 export const cases: CaseStudy[] = [
   {

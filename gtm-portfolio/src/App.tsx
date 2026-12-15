@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Download, ExternalLink, FileText, Layers3, Mail, Menu, Plus, X } from 'lucide-react';
-import { cases, certificates, profile, type CaseStudy } from './content';
+import { cases, certificates, profile, type CaseStudy, imprintBasis, legalNotes } from './content';
 import { RoutingDemo, ProspectingDemo, useProspectReport } from './Demos';
 import LeadPilotChronik, { LeadPilotTeaser } from './LeadPilotChronik';
 import { setSeo } from './seo';
@@ -26,7 +26,7 @@ function Header() {
 }
 
 function Footer() {
-  return <footer className="site-footer"><div><strong>Marc Pönisch</strong><span>Vertriebspraxis. Klare Prozesse. Digitale Umsetzung.</span></div><div><Link to="/hinweise">Hinweise & Datenschutz</Link><span>© 2026</span></div></footer>;
+  return <footer className="site-footer"><div><strong>Marc Pönisch</strong><span>Vertriebspraxis. Klare Prozesse. Digitale Umsetzung.</span></div><div><Link to="/hinweise">Impressum & Datenschutz</Link><span>© 2026</span></div></footer>;
 }
 
 function Contact() {
@@ -149,14 +149,14 @@ function Certificates() {
   return <div className="certificates-page section-pad"><Link className="back-link" to="/"><ArrowLeft size={16}/> Zur Startseite</Link><span className="eyebrow">Qualifikationen</span><h1 tabIndex={-1}>Nachweise: Wissen mit Grundlage.</h1><p className="case-lead">Ausgewählte Originalnachweise zu CRM, Vertrieb, Reporting und KI.<br />Die Art des Nachweises ist jeweils benannt.</p><div className="filter-buttons" aria-label="Nachweise nach Thema filtern">{topics.map(t => <button key={t} aria-pressed={t === topic} className={topic === t ? 'active' : ''} onClick={() => setTopic(t)}>{t}</button>)}</div><p className="result-caption" aria-live="polite">{filtered.length} Nachweise</p><div className="certificate-grid">{filtered.map(c => <article key={c.file}><span className="certificate-provider">{c.issuer}</span><FileText className="certificate-file-icon" size={28}/><h2>{c.title}</h2><p>{c.text}</p><div className="certificate-meta"><span>{c.kind}</span>{c.date && <span>Ausgestellt: {c.date}</span>}{c.until && <span>Gültig bis: {c.until}</span>}</div><a href={`/nachweise/${c.file}`} target="_blank" rel="noreferrer" className="text-link">Originalnachweis öffnen <Arrow /></a></article>)}</div><div className="boundary-note"><strong>Weiterbildung läuft.</strong><p>Die Weiterbildung zum Digital Sales Manager läuft seit dem 18.05.2026. Der Abschluss ist für Februar 2027 geplant.</p></div></div>;
 }
 
-function Notes() { return <div className="legal-page section-pad"><span className="eyebrow">Transparenz</span><h1 tabIndex={-1}>Hinweise zu diesem Portfolio.</h1><h2>Lokale Vorschau</h2><p>Diese Fassung ist zur lokalen Durchsicht gedacht. Es ist keine öffentliche Veröffentlichung erfolgt. Öffentliche Anbieterangaben werden vor einer Veröffentlichung ergänzt.</p><h2>Person und Kontakt</h2><p>Marc Pönisch · Leipzig<br/><a href={`mailto:${profile.email}`}>{profile.email}</a></p><h2>Projekte und Beispieldaten</h2><p>LeadPilot ist ein fiktives Unternehmen. Die weiteren Demos nutzen erfundene Testdaten. Sie belegen keine realen Kundenergebnisse. Der jeweilige Projektstand und offene externe Testläufe werden auf den Case-Seiten erläutert.</p><h2>KI-Unterstützung</h2><p>Konzeption, Texte und Software entstehen mit KI-Unterstützung. Fachliche Anforderungen, Entscheidungen und die Prüfung der Ergebnisse bleiben bei Marc.</p><h2>Datenverarbeitung in der Vorschau</h2><p>Die Website nutzt keine Analyse-Dienste, Tracking-Cookies oder extern geladenen Schriftarten. Die interaktiven Arbeitsproben verarbeiten Eingaben im Browser. Die Website sendet sie weder an HubSpot noch an einen KI-Anbieter. Beim Öffnen externer Links gelten die Bedingungen der jeweiligen Website.</p><h2>Nachweise</h2><p>Die verlinkten Lernnachweise sind Kopien vorhandener Originaldateien. Zertifizierungen, Kursabschlüsse und digitale Badges werden unterschiedlich bezeichnet.</p></div>; }
+function Notes() { return <div className="legal-page section-pad"><h1 tabIndex={-1}>Impressum und Hinweise.</h1><h2>Impressum</h2><p>{imprintBasis}</p><p>{profile.name}<br />{profile.street}<br />{profile.postcode} {profile.city}</p><p>E-Mail: <a href={`mailto:${profile.email}`}>{profile.email}</a></p>{legalNotes.map(note => <Fragment key={note.heading}><h2>{note.heading}</h2>{note.paragraphs.map(text => <p key={text}>{text}</p>)}</Fragment>)}</div>; }
 function NotFound() { return <div className="not-found section-pad"><span className="eyebrow">404</span><h1 tabIndex={-1}>Hier geht es nicht weiter.</h1><p>Diese Seite gibt es in diesem Portfolio nicht.</p><Link className="button blue" to="/">Zur Startseite <ArrowRight size={17}/></Link></div>; }
 
 export default function App() {
   const location = useLocation();
   const previousPath = useRef(location.pathname);
   useEffect(() => {
-    const titles: Record<string, string> = { '/': 'Marc Pönisch · B2B-Vertrieb & CRM', '/leadpilot': 'LeadPilot · Projektchronik', '/nachweise': 'Qualifikationen · Marc Pönisch', '/hinweise': 'Hinweise · Marc Pönisch' };
+    const titles: Record<string, string> = { '/': 'Marc Pönisch · B2B-Vertrieb & CRM', '/leadpilot': 'LeadPilot · Projektchronik', '/nachweise': 'Qualifikationen · Marc Pönisch', '/hinweise': 'Impressum & Hinweise · Marc Pönisch' };
     const project = cases.find(c => location.pathname === `/cases/${c.slug}`);
     setSeo(location.pathname, titles[location.pathname] || (project ? `${project.name} · Marc Pönisch` : 'Seite nicht gefunden · Marc Pönisch'));
     if (location.hash) { requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView()); }

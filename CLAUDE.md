@@ -2,6 +2,10 @@
 
 Dieses Repo enthält mehrere Designvarianten derselben Portfolio-Website (jeder Root-Ordner mit `package.json`). Details: `README.md`.
 
+`AGENTS.md` ist ein Symlink auf diese Datei (für Codex, OpenCode, Antigravity u. a.) – Regeln nur hier ändern.
+
+Impressum, Datenschutz und Hinweise (Seite `/hinweise`) kommen aus `inhalte/src/content.ts` (`profile`, `imprintBasis`, `legalNotes`).
+
 ## Inhalte müssen in allen Varianten identisch sein
 
 - Gemeinsame Inhalte **nur in `inhalte/` ändern**. Statische Dateien (Lebenslauf, Nachweise, Bilder, Videos, Daten) liegen ausschließlich in `inhalte/public/` und werden von jeder Variante direkt über `publicDir` (siehe `vite.config.ts`) gelesen – niemals einen `<variante>/public/`-Ordner anlegen.
