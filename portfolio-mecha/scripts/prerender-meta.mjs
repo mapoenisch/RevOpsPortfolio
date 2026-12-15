@@ -77,7 +77,7 @@ function mitMeta(html, { titel, beschreibung, url, noindex = false }) {
 function auslesen(muster) {
   const treffer = roheVorlage.match(muster);
   if (!treffer) throw new Error(`dist/index.html ohne erwartetes Muster: ${muster}`);
-  return treffer[1].replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+  return treffer[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&');
 }
 const vorlage = roheVorlage.replace(/<noscript>[\s\S]*?<\/noscript>/, ersatzinhalt({
   titel: auslesen(/<title>([^<]*)<\/title>/),
