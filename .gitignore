@@ -19,3 +19,7 @@ gtm-portfolio/work/
 # Lokaler Klon von ma-poenisch-portfolio (scripts/veroeffentlichen.sh)
 .veroeffentlichen/
 .wrangler/
+
+# Kopien der SEO-Skills (seo-audit 0.1.30, ai-seo 0.1.72) für Codex, OpenCode, Antigravity
+.agents/
+.agent/
