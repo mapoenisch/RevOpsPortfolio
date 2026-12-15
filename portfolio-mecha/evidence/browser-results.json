@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-04T12:17:41.374Z",
+  "generatedAt": "2026-12-15T17:22:33.577Z",
   "results": [
     {
       "name": "home",
@@ -325,6 +325,7 @@
   "interactionTests": [
     "Routing: vier Fälle",
     "Scoring: Filter, Suche, Leerzustand",
+    "Arbeitsproben: Video-Reihenfolge, weitere Ansichten, Bildvergrößerung mobil, Profilvergleich 75 Punkte, blockierter Laufbericht",
     "Nachweise: Filter und alle Dateien",
     "Diagramme: drei SVGs, Textfassung, Download, Zoom, Einpassen, Escape und Fokusrückgabe; mobile Vergrößerung",
     "Mobiles Menü, Escape, Fokus",
