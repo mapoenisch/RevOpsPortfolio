@@ -1,0 +1,53 @@
+# SEO, Suchmaschinen-Freigabe und Hauptadresse
+
+Stand: 15. Dezember 2026
+
+## Entscheidung
+
+- **Hauptadresse:** `https://marc-poenisch.de`
+- Der Suchmaschinen-Ausschluss (`noindex, nofollow`) entfällt. Die Seite darf in die Suche.
+- `http://`, `www.` und die `workers.dev`-Adresse sollen dauerhaft (301) auf die Hauptadresse umziehen.
+
+Am 15.12.2026 lieferten alle vier Adressen dieselbe Seite mit Status 200, ohne Weiterleitung. Ohne noindex würde Google dieselben Inhalte unter mehreren Adressen finden und selbst entscheiden müssen, welche die Hauptadresse ist.
+
+## Was im Code umgesetzt ist
+
+| Datei | Wirkung |
+| --- | --- |
+| `<variante>/index.html` | kein noindex mehr; Canonical, Open-Graph- und Twitter-Angaben für die Startseite |
+| `<variante>/src/seo.ts` | aktualisiert Titel, Beschreibung, Canonical und og:-Angaben bei jeder Navigation; unbekannte Adressen bekommen noindex |
+| `<variante>/scripts/prerender-meta.mjs` | erzeugt nach dem Build je Route eine HTML-Datei (`leadpilot.html`, `cases/leadpilot.html`, …) mit eigenem Meta-Satz sowie `404.html` |
+| `inhalte/public/robots.txt` | erlaubt alle Crawler und verweist auf die Sitemap |
+| `inhalte/public/sitemap.xml` | alle öffentlichen Seiten der Hauptadresse |
+| `inhalte/public/images/og-image.png` | Vorschaukarte 1200 × 630 für geteilte Links; erzeugt mit `gtm-portfolio/scripts/create-og-image.mjs` |
+| `wrangler.jsonc` | `not_found_handling: "404-page"` statt `single-page-application`; `workers_dev` und `preview_urls` aus |
+
+Warum die Route-Dateien: Cloudflare Workers liefert bei `html_handling: "auto-trailing-slash"` die Datei `leadpilot.html` automatisch unter `/leadpilot` aus. Unbekannte Adressen bekommen dadurch erst mit `not_found_handling: "404-page"` die echte `404.html` mit Status 404 – vorher lieferte jede erfundene Adresse die App mit Status 200.
+
+Nach jeder inhaltlichen Änderung an Routen oder Beschreibungen: `src/seo.ts` und die Tabelle `SEITEN` in `scripts/prerender-meta.mjs` gemeinsam pflegen.
+
+## Was nur in Cloudflare passiert (Marc)
+
+1. **http → https:** Zone `marc-poenisch.de` → SSL/TLS → Edge Certificates → „Always Use HTTPS“ einschalten.
+2. **www → Hauptadresse:** Rules → Redirect Rules → neue Regel: wenn Hostname gleich `www.marc-poenisch.de`, dann Ziel `https://marc-poenisch.de` (dynamisch, Pfad und Query übernehmen), Status 301.
+3. **workers.dev abschalten:** Worker `ma-poenisch-portfolio` → Settings → Domains & Routes → `workers.dev`-Adresse deaktivieren (oder Weiterleitung dorthin einrichten). Entspricht `workers_dev: false` in `wrangler.jsonc`.
+4. **404-Verhalten im Veröffentlichungs-Repo:** `ma-poenisch-portfolio/wrangler.jsonc` auf `not_found_handling: "404-page"` umstellen (wie in diesem Repo) und neu deployen. Das Veröffentlichen-Skript kopiert nur die Variante, nicht die Wrangler-Konfiguration.
+5. **Search Console:** Property für `https://marc-poenisch.de` anlegen, `https://marc-poenisch.de/sitemap.xml` einreichen und unter URL-Prüfung kontrollieren, was Google rendert.
+
+## Prüfen
+
+```sh
+curl -sI http://marc-poenisch.de | head -3      # 301 auf https://marc-poenisch.de/
+curl -sI https://www.marc-poenisch.de | head -3 # 301 auf https://marc-poenisch.de/
+curl -s -o /dev/null -w '%{http_code}\n' https://marc-poenisch.de/robots.txt   # 200
+curl -s -o /dev/null -w '%{http_code}\n' https://marc-poenisch.de/sitemap.xml  # 200
+curl -s -o /dev/null -w '%{http_code}\n' https://marc-poenisch.de/gibtsnicht-xyz # 404
+```
+
+Lokal lässt sich das Routing mit `npx wrangler dev` im Wurzelordner nachbauen (liefert `/leadpilot` als eigene Seite, unbekannte Adressen als 404).
+
+## Grenzen
+
+- Die Seite ist eine Client-Anwendung: Das HTML enthält nur den App-Rahmen, den Inhalt rendert JavaScript. Google rendert JavaScript, andere Crawler nur begrenzt. Ob Google den Inhalt sauber liest, zeigt erst die URL-Prüfung in der Search Console; ein späterer Umstieg auf vollständiges Vorab-Rendern bleibt möglich.
+- Die 404-Ansicht bleibt absichtlich auf noindex.
+- Die Ladegeschwindigkeit wurde nicht gemessen. Dafür braucht es Felddaten aus PageSpeed Insights.

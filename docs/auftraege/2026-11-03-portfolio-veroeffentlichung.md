@@ -68,8 +68,8 @@ sofern alle Projektprüfungen erfolgreich sind. Pull Requests bauen ausschließl
 Startseite, `/leadpilot`, `/nachweise` und eine konkrete Case-Unterseite direkt öffnen
 und neu laden; unbekannte Route, Videos einschließlich Spulen/Untertiteln, Downloads,
 Kontaktlinks und mobile Darstellung prüfen. Release-Kennung muss dem Commit entsprechen.
-Der bestehende Suchmaschinen-Ausschluss (`noindex, nofollow`) bleibt unverändert;
-vor einer gewünschten Suchmaschinenfreigabe bewusst gesondert entscheiden.
+Der Suchmaschinen-Ausschluss (`noindex, nofollow`) ist am 15.12.2026 entfallen:
+Die Seite ist für die Suche freigegeben, siehe `docs/seo-und-suchmaschinen-freigabe.md`.
 
 ## Stand der Einrichtung
 

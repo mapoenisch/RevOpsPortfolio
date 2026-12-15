@@ -18,3 +18,4 @@ gtm-portfolio/work/
 
 # Lokaler Klon von ma-poenisch-portfolio (scripts/veroeffentlichen.sh)
 .veroeffentlichen/
+.wrangler/
