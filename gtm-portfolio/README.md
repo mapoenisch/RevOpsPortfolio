@@ -44,6 +44,10 @@ Auf der Startseite steht die Projektchronik als ergänzender Kontext nach Profil
 
 Die ausgewählten Medien können bei Bedarf mit `scripts/prepare-leadpilot.py` aus den dokumentierten lokalen Originalen erneut aufbereitet werden. Das Skript benötigt Pillow, Poppler, LibreOffice und FFmpeg; es überschreibt die von ihm erzeugten Chronikmedien und die zugehörige Medienliste.
 
+### SEO, Vorschau und Adressen
+
+Hauptadresse ist `https://marc-poenisch.de`. `index.html` enthält Canonical- und Open-Graph-Angaben, `src/seo.ts` aktualisiert sie bei jeder Navigation, und `scripts/prerender-meta.mjs` erzeugt nach dem Build je Route eine eigene HTML-Datei sowie `404.html`. `robots.txt`, `sitemap.xml` und die Vorschaukarte liegen in `inhalte/public/`. Weiterleitungen (www, http, workers.dev), das 404-Verhalten beim Anbieter und die Search Console stehen in der zentralen Doku `docs/seo-und-suchmaschinen-freigabe.md` im Repo-Wurzelordner.
+
 ### Diagramme pflegen
 
 Die drei von Marc gelieferten Vorlagen sind als fachlich überarbeitete SVGs unter `public/media/diagrams/` eingebunden. Die Originale in den Ordnern `Diagramm zu Case Study 1–3` bleiben erhalten. Marc hat die Überarbeitung ausdrücklich erlaubt. Unterschiede und Quellen sind in `docs/DIAGRAMME.md` dokumentiert; Original- und Ausgabe-Hashes stehen in `evidence/diagrams.json`.

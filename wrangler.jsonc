@@ -1,11 +1,14 @@
 {
   "name": "ma-poenisch-portfolio",
   "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
   "build": {
     "command": "cd gtm-portfolio && npm ci && npm run build"
   },
   "assets": {
     "directory": "./gtm-portfolio/dist",
-    "not_found_handling": "single-page-application"
+    // Unbekannte Adressen liefern 404.html mit Status 404 statt der App.
+    "not_found_handling": "404-page"
   }
 }

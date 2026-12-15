@@ -17,7 +17,7 @@ Jede Variante ist eigenständig (eigene `package.json`, einmal `npm install` im 
 Alle gemeinsamen Inhalte liegen in **`inhalte/`**:
 
 - `inhalte/src/content.ts` – Texte und Zahlen
-- `inhalte/public/` – Lebenslauf, Nachweise, Bilder, Videos, Daten
+- `inhalte/public/` – Lebenslauf, Nachweise, Bilder, Videos, Daten, `robots.txt`, `sitemap.xml`
 - `inhalte/demos/` – Routing- und Prospecting-Demo
 
 `inhalte/public/` existiert nur **einmal**: Jede Variante liest die statischen Dateien über `publicDir` in ihrer `vite.config.ts` direkt aus `inhalte/public` (es gibt bewusst keinen `<variante>/public`-Ordner mehr). `content.ts` und `demos/` werden dagegen in die Varianten gespiegelt.
@@ -54,4 +54,4 @@ Das Skript prüft die Inhalte, testet und baut die Variante, kopiert sie in `ma-
 ## Weitere Ordner
 
 - `Ursprung/` – Kursunterlagen (Task Sheets), Quelle für Inhalte der Projektchronik
-- `docs/` – lose Notizen außerhalb der Website
+- `docs/` – lose Notizen außerhalb der Website; SEO, Hauptadresse und Weiterleitungen: `docs/seo-und-suchmaschinen-freigabe.md`

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Dow
 import { cases, certificates, profile, type CaseStudy } from './content';
 import { RoutingDemo, ProspectingDemo, useProspectReport } from './Demos';
 import LeadPilotChronik, { LeadPilotTeaser } from './LeadPilotChronik';
+import { setSeo } from './seo';
 import { AnalysisBlock, RevenueBlock } from './Revenue';
 
 type MediaItem = { src: string; alt: string; caption: string; width?: number; height?: number; description?: string[] };
@@ -338,7 +339,7 @@ export default function App() {
   useEffect(() => {
     const titles: Record<string, string> = { '/': 'Marc Pönisch · B2B-Vertrieb & CRM', '/leadpilot': 'LeadPilot · Projektchronik', '/nachweise': 'Qualifikationen · Marc Pönisch', '/hinweise': 'Hinweise · Marc Pönisch' };
     const project = cases.find(c => location.pathname === `/cases/${c.slug}`);
-    document.title = titles[location.pathname] || (project ? `${project.name} · Marc Pönisch` : 'Seite nicht gefunden · Marc Pönisch');
+    setSeo(location.pathname, titles[location.pathname] || (project ? `${project.name} · Marc Pönisch` : 'Seite nicht gefunden · Marc Pönisch'));
     if (location.hash) { requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView()); }
     else { window.scrollTo(0, 0); if (previousPath.current !== location.pathname) document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); }
     previousPath.current = location.pathname;

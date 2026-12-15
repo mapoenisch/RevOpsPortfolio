@@ -1,0 +1,57 @@
+// Setzt Titel, Beschreibung, Canonical und Open-Graph-Angaben bei jeder
+// Navigation. Die statische Erstfassung je Route erzeugt
+// scripts/prerender-meta.mjs beim Build.
+
+const BASIS = 'https://marc-poenisch.de';
+
+// Muss mit SEITEN in scripts/prerender-meta.mjs übereinstimmen.
+const BESCHREIBUNGEN: Record<string, string> = {
+  '/': 'Marc Pönisch aus Leipzig: B2B-Vertrieb und CRM, dazu drei Arbeitsproben zum Nachprüfen.',
+  '/leadpilot': 'Die LeadPilot-Projektchronik: von der Geschäftsidee über Marketing, Unternehmensdaten und Pitch bis zu Dashboard und Designsystem.',
+  '/nachweise': 'Qualifikationen und Originalnachweise zu CRM, Vertrieb, Reporting und KI – mit Art des Nachweises und Filterung nach Thema.',
+  '/hinweise': 'Hinweise zu Person, Beispieldaten, KI-Unterstützung, Datenschutz und Nachweisen in diesem Portfolio von Marc Pönisch.',
+  '/cases/leadpilot': 'Dashboard-CRM für ein fiktives B2B-SaaS-Unternehmen: Funnel, Lead-Übergabe, Unit Economics und Kundenbindung als Arbeitsprobe.',
+  '/cases/lead-routing': 'Routing-Prototyp: Anfragen prüfen, Dubletten erkennen und genau eine Folgeaufgabe vorbereiten – getestet mit n8n und HubSpot.',
+  '/cases/ki-prospecting': 'Priorisierung mit erklärbaren Regeln: 50 synthetische Profile, sechs Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.',
+};
+
+function setzeMeta(attribut: 'name' | 'property', schluessel: string, inhalt: string) {
+  let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribut}="${schluessel}"]`);
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attribut, schluessel);
+    document.head.append(element);
+  }
+  element.setAttribute('content', inhalt);
+}
+
+export function setSeo(pfad: string, titel: string) {
+  const bekannt = Object.hasOwn(BESCHREIBUNGEN, pfad);
+  const beschreibung = BESCHREIBUNGEN[pfad] ?? 'Marc Pönisch – SalesOps & RevOps in Leipzig.';
+  const url = `${BASIS}${pfad === '/' ? '/' : pfad}`;
+  document.title = titel;
+  setzeMeta('name', 'description', beschreibung);
+  setzeMeta('property', 'og:title', titel);
+  setzeMeta('property', 'og:description', beschreibung);
+  setzeMeta('property', 'og:url', url);
+  let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    document.head.append(canonical);
+  }
+  canonical.href = url;
+  let robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  if (bekannt) {
+    robots?.remove();
+  } else {
+    // Unbekannte Adresse (404-Ansicht): nicht in den Index aufnehmen.
+    if (!robots) {
+      robots = document.createElement('meta');
+      robots.name = 'robots';
+      document.head.append(robots);
+    }
+    robots.content = 'noindex';
+    canonical.remove();
+  }
+}
