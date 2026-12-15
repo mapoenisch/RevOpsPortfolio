@@ -21,7 +21,7 @@ export type RevenueAnalysis = {
 };
 
 export const profile = {
-  name: 'Marc Pönisch', email: 'ma.poenisch@gmail.com', city: 'Leipzig',
+  name: 'Marc Pönisch', email: 'kontakt@marc-poenisch.de', city: 'Leipzig',
   // Ladungsfähige Anschrift für das Impressum (§ 5 DDG, § 18 Abs. 1 MStV).
   street: 'Erika-von-Brockdorff-Straße 4', postcode: '04159',
   linkedin: 'https://www.linkedin.com/in/marc-poenisch/',
