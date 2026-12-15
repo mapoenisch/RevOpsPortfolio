@@ -27,7 +27,7 @@ function setzeMeta(attribut: 'name' | 'property', schluessel: string, inhalt: st
 
 export function setSeo(pfad: string, titel: string) {
   const bekannt = Object.hasOwn(BESCHREIBUNGEN, pfad);
-  const beschreibung = BESCHREIBUNGEN[pfad] ?? 'Marc Pönisch – SalesOps & RevOps in Leipzig.';
+  const beschreibung = BESCHREIBUNGEN[pfad] ?? 'Marc Pönisch aus Leipzig – B2B-Vertrieb & CRM.';
   const url = `${BASIS}${pfad === '/' ? '/' : pfad}`;
   document.title = titel;
   setzeMeta('name', 'description', beschreibung);

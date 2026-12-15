@@ -148,3 +148,6 @@
   .routing-demo .demo-result p { font-size: 16px; line-height: 1.6; }
   .routing-demo .result-counts { font-size: 14px; }
 }
+
+/* Name und Rolle im ersten Bildschirm (Review 15.12.2026). */
+h1 > span.hero-name { display: block !important; margin: 0 0 18px !important; font-size: 15px !important; font-weight: 600 !important; line-height: 1.3 !important; letter-spacing: .06em !important; text-transform: uppercase; color: inherit !important; }

@@ -22,7 +22,17 @@ const SEITEN = [
   { pfad: '/cases/ki-prospecting', titel: 'Passende Profile erkennen · Marc Pönisch', beschreibung: 'Priorisierung mit erklärbaren Regeln: 50 synthetische Profile, sechs Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.' },
 ];
 
-const vorlage = readFileSync(join(DIST, 'index.html'), 'utf8');
+const roheVorlage = readFileSync(join(DIST, 'index.html'), 'utf8');
+
+// Kontaktwege für den <noscript>-Ersatzinhalt kommen aus src/content.ts,
+// damit eine geänderte Adresse automatisch auch hier landet.
+const inhalt = readFileSync(join(WURZEL, 'src', 'content.ts'), 'utf8');
+function profilFeld(name) {
+  const treffer = inhalt.match(new RegExp(`${name}: '([^']+)'`));
+  if (!treffer) throw new Error(`src/content.ts ohne profile.${name}`);
+  return treffer[1];
+}
+const PROFIL = { email: profilFeld('email'), linkedin: profilFeld('linkedin'), github: profilFeld('github'), resume: profilFeld('resume') };
 
 function esc(text) {
   return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -33,7 +43,25 @@ function ersetze(html, muster, ersatz) {
   return html.replace(muster, ersatz);
 }
 
+// Ersatzinhalt für Besucher und Crawler ohne JavaScript. Er nennt nur, was
+// auch sichtbar auf der Seite steht (siehe SEO-Leitplanken in CLAUDE.md).
+function ersatzinhalt({ titel, beschreibung }) {
+  const links = [
+    ['/', 'Startseite'],
+    ...SEITEN.map(s => [s.pfad, s.titel.replace(/ · Marc Pönisch$/, '')]),
+    [PROFIL.resume, 'Lebenslauf als PDF'],
+    [`mailto:${PROFIL.email}`, `E-Mail: ${PROFIL.email}`],
+    [PROFIL.linkedin, 'LinkedIn'],
+    [PROFIL.github, 'GitHub'],
+  ];
+  return `<noscript><div style="max-width:42rem;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.5">`
+    + `<h1>${esc(titel)}</h1><p>${esc(beschreibung)}</p>`
+    + `<p>Die interaktiven Inhalte dieser Seite brauchen JavaScript. Ohne JavaScript erreichen Sie Marc Pönisch so:</p>`
+    + `<ul>${links.map(([href, text]) => `<li><a href="${esc(href)}">${esc(text)}</a></li>`).join('')}</ul></div></noscript>`;
+}
+
 function mitMeta(html, { titel, beschreibung, url }) {
+  html = ersetze(html, /<noscript>[\s\S]*?<\/noscript>/, ersatzinhalt({ titel, beschreibung }));
   html = ersetze(html, /<title>[^<]*<\/title>/, `<title>${esc(titel)}</title>`);
   html = ersetze(html, /<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(beschreibung)}" />`);
   html = ersetze(html, /<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${esc(url)}" />`);
@@ -42,6 +70,19 @@ function mitMeta(html, { titel, beschreibung, url }) {
   html = ersetze(html, /<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(beschreibung)}" />`);
   return html;
 }
+
+// Startseite: Titel und Beschreibung stehen bereits in index.html.
+function auslesen(muster) {
+  const treffer = roheVorlage.match(muster);
+  if (!treffer) throw new Error(`dist/index.html ohne erwartetes Muster: ${muster}`);
+  return treffer[1].replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+}
+const vorlage = roheVorlage.replace(/<noscript>[\s\S]*?<\/noscript>/, ersatzinhalt({
+  titel: auslesen(/<title>([^<]*)<\/title>/),
+  beschreibung: auslesen(/<meta name="description" content="([^"]*)"/),
+}));
+writeFileSync(join(DIST, 'index.html'), vorlage);
+console.log('geschrieben: dist/index.html (Ersatzinhalt)');
 
 for (const seite of SEITEN) {
   const datei = join(DIST, `${seite.pfad.slice(1)}.html`);

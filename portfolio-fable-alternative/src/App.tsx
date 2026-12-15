@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Download, Layers3, Menu, Plus, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Download, Layers3, Plus, X } from 'lucide-react';
 import { cases, certificates, profile, type CaseStudy } from './content';
 import { RoutingDemo, ProspectingDemo, useProspectReport } from './Demos';
 import LeadPilotChronik, { LeadPilotTeaser } from './LeadPilotChronik';
@@ -27,29 +27,62 @@ const sheets: { path: string; label: string }[] = [
 function useSheet() {
   const { pathname } = useLocation();
   const index = sheets.findIndex(s => s.path === pathname);
-  return index < 0 ? null : { number: String(index + 1).padStart(2, '0'), total: String(sheets.length).padStart(2, '0'), label: sheets[index].label };
+  return index < 0 ? null : { number: String(index + 1).padStart(2, '0'), label: sheets[index].label };
+}
+
+/* Welcher Abschnitt der Startseite gerade im Blick ist – für den Aktiv-Zustand der Navigation. */
+const navSections = ['arbeitsproben', 'demo', 'profil', 'kontakt'];
+function useActiveSection(enabled: boolean) {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled || !('IntersectionObserver' in window)) { setActive(null); return; }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) setActive(entry.target.id); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navSections.forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el); });
+    return () => observer.disconnect();
+  }, [enabled]);
+  return enabled ? active : null;
 }
 
 function Header() {
   const [open, setOpen] = useState(false); const trigger = useRef<HTMLButtonElement>(null); const location = useLocation(); const sheet = useSheet();
+  const section = useActiveSection(location.pathname === '/');
   useEffect(() => { setOpen(false); }, [location]);
   useEffect(() => { const escape = (e: KeyboardEvent) => { if (e.key === 'Escape' && open) { setOpen(false); trigger.current?.focus(); } }; document.addEventListener('keydown', escape); return () => document.removeEventListener('keydown', escape); }, [open]);
+  // Offenes Menü sperrt den Hintergrund, damit die Seite nicht unter dem Dropdown wegscrollt.
+  useEffect(() => { if (!open) return; const previous = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = previous; }; }, [open]);
+  const current = (id: string) => section === id ? { className: 'active', 'aria-current': 'location' as const } : {};
   return <>
     <a className="skip-link" href="#inhalt">Zum Inhalt</a>
     <header className="sheet-head">
       <Link className="wordmark" to="/" aria-label="Marc Pönisch – Startseite"><span className="wordmark-mark" aria-hidden="true">MP</span><span>Marc Pönisch</span></Link>
-      <button ref={trigger} className="menu-toggle" aria-label={open ? 'Menü schließen' : 'Menü öffnen'} aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button>
+      <button ref={trigger} className="menu-toggle" aria-label={open ? 'Menü schließen' : 'Menü öffnen'} aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}><span className="menu-icon" aria-hidden="true"><span /><span /></span></button>
       <nav id="main-nav" className={open ? 'nav-open' : ''} aria-label="Hauptnavigation">
-        <a href="/#arbeitsproben">Arbeitsproben</a>
-        <a href="/#demo">Demo</a>
-        <a href="/#profil">Über mich</a>
+        <a href="/#arbeitsproben" {...current('arbeitsproben')}>Arbeitsproben</a>
+        <a href="/#demo" {...current('demo')}>Demo</a>
+        <a href="/#profil" {...current('profil')}>Über mich</a>
         <NavLink to="/nachweise">Nachweise</NavLink>
         <a href={profile.resume} target="_blank" rel="noreferrer">Lebenslauf</a>
-        <a className="nav-contact" href="/#kontakt">Kontakt</a>
+        <a href="/#kontakt" {...current('kontakt')} className={`nav-contact${section === 'kontakt' ? ' active' : ''}`}>Kontakt</a>
       </nav>
-      {sheet && <p className="sheet-no" aria-label={`Seite ${Number(sheet.number)} von ${Number(sheet.total)}: ${sheet.label}`}><span>Blatt</span><strong>{sheet.number}</strong><span>/ {sheet.total}</span></p>}
+      {sheet && <p className="sheet-no" aria-label={`Blatt ${Number(sheet.number)}: ${sheet.label}`}><span>Blatt</span><strong>{sheet.number}</strong><span>{sheet.label}</span></p>}
     </header>
   </>;
+}
+
+/* Mobiler Kontakt-Einstieg: erscheint nach dem ersten Bildschirm, verschwindet am Kontaktbereich. */
+function ContactDock() {
+  const [visible, setVisible] = useState(false); const { pathname } = useLocation();
+  useEffect(() => {
+    let contactInView = false;
+    const update = () => setVisible(window.scrollY > window.innerHeight * .8 && !contactInView);
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => { contactInView = entries.some(e => e.isIntersecting); update(); }) : null;
+    const contact = document.getElementById('kontakt'); if (contact && observer) observer.observe(contact);
+    update(); window.addEventListener('scroll', update, { passive: true });
+    return () => { window.removeEventListener('scroll', update); observer?.disconnect(); };
+  }, [pathname]);
+  return <a className={`contact-dock${visible ? ' is-visible' : ''}`} href="/#kontakt" onClick={e => { const el = document.getElementById('kontakt'); if (el) { e.preventDefault(); el.scrollIntoView(); } }} aria-hidden={!visible} tabIndex={visible ? 0 : -1}>Kontakt aufnehmen <ArrowRight size={17} aria-hidden="true" /></a>;
 }
 
 /* Das Schriftfeld schließt jedes Blatt ab, wie auf einem Plan unten rechts. */
@@ -71,6 +104,7 @@ function Contact() {
     <div className="contact-copy">
       <h2>Gute Prozesse beginnen mit einem Gespräch.</h2>
       <p>Sie suchen jemanden, der Vertrieb aus der Praxis kennt und digitale Prozesse direkt im System umsetzt? Dann sprechen wir.</p>
+      <p className="contact-mail">Per E-Mail: <a href={`mailto:${profile.email}`}>{profile.email}</a></p>
     </div>
     <div className="contact-actions">
       <a className="button on-red" href={`mailto:${profile.email}`}>Kontakt aufnehmen <ArrowUpRight size={18} aria-hidden="true" /></a>
@@ -102,9 +136,16 @@ const zoneShort = ['ganzer Funnel', 'Eingang der Leads', 'vor dem Erstkontakt'];
 
 function FunnelPlan() {
   const [active, setActive] = useState<number | null>(null);
+  const plan = useRef<HTMLDivElement>(null); const [inView, setInView] = useState(false);
+  // Die Kette baut sich erst auf, wenn sie im Blick ist (auf Mobile liegt sie unter dem ersten Bildschirm).
+  useEffect(() => {
+    if (!plan.current || !('IntersectionObserver' in window)) { setInView(true); return; }
+    const observer = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { setInView(true); observer.disconnect(); } }, { threshold: .2 });
+    observer.observe(plan.current); return () => observer.disconnect();
+  }, []);
   const hover = (index: number) => ({ onMouseEnter: () => setActive(index), onMouseLeave: () => setActive(null), onFocus: () => setActive(index), onBlur: () => setActive(null) });
-  const pos = (i: number, className: string) => <Link className={`bubble plan-pos ${className}`} to={`/cases/${cases[i].slug}`} aria-label={`Position ${cases[i].number}: ${cases[i].name} – ${zones[i]}`} {...hover(i)}>{cases[i].number}</Link>;
-  return <div className={`plan ${active !== null ? `plan-active-${active + 1}` : ''}`}>
+  const pos = (i: number, className: string) => <Link className={`bubble plan-pos ${className}`} to={`/cases/${cases[i].slug}`} aria-label={`Position ${cases[i].number}: ${cases[i].name} – ${zones[i]}`} {...hover(i)}>{cases[i].number}<span className="plan-pos-label" aria-hidden="true">{zoneShort[i]}</span></Link>;
+  return <div ref={plan} className={`plan ${inView ? 'in-view' : ''} ${active !== null ? `plan-active-${active + 1}` : ''}`}>
     <figure className="plan-figure">
       <div className="plan-span">{pos(0, 'plan-bubble-span')}</div>
       <div className="plan-body">
@@ -125,8 +166,11 @@ function FunnelPlan() {
       </ol>
       <figcaption>
         <strong>Schnitt A–A · Sales Funnel 2025</strong>
-        <span>Vom ersten Kontakt bis zum Neukunden. MQL: vom Marketing als interessiert eingestuft. SQL: vom Vertrieb als echte Verkaufschance angenommen. Zahlen aus dem LeadPilot-Szenario, einem fiktiven Unternehmen; Prozentwerte zeigen die Conversion zur Vorstufe.</span>
-        {sideSteps.map(step => <span key={step.stage} className="plan-side"><b>Nebenzweig · {step.stage} {step.value.toLocaleString('de-DE')}</b> inkl. Self-Service; läuft parallel zum Funnel und ist keine Stufe nach SQL.</span>)}
+        <span>Vom ersten Kontakt bis zum Neukunden. Zahlen aus dem LeadPilot-Szenario, einem fiktiven Unternehmen.</span>
+        <details className="plan-key-note"><summary>Begriffe und Lesart <ChevronDown size={15} aria-hidden="true" /></summary>
+          <span>MQL: vom Marketing als interessiert eingestuft. SQL: vom Vertrieb als echte Verkaufschance angenommen. Prozentwerte zeigen die Conversion zur Vorstufe. „Schnitt A–A“ ist der Längsschnitt durch den Funnel wie auf einer technischen Zeichnung.</span>
+          {sideSteps.map(step => <span key={step.stage} className="plan-side"><b>Nebenzweig · {step.stage} {step.value.toLocaleString('de-DE')}</b> inkl. Self-Service; läuft parallel zum Funnel und ist keine Stufe nach SQL.</span>)}
+        </details>
         <p className="plan-key"><span>Positionen</span>{cases.map((project, i) => <span key={project.slug} className={active === i ? 'on' : ''}><b>{project.number}</b> {project.name} · {zoneShort[i]}</span>)}</p>
       </figcaption>
     </figure>
@@ -156,7 +200,7 @@ function Home() {
   return <div className="home-page">
     <section className="hero">
       <div className="hero-copy">
-        <h1 tabIndex={-1}>Vertrieb kennen. Prozesse <em>weiterdenken.</em></h1>
+        <h1 tabIndex={-1}><span className="hero-name">Marc Pönisch · B2B-Vertrieb & CRM · {profile.city}</span>Vertrieb kennen. Prozesse <em>weiterdenken.</em></h1>
         <p className="hero-description">Ich komme aus dem B2B-Vertrieb. Heute verbinde ich diese Erfahrung mit CRM, Daten und KI – und baue digitale Vertriebsprozesse in eigenen Praxisprojekten direkt nach.</p>
         <div className="hero-actions"><a className="button" href="#arbeitsproben">Arbeitsproben ansehen <ArrowDown size={17} aria-hidden="true" /></a><a className="button quiet" href={profile.resume} target="_blank" rel="noreferrer">Lebenslauf als PDF <ArrowUpRight size={17} aria-hidden="true" /></a></div>
       </div>
@@ -178,7 +222,7 @@ function Home() {
     </section>
 
     <section id="profil" className="about-section">
-      <div className="about-portrait"><img src="/images/marc.webp" alt="Marc Pönisch, kaufmännischer Hintergrund im B2B-Vertrieb" width="480" height="480" loading="lazy" /><span>Marc Pönisch · Leipzig</span></div>
+      <div className="about-portrait"><img src="/images/marc.webp" alt="Porträtfoto von Marc Pönisch" width="480" height="480" loading="lazy" /><span>Marc Pönisch · Leipzig</span></div>
       <div className="about-copy">
         <h2>Gelernt am Telefon und im ERP-System.</h2>
         <p className="large-copy">Bei der Raiffeisen Waren GmbH in Erfurt habe ich über 30 Stammkunden aus dem Baustoffhandel betreut und jede Woche mehr als 20 Angebote geschrieben. Nachgefasst habe ich am Telefon.</p>
@@ -199,7 +243,7 @@ function Home() {
     </section>
 
     <section className="qualifications-section" aria-labelledby="qualifications-title">
-      <div className="section-heading"><h2 id="qualifications-title">Wissen mit Grundlage.</h2><p>Ausgewählte Zertifikate aus meiner Weiterbildung und ergänzenden Kursen.</p></div>
+      <div className="section-heading"><h2 id="qualifications-title">Nachweise: Wissen mit Grundlage.</h2><p>Ausgewählte Zertifikate aus meiner Weiterbildung und ergänzenden Kursen.</p></div>
       <ul className="attachment-list">{certificates.slice(0, 3).map(c => <li key={c.file}><a href={`/nachweise/${c.file}`} target="_blank" rel="noreferrer"><span className="att-issuer">{c.issuer}</span><strong>{c.title}</strong><span className="att-kind">{c.kind}{c.date && ` · ${c.date.slice(-4)}`}</span><ArrowUpRight size={18} strokeWidth={1.6} aria-hidden="true" /></a></li>)}</ul>
       <Link className="text-link" to="/nachweise">Alle Nachweise ansehen <ArrowRight size={17} aria-hidden="true" /></Link>
     </section>
@@ -316,7 +360,7 @@ function Certificates() {
   const [topic, setTopic] = useState('Alle'); const topics = ['Alle', ...new Set(certificates.map(c => c.topic))]; const filtered = certificates.filter(c => topic === 'Alle' || c.topic === topic);
   return <div className="certificates-page">
     <Link className="back-link" to="/"><ArrowLeft size={16} aria-hidden="true" /> Zur Startseite</Link>
-    <h1 tabIndex={-1}>Wissen mit Grundlage.</h1>
+    <h1 tabIndex={-1}>Nachweise: Wissen mit Grundlage.</h1>
     <p className="case-lead">Ausgewählte Originalnachweise zu CRM, Vertrieb, Reporting und KI. Die Art des Nachweises ist jeweils benannt.</p>
     <div className="filter-buttons" role="group" aria-label="Nachweise nach Thema filtern">{topics.map(t => <button key={t} aria-pressed={t === topic} className={topic === t ? 'active' : ''} onClick={() => setTopic(t)}>{t}</button>)}</div>
     <p className="result-caption" aria-live="polite">{filtered.length} Nachweise</p>
@@ -344,5 +388,5 @@ export default function App() {
     else { window.scrollTo(0, 0); if (previousPath.current !== location.pathname) document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); }
     previousPath.current = location.pathname;
   }, [location.pathname, location.hash]);
-  return <div className="sheet"><Header /><main id="inhalt"><Routes><Route path="/" element={<Home />} /><Route path="/leadpilot" element={<LeadPilotChronik />} /><Route path="/cases/:slug" element={<CasePage />} /><Route path="/nachweise" element={<Certificates />} /><Route path="/hinweise" element={<Notes />} /><Route path="*" element={<NotFound />} /></Routes></main><Footer /></div>;
+  return <div className="sheet"><Header /><main id="inhalt"><Routes><Route path="/" element={<Home />} /><Route path="/leadpilot" element={<LeadPilotChronik />} /><Route path="/cases/:slug" element={<CasePage />} /><Route path="/nachweise" element={<Certificates />} /><Route path="/hinweise" element={<Notes />} /><Route path="*" element={<NotFound />} /></Routes></main><Footer /><ContactDock /></div>;
 }

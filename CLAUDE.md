@@ -12,3 +12,15 @@ Dieses Repo enthält mehrere Designvarianten derselben Portfolio-Website (jeder 
 ## Veröffentlichen
 
 `scripts/veroeffentlichen.sh <variante>` kopiert eine Variante nach `mapoenisch/ma-poenisch-portfolio` (Ordner `gtm-portfolio/`) und öffnet einen PR. Nur auf ausdrücklichen Wunsch ausführen; den PR nicht ohne Freigabe mergen – Merge = live.
+
+## SEO-Leitplanken (gelten für jede Änderung)
+
+Die Seite ist unter `https://marc-poenisch.de` für Suchmaschinen freigegeben; Sitemap und Property liegen in der Google Search Console. Hintergrund: `docs/seo-und-suchmaschinen-freigabe.md`. Keine Änderung darf das stören:
+
+1. **Adressen bleiben stabil.** Routen (`/`, `/leadpilot`, `/nachweise`, `/hinweise`, `/cases/<slug>`) nie umbenennen oder entfernen – nur Beschriftungen ändern. Keine neuen Unterseiten ohne gleichzeitige Pflege von `inhalte/public/sitemap.xml`, `src/seo.ts` (`BESCHREIBUNGEN`) und `scripts/prerender-meta.mjs` (`SEITEN`) in allen Varianten. Für interne Sprünge Anker (`#abschnitt`) nutzen.
+2. **Kein noindex, Canonical bleibt.** `meta robots noindex` nur für die 404-Ansicht. Canonical zeigt immer auf `https://marc-poenisch.de<pfad>`. `not_found_handling: "404-page"` in `wrangler.jsonc` nicht ändern.
+3. **Meta-Angaben synchron halten.** Titel und Beschreibung stehen in `index.html`, `src/seo.ts`, im `titles`-Objekt in `App.tsx` und in `SEITEN` – immer gemeinsam und in allen Varianten ändern. Einheitliche Selbstbezeichnung: **„B2B-Vertrieb & CRM“**.
+4. **Caching nur für gehashte Dateien.** Langes Caching (`immutable`) ausschließlich für `/assets/*`. HTML, `sitemap.xml`, `robots.txt` und Medien ohne Hash bleiben ohne Langzeit-Cache (`inhalte/public/_headers`).
+5. **Sichtbarer Inhalt = Inhalt für Google.** `<noscript>`-Text, JSON-LD und Meta-Angaben sagen nur, was auch sichtbar auf der Seite steht. Keine privaten Daten (z. B. E-Mail) ins JSON-LD.
+6. **Core Web Vitals schützen.** Die H1 und das größte Element im ersten Screen nie mit `opacity: 0` starten lassen; eingeblendete Leisten (`position: fixed`) dürfen nichts verschieben; Bilder behalten `width`/`height`.
+7. **Prüfen vor dem Abschluss:** `npm run build` in jeder geänderten Variante (das Vorrender-Skript bricht bei kaputten Meta-Mustern ab). Nach dem Veröffentlichen die `curl`-Prüfungen aus der SEO-Doku laufen lassen und in der Search Console für geänderte Seiten „Live-Test“ → „Indexierung beantragen“.

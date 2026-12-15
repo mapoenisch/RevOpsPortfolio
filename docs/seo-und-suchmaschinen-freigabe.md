@@ -20,6 +20,9 @@ Am 15.12.2026 lieferten alle vier Adressen dieselbe Seite mit Status 200, ohne W
 | `inhalte/public/robots.txt` | erlaubt alle Crawler und verweist auf die Sitemap |
 | `inhalte/public/sitemap.xml` | alle öffentlichen Seiten der Hauptadresse |
 | `inhalte/public/images/og-image.png` | Vorschaukarte 1200 × 630 für geteilte Links; erzeugt mit `gtm-portfolio/scripts/create-og-image.mjs` |
+| `inhalte/public/_headers` | langes Caching (`immutable`) nur für `/assets/*`; HTML, Sitemap, robots.txt bleiben `must-revalidate` |
+| `<variante>/index.html` → JSON-LD | strukturierte Daten `Person` (Name, Ort, LinkedIn, GitHub) – keine E-Mail |
+| `scripts/prerender-meta.mjs` → `<noscript>` | je Seite ein Ersatzinhalt ohne JavaScript (Titel, Beschreibung, Links, Kontaktwege aus `content.ts`) |
 | `wrangler.jsonc` | `not_found_handling: "404-page"` statt `single-page-application`; `workers_dev` und `preview_urls` aus |
 
 Warum die Route-Dateien: Cloudflare Workers liefert bei `html_handling: "auto-trailing-slash"` die Datei `leadpilot.html` automatisch unter `/leadpilot` aus. Unbekannte Adressen bekommen dadurch erst mit `not_found_handling: "404-page"` die echte `404.html` mit Status 404 – vorher lieferte jede erfundene Adresse die App mit Status 200.
@@ -33,6 +36,8 @@ Nach jeder inhaltlichen Änderung an Routen oder Beschreibungen: `src/seo.ts` un
 3. **workers.dev abschalten:** Worker `ma-poenisch-portfolio` → Settings → Domains & Routes → `workers.dev`-Adresse deaktivieren (oder Weiterleitung dorthin einrichten). Entspricht `workers_dev: false` in `wrangler.jsonc`.
 4. **404-Verhalten im Veröffentlichungs-Repo:** `ma-poenisch-portfolio/wrangler.jsonc` auf `not_found_handling: "404-page"` umstellen (wie in diesem Repo) und neu deployen. Das Veröffentlichen-Skript kopiert nur die Variante, nicht die Wrangler-Konfiguration.
 5. **Search Console:** Property für `https://marc-poenisch.de` anlegen, `https://marc-poenisch.de/sitemap.xml` einreichen und unter URL-Prüfung kontrollieren, was Google rendert.
+
+Verbindliche Regeln für künftige Änderungen: Abschnitt „SEO-Leitplanken“ in `CLAUDE.md`.
 
 ## Prüfen
 

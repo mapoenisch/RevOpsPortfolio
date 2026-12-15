@@ -6,7 +6,7 @@ const BASIS = 'https://marc-poenisch.de';
 
 // Muss mit SEITEN in scripts/prerender-meta.mjs übereinstimmen.
 const BESCHREIBUNGEN: Record<string, string> = {
-  '/': 'Marc Pönisch: B2B-Vertriebspraxis, CRM und digitale Vertriebsprozesse. Drei Arbeitsproben für Sales Operations und Revenue Operations.',
+  '/': 'Marc Pönisch aus Leipzig: B2B-Vertrieb und CRM, dazu drei Arbeitsproben zum Nachprüfen.',
   '/leadpilot': 'Die LeadPilot-Projektchronik: von der Geschäftsidee über Marketing, Unternehmensdaten und Pitch bis zu Dashboard und Designsystem.',
   '/nachweise': 'Qualifikationen und Originalnachweise zu CRM, Vertrieb, Reporting und KI – mit Art des Nachweises und Filterung nach Thema.',
   '/hinweise': 'Hinweise zu Person, Beispieldaten, KI-Unterstützung, Datenschutz und Nachweisen in diesem Portfolio von Marc Pönisch.',
@@ -27,7 +27,7 @@ function setzeMeta(attribut: 'name' | 'property', schluessel: string, inhalt: st
 
 export function setSeo(pfad: string, titel: string) {
   const bekannt = Object.hasOwn(BESCHREIBUNGEN, pfad);
-  const beschreibung = BESCHREIBUNGEN[pfad] ?? 'Marc Pönisch – SalesOps & RevOps in Leipzig.';
+  const beschreibung = BESCHREIBUNGEN[pfad] ?? 'Marc Pönisch aus Leipzig – B2B-Vertrieb & CRM.';
   const url = `${BASIS}${pfad === '/' ? '/' : pfad}`;
   document.title = titel;
   setzeMeta('name', 'description', beschreibung);
