@@ -16,13 +16,14 @@ Am 15.12.2026 lieferten alle vier Adressen dieselbe Seite mit Status 200, ohne W
 | --- | --- |
 | `<variante>/index.html` | kein noindex mehr; Canonical, Open-Graph- und Twitter-Angaben für die Startseite |
 | `<variante>/src/seo.ts` | aktualisiert Titel, Beschreibung, Canonical und og:-Angaben bei jeder Navigation; unbekannte Adressen bekommen noindex |
-| `<variante>/scripts/prerender-meta.mjs` | erzeugt nach dem Build je Route eine HTML-Datei (`leadpilot.html`, `cases/leadpilot.html`, …) mit eigenem Meta-Satz sowie `404.html` |
+| `<variante>/scripts/prerender-meta.mjs` | erzeugt nach dem Build je Route eine HTML-Datei (`leadpilot.html`, `cases/leadpilot.html`, …) mit vorgerendertem Seiteninhalt und eigenem Meta-Satz sowie `404.html` |
+| `<variante>/src/entry-server.tsx` | rendert eine Route beim Build als HTML; `src/main.tsx` übernimmt dieses HTML im Browser (`hydrateRoot`) |
 | `inhalte/public/robots.txt` | erlaubt alle Crawler und verweist auf die Sitemap |
 | `inhalte/public/sitemap.xml` | alle öffentlichen Seiten der Hauptadresse |
 | `inhalte/public/images/og-image.png` | Vorschaukarte 1200 × 630 für geteilte Links; erzeugt mit `gtm-portfolio/scripts/create-og-image.mjs` |
 | `inhalte/public/_headers` | langes Caching (`immutable`) nur für `/assets/*`; HTML, Sitemap, robots.txt bleiben `must-revalidate` |
 | `<variante>/index.html` → JSON-LD | strukturierte Daten `Person` (Name, Ort, LinkedIn, GitHub) – keine E-Mail |
-| `scripts/prerender-meta.mjs` → `<noscript>` | je Seite ein Ersatzinhalt ohne JavaScript (Titel, Beschreibung, Links, Kontaktwege aus `content.ts`) |
+| `scripts/prerender-meta.mjs` → `<noscript>` | Hinweis ohne JavaScript mit Links zu allen Seiten und Kontaktwegen aus `content.ts` |
 | `wrangler.jsonc` | `not_found_handling: "404-page"` statt `single-page-application`; `workers_dev` und `preview_urls` aus |
 
 Warum die Route-Dateien: Cloudflare Workers liefert bei `html_handling: "auto-trailing-slash"` die Datei `leadpilot.html` automatisch unter `/leadpilot` aus. Unbekannte Adressen bekommen dadurch erst mit `not_found_handling: "404-page"` die echte `404.html` mit Status 404 – vorher lieferte jede erfundene Adresse die App mit Status 200.
@@ -53,7 +54,7 @@ Lokal lässt sich das Routing mit `npx wrangler dev` im Wurzelordner nachbauen (
 
 ## Grenzen
 
-- Die Seite ist eine Client-Anwendung: Das HTML enthält nur den App-Rahmen, den Inhalt rendert JavaScript. Google rendert JavaScript, andere Crawler nur begrenzt. Ob Google den Inhalt sauber liest, zeigt erst die URL-Prüfung in der Search Console; ein späterer Umstieg auf vollständiges Vorab-Rendern bleibt möglich.
+- Seit dem 19.12.2026 steht der Text jeder Seite schon im ausgelieferten HTML. Erst im Browser kommen Inhalte aus `data/media.json` und den Laufberichten dazu (Galerien, Video, Teile der Demos). Komponenten dürfen deshalb beim Rendern nicht auf `window` oder `document` zugreifen, nur in Effekten und Klick-Handlern. Ob Google den Inhalt sauber liest, zeigt die URL-Prüfung in der Search Console.
 - Die 404-Ansicht bleibt absichtlich auf noindex.
 - `/hinweise` (Impressum mit Wohnanschrift) ist absichtlich auf noindex und nicht in der Sitemap. Die Seite bleibt über die Fußzeile erreichbar; andere Datensammler als Google und Bing halten sich nicht unbedingt an noindex.
 - Die Ladegeschwindigkeit wurde nicht gemessen. Dafür braucht es Felddaten aus PageSpeed Insights.
