@@ -1,5 +1,5 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-400-italic.css';
@@ -11,4 +11,9 @@ import '@fontsource/b612-mono/latin-400.css';
 import './werkplan.css';
 import App from './App';
 
-createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>);
+const wurzel = document.getElementById('root')!;
+const app = <React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>;
+// Im Build steht der Seiteninhalt schon im HTML (scripts/prerender-meta.mjs) und wird übernommen;
+// im Entwicklungsserver ist der Rahmen leer.
+if (wurzel.hasChildNodes()) hydrateRoot(wurzel, app);
+else createRoot(wurzel).render(app);

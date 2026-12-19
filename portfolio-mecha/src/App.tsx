@@ -118,13 +118,15 @@ function NotFound() { return <div className="not-found section-pad"><span classN
 export default function App() {
   const location = useLocation();
   const previousPath = useRef(location.pathname);
+  const ersterLauf = useRef(true);
   useEffect(() => {
-    const titles: Record<string, string> = { '/': 'Marc Pönisch · B2B-Vertrieb & CRM', '/leadpilot': 'LeadPilot · Projektchronik', '/nachweise': 'Qualifikationen · Marc Pönisch', '/hinweise': 'Impressum & Hinweise · Marc Pönisch' };
-    const project = cases.find(c => location.pathname === `/cases/${c.slug}`);
-    setSeo(location.pathname, titles[location.pathname] || (project ? `${project.name} · Marc Pönisch` : 'Seite nicht gefunden · Marc Pönisch'));
+    const titles: Record<string, string> = { '/': 'Marc Pönisch · B2B-Vertrieb & CRM', '/leadpilot': 'LeadPilot-Projektchronik: von der Idee zum CRM · Marc Pönisch', '/nachweise': 'Nachweise zu CRM, Vertrieb und KI · Marc Pönisch', '/cases/leadpilot': 'LeadPilot: CRM-Dashboard und Funnel-Analyse · Marc Pönisch', '/cases/lead-routing': 'Lead-Routing mit n8n und HubSpot · Marc Pönisch', '/cases/ki-prospecting': 'KI-Prospecting mit erklärbaren Regeln · Marc Pönisch', '/hinweise': 'Impressum & Hinweise · Marc Pönisch' };
+    setSeo(location.pathname, titles[location.pathname] ?? 'Seite nicht gefunden · Marc Pönisch');
     if (location.hash) { requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView()); }
-    else { window.scrollTo(0, 0); if(previousPath.current !== location.pathname) document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); }
+    // Beim ersten Laden nicht scrollen: Der Text steht schon im HTML, Besucher lesen evtl. bereits.
+    else if (!ersterLauf.current) { window.scrollTo(0, 0); if(previousPath.current !== location.pathname) document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); }
     previousPath.current = location.pathname;
+    ersterLauf.current = false;
   }, [location.pathname, location.hash]);
   return <MechaLayout><main id="inhalt"><Routes><Route path="/" element={<MechaHome/>}/><Route path="/leadpilot" element={<LeadPilotChronik/>}/><Route path="/cases/:slug" element={<CasePage/>}/><Route path="/nachweise" element={<Certificates/>}/><Route path="/hinweise" element={<Notes/>}/><Route path="*" element={<NotFound/>}/></Routes></main></MechaLayout>;
 }

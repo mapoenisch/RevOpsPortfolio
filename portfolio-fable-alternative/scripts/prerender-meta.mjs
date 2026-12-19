@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Erzeugt nach dem Vite-Build je Route eine statische HTML-Datei mit eigenem
-// Titel, Beschreibung, Canonical und Open-Graph-Angaben sowie eine echte
-// 404-Seite. Cloudflare Workers liefert /route.html automatisch unter /route
-// aus (html_handling "auto-trailing-slash") und bei unbekannten Adressen
-// 404.html mit Status 404 (not_found_handling "404-page").
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Erzeugt nach dem Vite-Build je Route eine statische HTML-Datei mit dem
+// vorgerenderten Seiteninhalt (src/entry-server.tsx), eigenem Titel,
+// Beschreibung, Canonical und Open-Graph-Angaben sowie eine echte 404-Seite.
+// Cloudflare Workers liefert /route.html automatisch unter /route aus
+// (html_handling "auto-trailing-slash") und bei unbekannten Adressen 404.html
+// mit Status 404 (not_found_handling "404-page").
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { build } from 'vite';
 
 const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(WURZEL, 'dist');
@@ -14,13 +16,30 @@ const BASIS = 'https://marc-poenisch.de';
 
 // Muss mit BESCHREIBUNGEN in src/seo.ts übereinstimmen.
 const SEITEN = [
-  { pfad: '/leadpilot', titel: 'LeadPilot · Projektchronik', beschreibung: 'Die LeadPilot-Projektchronik: von der Geschäftsidee über Marketing, Unternehmensdaten und Pitch bis zu Dashboard und Designsystem.' },
-  { pfad: '/nachweise', titel: 'Qualifikationen · Marc Pönisch', beschreibung: 'Qualifikationen und Originalnachweise zu CRM, Vertrieb, Reporting und KI – mit Art des Nachweises und Filterung nach Thema.' },
+  { pfad: '/leadpilot', titel: 'LeadPilot-Projektchronik: von der Idee zum CRM · Marc Pönisch', beschreibung: 'Die LeadPilot-Projektchronik: von der Geschäftsidee über Marketing, Unternehmensdaten und Pitch bis zu Dashboard und Designsystem.' },
+  { pfad: '/nachweise', titel: 'Nachweise zu CRM, Vertrieb und KI · Marc Pönisch', beschreibung: 'Qualifikationen und Originalnachweise zu CRM, Vertrieb, Reporting und KI – mit Art des Nachweises und Filterung nach Thema.' },
   { pfad: '/hinweise', noindex: true, titel: 'Impressum & Hinweise · Marc Pönisch', beschreibung: 'Impressum, Datenschutz und Hinweise zu Beispieldaten, KI-Unterstützung und Nachweisen im Portfolio von Marc Pönisch.' },
-  { pfad: '/cases/leadpilot', titel: 'LeadPilot · Marc Pönisch', beschreibung: 'Dashboard-CRM für ein fiktives B2B-SaaS-Unternehmen: Funnel, Lead-Übergabe, Unit Economics und Kundenbindung als Arbeitsprobe.' },
-  { pfad: '/cases/lead-routing', titel: 'Anfragen sauber übergeben · Marc Pönisch', beschreibung: 'Routing-Prototyp: Anfragen prüfen, Dubletten erkennen und genau eine Folgeaufgabe vorbereiten – getestet mit n8n und HubSpot.' },
-  { pfad: '/cases/ki-prospecting', titel: 'Passende Profile erkennen · Marc Pönisch', beschreibung: 'Priorisierung mit erklärbaren Regeln: 50 synthetische Profile, sechs Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.' },
+  { pfad: '/cases/leadpilot', titel: 'LeadPilot: CRM-Dashboard und Funnel-Analyse · Marc Pönisch', beschreibung: 'Dashboard-CRM für ein fiktives B2B-SaaS-Unternehmen: Funnel, Lead-Übergabe, Unit Economics und Kundenbindung als Arbeitsprobe.' },
+  { pfad: '/cases/lead-routing', titel: 'Lead-Routing mit n8n und HubSpot · Marc Pönisch', beschreibung: 'Routing-Prototyp: Anfragen prüfen, Dubletten erkennen und genau eine Folgeaufgabe vorbereiten – getestet mit n8n und HubSpot.' },
+  { pfad: '/cases/ki-prospecting', titel: 'KI-Prospecting mit erklärbaren Regeln · Marc Pönisch', beschreibung: 'Priorisierung mit erklärbaren Regeln: 50 synthetische Profile, sechs Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.' },
 ];
+
+// Die App einmal für Node bauen, damit jede Route als HTML gerendert werden kann.
+const SSR = join(WURZEL, '.cache', 'prerender');
+await build({
+  root: WURZEL,
+  logLevel: 'warn',
+  build: { ssr: 'src/entry-server.tsx', outDir: SSR, emptyOutDir: true, copyPublicDir: false },
+});
+const { rendere } = await import(pathToFileURL(join(SSR, 'entry-server.js')).href);
+rmSync(SSR, { recursive: true, force: true });
+
+function mitInhalt(html, pfad) {
+  const inhalt = rendere(pfad);
+  if (!inhalt.includes('<h1')) throw new Error(`Vorgerenderter Inhalt ohne <h1>: ${pfad}`);
+  if (!html.includes('<div id="root"></div>')) throw new Error('dist/index.html ohne leeres <div id="root">');
+  return html.replace('<div id="root"></div>', () => `<div id="root">${inhalt}</div>`);
+}
 
 const roheVorlage = readFileSync(join(DIST, 'index.html'), 'utf8');
 
@@ -43,9 +62,9 @@ function ersetze(html, muster, ersatz) {
   return html.replace(muster, ersatz);
 }
 
-// Ersatzinhalt für Besucher und Crawler ohne JavaScript. Er nennt nur, was
-// auch sichtbar auf der Seite steht (siehe SEO-Leitplanken in CLAUDE.md).
-function ersatzinhalt({ titel, beschreibung }) {
+// Hinweis für Besucher ohne JavaScript. Der Seiteninhalt selbst steht schon im
+// HTML; ohne JavaScript fehlen nur Demos, Galerien und das mobile Menü.
+function ersatzinhalt() {
   const links = [
     ['/', 'Startseite'],
     ...SEITEN.map(s => [s.pfad, s.titel.replace(/ · Marc Pönisch$/, '')]),
@@ -55,13 +74,11 @@ function ersatzinhalt({ titel, beschreibung }) {
     [PROFIL.github, 'GitHub'],
   ];
   return `<noscript><div style="max-width:42rem;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.5">`
-    + `<h1>${esc(titel)}</h1><p>${esc(beschreibung)}</p>`
-    + `<p>Die interaktiven Inhalte dieser Seite brauchen JavaScript. Ohne JavaScript erreichen Sie Marc Pönisch so:</p>`
+    + `<p>Die Demos, Bildergalerien und das mobile Menü brauchen JavaScript. Alle Seiten und Kontaktwege:</p>`
     + `<ul>${links.map(([href, text]) => `<li><a href="${esc(href)}">${esc(text)}</a></li>`).join('')}</ul></div></noscript>`;
 }
 
 function mitMeta(html, { titel, beschreibung, url, noindex = false }) {
-  html = ersetze(html, /<noscript>[\s\S]*?<\/noscript>/, ersatzinhalt({ titel, beschreibung }));
   html = ersetze(html, /<title>[^<]*<\/title>/, `<title>${esc(titel)}</title>`);
   html = ersetze(html, /<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(beschreibung)}" />`);
   html = ersetze(html, /<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${esc(url)}" />`);
@@ -73,30 +90,15 @@ function mitMeta(html, { titel, beschreibung, url, noindex = false }) {
   return html;
 }
 
-// Entitäten in einem Durchlauf auflösen. Verkettete replaceAll-Aufrufe würden
-// z. B. aus "&amp;quot;" am Ende ein Anführungszeichen machen (CodeQL js/double-escaping).
-const ENTITAETEN = { amp: '&', quot: '"', lt: '<', gt: '>' };
-function entschaerfen(text) {
-  return text.replace(/&(amp|quot|lt|gt);/g, (_, name) => ENTITAETEN[name]);
-}
-
 // Startseite: Titel und Beschreibung stehen bereits in index.html.
-function auslesen(muster) {
-  const treffer = roheVorlage.match(muster);
-  if (!treffer) throw new Error(`dist/index.html ohne erwartetes Muster: ${muster}`);
-  return entschaerfen(treffer[1]);
-}
-const vorlage = roheVorlage.replace(/<noscript>[\s\S]*?<\/noscript>/, ersatzinhalt({
-  titel: auslesen(/<title>([^<]*)<\/title>/),
-  beschreibung: auslesen(/<meta name="description" content="([^"]*)"/),
-}));
-writeFileSync(join(DIST, 'index.html'), vorlage);
-console.log('geschrieben: dist/index.html (Ersatzinhalt)');
+const vorlage = ersetze(roheVorlage, /<noscript>[\s\S]*?<\/noscript>/, ersatzinhalt());
+writeFileSync(join(DIST, 'index.html'), mitInhalt(vorlage, '/'));
+console.log('geschrieben: dist/index.html');
 
 for (const seite of SEITEN) {
   const datei = join(DIST, `${seite.pfad.slice(1)}.html`);
   mkdirSync(dirname(datei), { recursive: true });
-  writeFileSync(datei, mitMeta(vorlage, { ...seite, url: `${BASIS}${seite.pfad}` }));
+  writeFileSync(datei, mitInhalt(mitMeta(vorlage, { ...seite, url: `${BASIS}${seite.pfad}` }), seite.pfad));
   console.log(`geschrieben: dist/${seite.pfad.slice(1)}.html`);
 }
 
@@ -108,5 +110,5 @@ const nichtGefunden = mitMeta(vorlage, {
 })
   .replace(/\s*<link rel="canonical"[^>]*\/?>/, '')
   .replace('</head>', '    <meta name="robots" content="noindex" />\n  </head>');
-writeFileSync(join(DIST, '404.html'), nichtGefunden);
+writeFileSync(join(DIST, '404.html'), mitInhalt(nichtGefunden, '/404'));
 console.log('geschrieben: dist/404.html');
