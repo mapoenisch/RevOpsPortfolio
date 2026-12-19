@@ -23,3 +23,6 @@ gtm-portfolio/work/
 # Kopien der SEO-Skills (seo-audit 0.1.30, ai-seo 0.1.72) für Codex, OpenCode, Antigravity
 .agents/
 .agent/
+
+# Interne Review-Berichte zur Website: nur lokal, das Repo ist öffentlich
+/reviews/
