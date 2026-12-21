@@ -12,13 +12,14 @@ import '@fontsource/manrope/latin-800.css';
 import './style.css';
 import App from './App';
 import { PrerenderDataContext, readPrerenderData } from './prerender-data';
+import { WebMcp } from './webmcp';
 import './mecha.css';
 
 const wurzel = document.getElementById('root')!;
 const app = (
   <React.StrictMode>
     <PrerenderDataContext.Provider value={readPrerenderData()}>
-      <BrowserRouter><App /></BrowserRouter>
+      <BrowserRouter><App /><WebMcp /></BrowserRouter>
     </PrerenderDataContext.Provider>
   </React.StrictMode>
 );

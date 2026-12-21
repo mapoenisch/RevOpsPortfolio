@@ -16,7 +16,8 @@
       "/nachweise",
       "/cases/leadpilot",
       "/cases/lead-routing",
-      "/cases/ki-prospecting"
+      "/cases/ki-prospecting",
+      "/.well-known/api-catalog"
     ],
     // Unbekannte Adressen liefern 404.html mit Status 404 statt der App.
     "not_found_handling": "404-page"
