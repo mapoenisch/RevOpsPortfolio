@@ -1,5 +1,6 @@
 {
   "name": "ma-poenisch-portfolio",
+  "main": "./gtm-portfolio/worker/index.mjs",
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
   "preview_urls": false,
@@ -8,6 +9,15 @@
   },
   "assets": {
     "directory": "./gtm-portfolio/dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/leadpilot",
+      "/nachweise",
+      "/cases/leadpilot",
+      "/cases/lead-routing",
+      "/cases/ki-prospecting"
+    ],
     // Unbekannte Adressen liefern 404.html mit Status 404 statt der App.
     "not_found_handling": "404-page"
   }

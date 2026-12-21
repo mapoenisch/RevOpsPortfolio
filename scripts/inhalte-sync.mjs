@@ -27,6 +27,8 @@ export const GEMEINSAM = [
   'src/leadpilot-image-sizes.ts',
   'demos/prospecting',
   'demos/routing',
+  'worker',
+  'tests/markdown.test.mjs',
 ];
 
 const IGNORIERT = new Set(['.DS_Store', 'node_modules']);

@@ -26,8 +26,8 @@ fi
 echo "› Inhalte prüfen"
 node "$ROOT/scripts/inhalte-sync.mjs" --pruefen
 
-if [[ -n "$(git -C "$ROOT" status --porcelain -- "$VARIANTE" inhalte)" ]]; then
-  echo "✗ $VARIANTE oder inhalte/ hat nicht committete Änderungen. Erst committen, dann veröffentlichen."
+if [[ -n "$(git -C "$ROOT" status --porcelain -- "$VARIANTE" inhalte scripts wrangler.jsonc)" ]]; then
+  echo "✗ Veröffentlichung enthält nicht committete Änderungen. Erst committen, dann veröffentlichen."
   exit 1
 fi
 QUELL_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
@@ -51,7 +51,7 @@ git -C "$KLON" checkout -q -b "$BRANCH"
 echo "› $VARIANTE nach $ZIEL_ORDNER/ kopieren"
 # --delete-excluded: Ausschlüsse gelten nur für die Quelle; Reste alter Varianten im Ziel werden entfernt.
 rsync -a --delete --delete-excluded \
-  --include .env.example --exclude node_modules --exclude dist --exclude .env --exclude '.env.*' \
+  --include .env.example --exclude node_modules --exclude dist --exclude .cache --exclude .env --exclude '.env.*' \
   --exclude .DS_Store --exclude 'evidence/private' --exclude 'evidence/browser' \
   --exclude 'video/quellen' --exclude 'video/parts' --exclude 'video/export' --exclude 'video/master' \
   --exclude 'demos/hubspot' --exclude cap-projekte \
@@ -59,6 +59,7 @@ rsync -a --delete --delete-excluded \
 # Die statischen Medien liegen nur noch in inhalte/public; die Variante liest sie
 # zur Build-Zeit über publicDir aus ../inhalte/public. Also mit ins Ziel-Repo kopieren.
 rsync -a --delete --exclude .DS_Store "$ROOT/inhalte/public/" "$KLON/inhalte/public/"
+node "$ROOT/scripts/worker-config-sync.mjs" "$KLON/wrangler.jsonc" "$ROOT/$VARIANTE"
 printf '%s\nQuelle: RevOpsPortfolio@%s\n' "$VARIANTE" "$QUELL_COMMIT" > "$KLON/$ZIEL_ORDNER/VARIANTE.txt"
 
 git -C "$KLON" add -A
