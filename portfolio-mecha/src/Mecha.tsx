@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, FileText, Menu, X } from 'lucide-r
 import { cases, certificates, profile } from './content';
 import media from '../../inhalte/public/data/media.json';
 import MpSculpture from './MpSculpture';
+import { normalisiereSeoPfad } from './seo';
 
 const anchors = [
   ['01', 'LeadPilot', 'projekt-leadpilot'],
@@ -16,7 +17,8 @@ export function MechaLayout({children}:{children:ReactNode}) {
   const [open,setOpen]=useState(false);
   const [active,setActive]=useState('');
   const toggle=useRef<HTMLButtonElement>(null);
-  const home=location.pathname==='/';
+  const pathname=normalisiereSeoPfad(location.pathname);
+  const home=pathname==='/';
   useEffect(()=>setOpen(false),[location]);
   useEffect(()=>{if(!open)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous;};},[open]);
   useEffect(()=>{
@@ -48,7 +50,7 @@ export function MechaLayout({children}:{children:ReactNode}) {
     <nav id="mecha-main-nav" className={`mecha-top-nav ${open?'is-open':''}`} aria-label="Hauptnavigation">
       <a href="/#arbeitsproben" onClick={()=>setOpen(false)} aria-current={home && active.startsWith('projekt')?'location':undefined}>Arbeitsproben</a>
       <a href="/#profil" onClick={()=>setOpen(false)}>Über mich</a>
-      <Link to="/nachweise" aria-current={location.pathname==='/nachweise'?'page':undefined}>Nachweise</Link>
+      <Link to="/nachweise" aria-current={pathname==='/nachweise'?'page':undefined}>Nachweise</Link>
       <a href="/#kontakt" onClick={()=>setOpen(false)}>Kontakt</a>
     </nav>
     <div className="mecha-content">{children}

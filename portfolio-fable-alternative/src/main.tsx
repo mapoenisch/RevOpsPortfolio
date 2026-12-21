@@ -10,9 +10,16 @@ import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/b612-mono/latin-400.css';
 import './werkplan.css';
 import App from './App';
+import { PrerenderDataContext, readPrerenderData } from './prerender-data';
 
 const wurzel = document.getElementById('root')!;
-const app = <React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>;
+const app = (
+  <React.StrictMode>
+    <PrerenderDataContext.Provider value={readPrerenderData()}>
+      <BrowserRouter><App /></BrowserRouter>
+    </PrerenderDataContext.Provider>
+  </React.StrictMode>
+);
 // Im Build steht der Seiteninhalt schon im HTML (scripts/prerender-meta.mjs) und wird übernommen;
 // im Entwicklungsserver ist der Rahmen leer.
 if (wurzel.hasChildNodes()) hydrateRoot(wurzel, app);

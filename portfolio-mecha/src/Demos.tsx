@@ -1,4 +1,6 @@
-import { Fragment, useMemo, useState, useEffect, useRef } from 'react';
+import { Fragment, useContext, useMemo, useState, useEffect, useRef } from 'react';
+import { PrerenderDataContext, type ProspectReport } from './prerender-data';
+export type { ProspectReport } from './prerender-data';
 import { ArrowRight, Check, ChevronDown, CircleAlert, Copy, Database, GitBranch, Mail, Pause, Play, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { createRouter } from '../demos/routing/core.mjs';
 import { profiles } from '../demos/prospecting/fixtures.mjs';
@@ -532,23 +534,26 @@ export function RoutingFlowDemo() {
   </div>;
 }
 
-export type ProspectReport = { generatedAt: string; status: string; model: string | null; durationMs: number; cloudModel: string | null; stats: { total: number; prefiltered: number; eligible: number; prioritized: number; aiReviewed: number; aiValid: number; drafts: number; aiErrors: number; localCalls: number; cloudCalls: number }; results: { profile: typeof profiles[number]; aiStatus: string; ai: { relevant: boolean; reason: string } | null; opener: string | null }[] };
 export type ProspectReportState = { report: ProspectReport | null; status: 'loading' | 'ready' | 'error' };
-export function useProspectReport(): ProspectReportState {
-  const [value, setValue] = useState<ProspectReportState>({ report: null, status: 'loading' });
+export function useProspectReport(enabled = true): ProspectReportState {
+  const initialReport = useContext(PrerenderDataContext).prospectReport;
+  const [value, setValue] = useState<ProspectReportState>(initialReport
+    ? { report: initialReport, status: 'ready' }
+    : { report: null, status: 'loading' });
   useEffect(() => {
+    if (!enabled || initialReport) return;
     const controller = new AbortController();
     fetch('/data/prospecting-report.json', { signal: controller.signal })
       .then(r => { if (!r.ok) throw new Error('REPORT_MISSING'); return r.json(); })
       .then(report => setValue({ report, status: 'ready' }))
       .catch(error => { if (error?.name !== 'AbortError') setValue({ report: null, status: 'error' }); });
     return () => controller.abort();
-  }, []);
+  }, [enabled, initialReport]);
   return value;
 }
 
-export function ProspectingDemo() {
-  const { report, status: reportStatus } = useProspectReport();
+export function ProspectingDemo({ reportState }: { reportState: ProspectReportState }) {
+  const { report, status: reportStatus } = reportState;
   const [filter, setFilter] = useState('all'); const [selected, setSelected] = useState('LP-P001'); const [query, setQuery] = useState('');
   const [compareOpen, setCompareOpen] = useState(false);
   const rows = useMemo(() => profiles.map(profile => ({ profile, ...scoreProfile(profile) })), []);

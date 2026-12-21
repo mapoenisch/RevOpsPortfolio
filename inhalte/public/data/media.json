@@ -108,7 +108,9 @@
       {
         "src": "/media/lead-routing.webp",
         "alt": "Lokale Routing-Demo nach erfolgreicher Prüfung einer synthetischen Anfrage",
-        "caption": "Lokale Demo · ein Kontakt und eine Folgeaufgabe · synthetische Daten"
+        "caption": "Lokale Demo · ein Kontakt und eine Folgeaufgabe · synthetische Daten",
+        "width": 850,
+        "height": 654
       }
     ]
   },
@@ -139,7 +141,9 @@
       {
         "src": "/media/ki-prospecting.webp",
         "alt": "Lokale Scoring-Demo mit synthetischen Profilen und einzeln aufgeschlüsselten Kriterien",
-        "caption": "Lokale Demo · regelbasierte Bewertung und separat gekennzeichneter KI-Kontext"
+        "caption": "Lokale Demo · regelbasierte Bewertung und separat gekennzeichneter KI-Kontext",
+        "width": 850,
+        "height": 786
       }
     ]
   }

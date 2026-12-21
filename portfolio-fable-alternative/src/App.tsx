@@ -4,17 +4,10 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Dow
 import { cases, certificates, profile, type CaseStudy, imprintBasis, legalNotes } from './content';
 import { RoutingDemo, RoutingFlowDemo, ProspectingDemo, useProspectReport } from './Demos';
 import LeadPilotChronik, { LeadPilotTeaser } from './LeadPilotChronik';
-import { setSeo } from './seo';
+import { normalisiereSeoPfad, setSeo } from './seo';
+import { useMedia, type MediaItem, type CaseMedia } from './prerender-data';
 import { AnalysisBlock, RevenueBlock } from './Revenue';
 
-type MediaItem = { src: string; alt: string; caption: string; width?: number; height?: number; description?: string[] };
-type CaseMedia = { teaser?: MediaItem; screenshots: MediaItem[]; additionalScreenshots?: MediaItem[]; diagram?: MediaItem; video?: { src: string; poster: string; subtitles: string; duration: number; captionsBurnedIn?: boolean } };
-type MediaManifest = Record<string, CaseMedia>;
-function useMedia() {
-  const [media, setMedia] = useState<MediaManifest>({});
-  useEffect(() => { const controller = new AbortController(); fetch('/data/media.json', { signal: controller.signal }).then(r => r.ok ? r.json() : {}).then(setMedia).catch(() => {}); return () => controller.abort(); }, []);
-  return media;
-}
 
 /* Jede Route ist ein Blatt des Plansatzes. */
 const sheets: { path: string; label: string }[] = [
@@ -26,7 +19,7 @@ const sheets: { path: string; label: string }[] = [
 ];
 function useSheet() {
   const { pathname } = useLocation();
-  const index = sheets.findIndex(s => s.path === pathname);
+  const index = sheets.findIndex(s => s.path === normalisiereSeoPfad(pathname));
   return index < 0 ? null : { number: String(index + 1).padStart(2, '0'), label: sheets[index].label };
 }
 
@@ -288,7 +281,7 @@ function Walkthrough({ project, media }: { project: CaseStudy; media?: CaseMedia
   return <div className="walkthrough">
     <h3 className="drawing-title"><strong>Der Ablauf im Überblick</strong><span>in etwa {dauerText(media?.video?.duration)}</span></h3>
     {media?.video && <video key={project.slug} controls preload="none" poster={media.video.poster} aria-label={`Portfolio-Walkthrough: ${project.name}`}><source src={media.video.src} type="video/mp4" /><track kind="captions" src={media.video.subtitles} srcLang="de" label="Deutsch" default={!media.video.captionsBurnedIn} /></video>}
-    <details open={!media?.video}><summary>{media?.video ? 'Text zum Walkthrough' : 'Walkthrough lesen'}<ChevronDown size={18} aria-hidden="true" /></summary><ol>{captions.map((c, i) => <li key={c}><span>{(project.slug === 'leadpilot' ? ['00:00–00:33', '00:33–01:26', '01:26–02:30'] : ['00:00–00:20', '00:20–01:00', '01:00–01:30'])[i]}</span><p>{c}</p></li>)}</ol>{!media?.video && <p className="section-note">Das Ablaufskript ist vorbereitet. Eine Videoaufnahme liegt noch nicht vor.</p>}</details>
+    <details open={!media?.video}><summary>{media?.video ? 'Text zum Walkthrough' : 'Walkthrough lesen'}<ChevronDown size={18} aria-hidden="true" /></summary><ol>{captions.map((c, i) => <li key={c}><span>{(project.slug === 'leadpilot' ? ['00:00–00:33', '00:33–01:26', '01:26–02:30'] : ['00:00–00:20', '00:20–01:00', '01:00–01:30'])[i]}</span><p>{c}</p></li>)}</ol>{!media?.video && <p className="section-note">Das Ablaufskript ist vorbereitet. Das Video ist derzeit nicht verfügbar.</p>}</details>
   </div>;
 }
 
@@ -297,7 +290,7 @@ function SectionHead({ number, label, title }: { number: string; label: string; 
 }
 
 function CasePage() {
-  const { slug } = useParams(); const project = cases.find(c => c.slug === slug); const media = useMedia(); const { report } = useProspectReport();
+  const { slug } = useParams(); const project = cases.find(c => c.slug === slug); const media = useMedia(); const reportState = useProspectReport(slug === 'ki-prospecting'); const { report } = reportState;
   if (!project) return <NotFound />;
   const currentMedia = media[project.slug];
   const shift = project.revenue || project.analysis ? 1 : 0; const label = (n: number) => String(n + (n > 1 ? shift : 0)).padStart(2, '0');
@@ -328,7 +321,7 @@ function CasePage() {
         {project.analysis && <section id="analyse"><SectionHead number="02" label="Die Analyse" title={project.analysis.heading} /><AnalysisBlock data={project.analysis} /></section>}
         <section id="loesungsweg"><SectionHead number={label(2)} label="Der Lösungsweg" title="Entscheidungen vor Werkzeugen." />
           <ol className="decision-list">{project.decisions.map((d, i) => <li key={d.title}><span className="rev-mark" aria-hidden="true">{i + 1}</span><div><h3>{d.title}</h3><p>{d.text}</p></div></li>)}</ol>
-          {currentMedia?.diagram ? <DiagramViewer key={currentMedia.diagram.src} item={currentMedia.diagram} /> : <div className="diagram-slot"><Layers3 size={28} aria-hidden="true" /><div><h3>Architekturdiagramm in Vorbereitung</h3><p>Der Ablauf ist oben beschrieben. Die grafische Darstellung wird ergänzt.</p></div></div>}
+          {currentMedia?.diagram ? <DiagramViewer key={currentMedia.diagram.src} item={currentMedia.diagram} /> : <div className="diagram-slot"><Layers3 size={28} aria-hidden="true" /><div><h3>Architekturdiagramm derzeit nicht verfügbar</h3><p>Der Ablauf ist oben beschrieben.</p></div></div>}
         </section>
         <section id="arbeitsprobe"><SectionHead number={label(3)} label="Die Arbeitsprobe" title="Den Ablauf greifbar machen." />
           {project.slug === 'leadpilot' && <Walkthrough project={project} media={currentMedia} />}
@@ -338,7 +331,7 @@ function CasePage() {
             <div className="run-evidence"><Check size={18} aria-hidden="true" /><div><strong>Separater n8n-/HubSpot-Test bestanden</strong><p>Zwei synthetische Anfragen über Webhook und Gateway verarbeitet. Je ein Kontakt und eine verknüpfte Aufgabe, auch nach Wiederholungen.</p><a className="text-link" href="/data/routing-report.json" download>Testbericht herunterladen <Download size={16} aria-hidden="true" /></a></div></div>
           </> : project.slug === 'ki-prospecting' ? <>
             <p>Wähle ein Testprofil und prüfe, wie die Bewertung entsteht. Die KI-Texte stammen aus dem gespeicherten Laufbericht.</p>
-            <ProspectingDemo />
+            <ProspectingDemo reportState={reportState} />
             {report && <div className="run-evidence"><Check size={18} aria-hidden="true" /><div><strong>{report.status === 'local-ai-verified' ? 'Lokaler Modelllauf dokumentiert' : 'Stand des gespeicherten Testlaufs'}</strong><p>{report.stats.aiValid} gültige KI-Einschätzungen · {report.stats.drafts} Kontaktentwürfe · {report.stats.aiErrors} Fehler. {report.model ? `Modell: ${report.model}.` : 'Modellschritt noch nicht ausgeführt.'} Cloud-Aufrufe: {report.stats.cloudCalls}.</p></div></div>}
           </> : <ImageViewer items={currentMedia?.screenshots || []} additional={currentMedia?.additionalScreenshots || []} />}
           {project.slug === 'lead-routing' && <RoutingFlowDemo />}
@@ -385,8 +378,9 @@ export default function App() {
   const previousPath = useRef(location.pathname);
   const ersterLauf = useRef(true);
   useEffect(() => {
-    const titles: Record<string, string> = { '/': 'Marc Pönisch · B2B-Vertrieb & CRM', '/leadpilot': 'LeadPilot-Projektchronik: von der Idee zum CRM · Marc Pönisch', '/nachweise': 'Nachweise zu CRM, Vertrieb und KI · Marc Pönisch', '/cases/leadpilot': 'LeadPilot: CRM-Dashboard und Funnel-Analyse · Marc Pönisch', '/cases/lead-routing': 'Lead-Routing mit n8n und HubSpot · Marc Pönisch', '/cases/ki-prospecting': 'KI-Prospecting mit erklärbaren Regeln · Marc Pönisch', '/hinweise': 'Impressum & Hinweise · Marc Pönisch' };
-    setSeo(location.pathname, titles[location.pathname] ?? 'Seite nicht gefunden · Marc Pönisch');
+    const titles: Record<string, string> = { '/': 'Marc Pönisch – B2B-Vertrieb & CRM in Leipzig', '/leadpilot': 'LeadPilot-Projektchronik: von der Idee zum CRM · Marc Pönisch', '/nachweise': 'Nachweise zu CRM, Vertrieb und KI · Marc Pönisch', '/cases/leadpilot': 'LeadPilot: CRM-Dashboard und Funnel-Analyse · Marc Pönisch', '/cases/lead-routing': 'Lead-Routing mit n8n und HubSpot · Marc Pönisch', '/cases/ki-prospecting': 'KI-Prospecting mit erklärbaren Regeln · Marc Pönisch', '/hinweise': 'Impressum & Hinweise · Marc Pönisch' };
+    const seoPfad = normalisiereSeoPfad(location.pathname);
+    setSeo(seoPfad, titles[seoPfad] ?? 'Seite nicht gefunden · Marc Pönisch');
     if (location.hash) { requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView()); }
     // Beim ersten Laden nicht scrollen: Der Text steht schon im HTML, Besucher lesen evtl. bereits.
     else if (!ersterLauf.current) { window.scrollTo(0, 0); if (previousPath.current !== location.pathname) document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); }
