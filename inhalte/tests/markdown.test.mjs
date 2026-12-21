@@ -75,3 +75,23 @@ test('Konverter verwendet Metadaten, sichtbaren Hauptinhalt und absolute Links',
   assert.doesNotMatch(markdown, /Menü|Privat|Versteckt/);
   assert.throws(() => markdownSeite(html.replace('</head>', '<meta name="robots" content="noindex"></head>'), '/'));
 });
+
+test('Markdown enthält Open Graph, Suchhinweis, JSON-LD und aufgelöste Links mit erstem base-Element', () => {
+  const schema = { '@context': 'https://schema.org', '@type': 'Person', name: 'Marc Pönisch' };
+  const html = `<html><head><title>Portfolio</title><meta name="description" content="Kurztext">
+    <link rel="canonical" href="${url}/"><base href="${url}/medien/"><base href="${url}/ignoriert/">
+    <meta property="og:title" content="Vorschautitel"><meta property="og:description" content="Vorschautext">
+    <meta property="og:image" content="vorschau.png"><script type="application/ld+json">${JSON.stringify(schema)}</script>
+    </head><body><main id="inhalt"><h1>Portfolio</h1><a href="dokument.pdf">Nachweis</a>
+    <div data-nosnippet><script type="application/ld+json">{"privat":true}</script></div>
+    </main></body></html>`;
+  const markdown = markdownSeite(html, '/');
+  assert.ok(markdown.includes(`image: "${url}/medien/vorschau.png"`));
+  assert.match(markdown, /"og:title": "Vorschautitel"/);
+  assert.match(markdown, /"og:description": "Vorschautext"/);
+  assert.match(markdown, /Results are returned in Markdown/);
+  assert.ok(markdown.includes(`endpoint: "${url}/.well-known/search?q={query}"`));
+  assert.ok(markdown.includes(`[Nachweis](${url}/medien/dokument.pdf)`));
+  assert.ok(markdown.endsWith('\n\n```json\n' + JSON.stringify(schema, null, 2) + '\n```\n'));
+  assert.doesNotMatch(markdown, /ignoriert|privat/);
+});
