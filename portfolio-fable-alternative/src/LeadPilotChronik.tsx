@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { profile } from './content';
+import { LEADPILOT_IMAGE_SIZES } from './leadpilot-image-sizes';
 
 const asset = '/leadpilot/assets/';
 const chapters = [
@@ -49,7 +50,7 @@ function Lightbox({ children }: { children: ReactNode }) {
   useEffect(() => { const d = dialog.current; if (!d) return; if (shot && !d.open) d.showModal(); if (!shot && d.open) d.close(); }, [shot]);
   return <LightboxContext.Provider value={setShot}>{children}
     <dialog ref={dialog} className="lp-lightbox" onClose={() => setShot(null)} onClick={e => { if (e.target === e.currentTarget) setShot(null); }} aria-label={shot?.alt ?? 'Bildansicht'}>
-      {shot && <figure><img src={shot.src} alt={shot.alt} />{shot.caption && <figcaption>{shot.caption}</figcaption>}</figure>}
+      {shot && <figure><img src={shot.src} alt={shot.alt} {...LEADPILOT_IMAGE_SIZES[shot.src]} />{shot.caption && <figcaption>{shot.caption}</figcaption>}</figure>}
       <button type="button" onClick={() => setShot(null)} aria-label="Dialog schließen"><X size={20} /></button>
     </dialog>
   </LightboxContext.Provider>;
@@ -57,7 +58,7 @@ function Lightbox({ children }: { children: ReactNode }) {
 
 function Thumb({ src, alt, caption, className }: Shot & { className?: string }) {
   const open = useContext(LightboxContext);
-  return <button type="button" className={'lp-thumb ' + (className ?? '')} onClick={() => open({ src, alt, caption })} aria-label={`${alt} – vergrößern`}><img src={src} alt={alt} loading="lazy" /></button>;
+  return <button type="button" className={'lp-thumb ' + (className ?? '')} onClick={() => open({ src, alt, caption })} aria-label={`${alt} – vergrößern`}><img src={src} alt={alt} {...LEADPILOT_IMAGE_SIZES[src]} loading="lazy" /></button>;
 }
 
 function ThumbFigure({ src, alt, caption }: Shot) {
@@ -104,7 +105,7 @@ function VideoSwitcher() {
   const [index, setIndex] = useState(0);
   const v = videos[index];
   const move = (delta: number) => setIndex((index + delta + videos.length) % videos.length);
-  return <article className="lp-video"><video key={v.name} controls preload="none" poster={asset + v.name + '-poster.webp'} aria-label={v.title}><source src={asset + v.name + '.mp4'} type="video/mp4" /><track kind="captions" src={asset + v.captions.src} srcLang={v.captions.language} label={v.captions.label} default /></video><div><h4 aria-live="polite">{v.title}</h4><span className="lp-gallery-count">Clip {index + 1} / {videos.length}</span><p>{v.description}</p><p className="lp-video-audio">{v.audio}</p><div className="lp-gallery-controls"><button type="button" onClick={() => move(-1)} aria-label="Vorheriger Clip"><ChevronLeft size={20} /></button><button type="button" onClick={() => move(1)} aria-label="Nächster Clip"><ChevronRight size={20} /></button></div></div></article>;
+  return <article className="lp-video"><video key={v.name} controls preload="none" poster={asset + v.name + '-poster.webp'} {...LEADPILOT_IMAGE_SIZES[asset + v.name + '-poster.webp']} aria-label={v.title}><source src={asset + v.name + '.mp4'} type="video/mp4" /><track kind="captions" src={asset + v.captions.src} srcLang={v.captions.language} label={v.captions.label} default /></video><div><h4 aria-live="polite">{v.title}</h4><span className="lp-gallery-count">Clip {index + 1} / {videos.length}</span><p>{v.description}</p><p className="lp-video-audio">{v.audio}</p><div className="lp-gallery-controls"><button type="button" onClick={() => move(-1)} aria-label="Vorheriger Clip"><ChevronLeft size={20} /></button><button type="button" onClick={() => move(1)} aria-label="Nächster Clip"><ChevronRight size={20} /></button></div></div></article>;
 }
 
 export function LeadPilotTeaser() {

@@ -23,6 +23,8 @@ const QUELLE = join(ROOT, 'inhalte');
 // Dateien über `publicDir` direkt aus inhalte/public (siehe vite.config.ts).
 export const GEMEINSAM = [
   'src/content.ts',
+  'src/prerender-data.ts',
+  'src/leadpilot-image-sizes.ts',
   'demos/prospecting',
   'demos/routing',
 ];

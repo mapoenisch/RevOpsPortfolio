@@ -1,6 +1,6 @@
 # SEO, Suchmaschinen-Freigabe und Hauptadresse
 
-Stand: 15. Dezember 2026
+Stand: 21. Dezember 2026
 
 ## Entscheidung
 
@@ -17,7 +17,7 @@ Am 15.12.2026 lieferten alle vier Adressen dieselbe Seite mit Status 200, ohne W
 | `<variante>/index.html` | kein noindex mehr; Canonical, Open-Graph- und Twitter-Angaben für die Startseite |
 | `<variante>/src/seo.ts` | aktualisiert Titel, Beschreibung, Canonical und og:-Angaben bei jeder Navigation; unbekannte Adressen bekommen noindex |
 | `<variante>/scripts/prerender-meta.mjs` | erzeugt nach dem Build je Route eine HTML-Datei (`leadpilot.html`, `cases/leadpilot.html`, …) mit vorgerendertem Seiteninhalt und eigenem Meta-Satz sowie `404.html` |
-| `<variante>/src/entry-server.tsx` | rendert eine Route beim Build als HTML; `src/main.tsx` übernimmt dieses HTML im Browser (`hydrateRoot`) |
+| `<variante>/src/entry-server.tsx` | rendert eine Route beim Build als HTML einschließlich der verfügbaren öffentlichen Arbeitsproben; `src/main.tsx` übernimmt dieses HTML mit den gleichen Anfangsdaten (`hydrateRoot`) |
 | `inhalte/public/robots.txt` | erlaubt alle Crawler und verweist auf die Sitemap |
 | `inhalte/public/sitemap.xml` | alle öffentlichen Seiten der Hauptadresse |
 | `inhalte/public/images/og-image.png` | Vorschaukarte 1200 × 630 für geteilte Links; erzeugt mit `gtm-portfolio/scripts/create-og-image.mjs` |
@@ -54,7 +54,7 @@ Lokal lässt sich das Routing mit `npx wrangler dev` im Wurzelordner nachbauen (
 
 ## Grenzen
 
-- Seit dem 19.12.2026 steht der Text jeder Seite schon im ausgelieferten HTML. Erst im Browser kommen Inhalte aus `data/media.json` und den Laufberichten dazu (Galerien, Video, Teile der Demos). Komponenten dürfen deshalb beim Rendern nicht auf `window` oder `document` zugreifen, nur in Effekten und Klick-Handlern. Ob Google den Inhalt sauber liest, zeigt die URL-Prüfung in der Search Console.
+- Seit dem 19.12.2026 steht der Text jeder Seite schon im ausgelieferten HTML. Seit dem 21.12.2026 verwendet der Build auch `data/media.json` für die Arbeitsproben und `data/prospecting-report.json` für die KI-Prospecting-Seite. Diagramme, Screenshots, Video-Player und vorhandene Laufberichte erscheinen bereits im HTML. Die Browser-App übernimmt die gleichen Anfangsdaten. Interaktionen benötigen weiterhin JavaScript. Komponenten dürfen beim Rendern nicht auf `window` oder `document` zugreifen, nur in Effekten und Klick-Handlern. Ob Google den Inhalt sauber liest, zeigt die URL-Prüfung in der Search Console.
 - Die 404-Ansicht bleibt absichtlich auf noindex.
 - `/hinweise` (Impressum mit Wohnanschrift) ist absichtlich auf noindex und nicht in der Sitemap. Die Seite bleibt über die Fußzeile erreichbar; andere Datensammler als Google und Bing halten sich nicht unbedingt an noindex.
-- Die Ladegeschwindigkeit wurde nicht gemessen. Dafür braucht es Felddaten aus PageSpeed Insights.
+- Am 21.12.2026 erreichten Startseite, LeadPilot-Chronik und KI-Prospecting in PageSpeed Insights mobil und am Computer jeweils 100 Punkte für Leistung. Die Messungen sind Labortests. Felddaten zu den Core Web Vitals waren zu diesem Zeitpunkt noch nicht verfügbar.

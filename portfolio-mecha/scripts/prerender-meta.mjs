@@ -5,7 +5,7 @@
 // Cloudflare Workers liefert /route.html automatisch unter /route aus
 // (html_handling "auto-trailing-slash") und bei unbekannten Adressen 404.html
 // mit Status 404 (not_found_handling "404-page").
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'vite';
@@ -34,11 +34,39 @@ await build({
 const { rendere } = await import(pathToFileURL(join(SSR, 'entry-server.js')).href);
 rmSync(SSR, { recursive: true, force: true });
 
+// Nur öffentlich ausgelieferte Daten verwenden, aus derselben Build-Ausgabe wie das HTML.
+function leseDaten(dateiname) {
+  const datei = join(DIST, 'data', dateiname);
+  return existsSync(datei) ? JSON.parse(readFileSync(datei, 'utf8')) : undefined;
+}
+const media = leseDaten('media.json');
+const prospectReport = leseDaten('prospecting-report.json');
+
 function mitInhalt(html, pfad) {
-  const inhalt = rendere(pfad);
+  const data = {
+    media: pfad === '/' || pfad.startsWith('/cases/') ? media : undefined,
+    prospectReport: pfad === '/cases/ki-prospecting' ? prospectReport : undefined,
+  };
+  const inhalt = rendere(pfad, data);
   if (!inhalt.includes('<h1')) throw new Error(`Vorgerenderter Inhalt ohne <h1>: ${pfad}`);
   if (!html.includes('<div id="root"></div>')) throw new Error('dist/index.html ohne leeres <div id="root">');
-  return html.replace('<div id="root"></div>', () => `<div id="root">${inhalt}</div>`);
+
+  // Vorhandene Arbeitsproben müssen bereits im HTML erscheinen.
+  const caseMedia = pfad.startsWith('/cases/') ? media?.[pfad.slice('/cases/'.length)] : undefined;
+  for (const datei of [caseMedia?.diagram?.src, caseMedia?.video?.src]) {
+    if (datei && !inhalt.includes(`src="${esc(datei)}"`)) {
+      throw new Error(`Vorgerenderte Arbeitsprobe fehlt: ${pfad} (${datei})`);
+    }
+  }
+  if (data.prospectReport?.status === 'local-ai-verified' && !inhalt.includes('Lokaler Modelllauf dokumentiert')) {
+    throw new Error('Vorgerenderter KI-Modelllauf fehlt');
+  }
+
+  // Browser und Server erhalten identische Anfangsdaten. Das Escape verhindert,
+  // dass ein Textwert mit </script> den inerten JSON-Block beenden kann.
+  const json = JSON.stringify(data).replaceAll('<', '\\u003c');
+  const bootstrap = json === '{}' ? '' : `<script id="portfolio-initial-data" type="application/json">${json}</script>`;
+  return html.replace('<div id="root"></div>', () => `<div id="root">${inhalt}</div>${bootstrap}`);
 }
 
 const roheVorlage = readFileSync(join(DIST, 'index.html'), 'utf8');

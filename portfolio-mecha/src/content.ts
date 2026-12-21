@@ -53,7 +53,7 @@ export const legalNotes: { heading: string; paragraphs: string[] }[] = [
 export const cases: CaseStudy[] = [
   {
     slug: 'leadpilot', number: '01', name: 'LeadPilot', category: 'Revenue-Steuerung',
-    title: 'Wo der Umsatz verloren geht.',
+    title: 'CRM-Dashboard: Wo der Umsatz verloren geht.',
     short: 'Ein Dashboard-CRM für ein fiktives B2B-SaaS-Unternehmen: vom Funnel über die Lead-Übergabe und Unit Economics bis zur Kundenbindung.',
     status: 'Laufende Anwendung · v4.0', stack: ['React', 'TypeScript', 'Supabase', 'PostgreSQL', 'n8n'],
     problem: 'LeadPilot hat 66 Kunden und 411.840 € ARR – und verfehlt 2025 fast alle Ziele: zu wenig Testversionen werden zu Kunden, zu viele Kunden kündigen, und die Akquise rechnet sich zu langsam. Die Zahlen dazu liegen verstreut in Berichten. Marketing, Vertrieb und Customer Success sehen jeweils nur ihren Ausschnitt.',
@@ -108,7 +108,7 @@ export const cases: CaseStudy[] = [
   },
   {
     slug: 'lead-routing', number: '02', name: 'Anfragen sauber übergeben', category: 'Automation & CRM-Hygiene',
-    title: 'Vom Eingang zum nächsten Schritt.',
+    title: 'Lead-Routing: Vom Eingang zum nächsten Schritt.',
     short: 'Ein eigenständiger Routing-Prototyp: Anfragen prüfen, vereinheitlichen, Dubletten erkennen und eine Folgeaufgabe vorbereiten.',
     status: 'n8n & HubSpot geprüft', stack: ['JavaScript', 'n8n', 'HubSpot API', 'Node.js'],
     problem: 'Eine neue Anfrage ist noch kein bearbeitbarer Lead. Fehlende Angaben, unterschiedliche Schreibweisen und doppelte Eingänge erschweren die Übergabe an den Vertrieb.',
@@ -149,7 +149,7 @@ export const cases: CaseStudy[] = [
   },
   {
     slug: 'ki-prospecting', number: '03', name: 'Passende Profile erkennen', category: 'Priorisierung & KI',
-    title: 'Eine Bewertung muss sich erklären lassen.',
+    title: 'KI-Prospecting: Eine Bewertung muss sich erklären lassen.',
     short: '50 synthetische Profile, sechs nachvollziehbare Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.',
     status: 'Reproduzierbarer Prototyp', stack: ['JavaScript', 'Ollama', 'JSON-Schema', 'Regelbasiertes Scoring'],
     problem: 'Eine lange Kontaktliste sagt noch wenig darüber aus, welche Firmen und Rollen zum eigenen Angebot passen. Ein einzelner KI-Score wäre dabei schwer nachzuvollziehen.',
