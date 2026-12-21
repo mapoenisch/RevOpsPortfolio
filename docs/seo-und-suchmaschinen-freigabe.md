@@ -25,6 +25,8 @@ Am 15.12.2026 lieferten alle vier Adressen dieselbe Seite mit Status 200, ohne W
 | `<variante>/index.html` → JSON-LD | strukturierte Daten `Person` (Name, Ort, LinkedIn, GitHub) – keine E-Mail |
 | `scripts/prerender-meta.mjs` → `<noscript>` | Hinweis ohne JavaScript mit Links zu allen Seiten und Kontaktwegen aus `content.ts` |
 | `wrangler.jsonc` | `not_found_handling: "404-page"` statt `single-page-application`; `workers_dev` und `preview_urls` aus |
+| `inhalte/worker/` | gemeinsame Markdown-Konvertierung und HTTP-Auslieferung der sechs Sitemap-Seiten, gespiegelt in alle Varianten |
+| `scripts/worker-config-sync.mjs` | übernimmt Worker-Einstiegspunkt, Asset-Binding und Markdown-Routen in das Veröffentlichungs-Repo |
 
 Warum die Route-Dateien: Cloudflare Workers liefert bei `html_handling: "auto-trailing-slash"` die Datei `leadpilot.html` automatisch unter `/leadpilot` aus. Unbekannte Adressen bekommen dadurch erst mit `not_found_handling: "404-page"` die echte `404.html` mit Status 404 – vorher lieferte jede erfundene Adresse die App mit Status 200.
 
@@ -35,7 +37,7 @@ Nach jeder inhaltlichen Änderung an Routen oder Beschreibungen: `src/seo.ts` un
 1. **http → https:** Zone `marc-poenisch.de` → SSL/TLS → Edge Certificates → „Always Use HTTPS“ einschalten.
 2. **www → Hauptadresse:** Rules → Redirect Rules → neue Regel: wenn Hostname gleich `www.marc-poenisch.de`, dann Ziel `https://marc-poenisch.de` (dynamisch, Pfad und Query übernehmen), Status 301.
 3. **workers.dev abschalten:** Worker `ma-poenisch-portfolio` → Settings → Domains & Routes → `workers.dev`-Adresse deaktivieren (oder Weiterleitung dorthin einrichten). Entspricht `workers_dev: false` in `wrangler.jsonc`.
-4. **404-Verhalten im Veröffentlichungs-Repo:** `ma-poenisch-portfolio/wrangler.jsonc` auf `not_found_handling: "404-page"` umstellen (wie in diesem Repo) und neu deployen. Das Veröffentlichen-Skript kopiert nur die Variante, nicht die Wrangler-Konfiguration.
+4. **404-Verhalten im Veröffentlichungs-Repo:** `ma-poenisch-portfolio/wrangler.jsonc` muss `not_found_handling: "404-page"` enthalten. Das Veröffentlichen-Skript übernimmt die für Markdown erforderlichen Worker-Felder und erhält das vorhandene 404-Verhalten.
 5. **Search Console:** Property für `https://marc-poenisch.de` anlegen, `https://marc-poenisch.de/sitemap.xml` einreichen und unter URL-Prüfung kontrollieren, was Google rendert.
 
 Verbindliche Regeln für künftige Änderungen: Abschnitt „SEO-Leitplanken“ in `CLAUDE.md`.
@@ -48,9 +50,18 @@ curl -sI https://www.marc-poenisch.de | head -3 # 301 auf https://marc-poenisch.
 curl -s -o /dev/null -w '%{http_code}\n' https://marc-poenisch.de/robots.txt   # 200
 curl -s -o /dev/null -w '%{http_code}\n' https://marc-poenisch.de/sitemap.xml  # 200
 curl -s -o /dev/null -w '%{http_code}\n' https://marc-poenisch.de/gibtsnicht-xyz # 404
+curl -sI -H 'Accept: text/markdown' https://marc-poenisch.de/cases/ki-prospecting # 200, text/markdown
+curl -sI -H 'Accept: text/html' https://marc-poenisch.de/cases/ki-prospecting # 200, text/html
+curl -sI -H 'Accept: text/markdown' https://marc-poenisch.de/hinweise # 200, text/html
 ```
 
 Lokal lässt sich das Routing mit `npx wrangler dev` im Wurzelordner nachbauen (liefert `/leadpilot` als eigene Seite, unbekannte Adressen als 404).
+
+## Markdown für KI-Agenten
+
+Der Build erzeugt aus `main#inhalt` der sechs vorgerenderten HTML-Seiten Markdown mit Titel, Beschreibung, Open-Graph-Vorschaubild, kanonischer URL, absoluten Links und Angaben zum bestehenden KI-Suchendpunkt. Abweichende Open-Graph-Titel und -Beschreibungen werden zusätzlich übernommen. Bei der Auflösung relativer Links gilt das erste `base`-Element, ersatzweise die kanonische URL. Das öffentliche JSON-LD wird als JSON-Codeblock am Ende angefügt. Der Worker liefert Markdown bei `Accept: text/markdown` unter derselben Adresse aus. Für normale Browser und Suchcrawler ist HTML die Standardantwort. Beide Darstellungen verwenden auf den sechs Routen `Vary: Accept`; Markdown hat zusätzlich einen HTTP-Canonical und `max-age=0, must-revalidate`.
+
+Die Markdown-Routen müssen mit der Sitemap und `assets.run_worker_first` in `wrangler.jsonc` übereinstimmen. Impressum und unbekannte URLs werden ausschließlich als statisches HTML ausgeliefert. Dateien unter `/assets/` werden weiterhin direkt vom Asset-Dienst ausgeliefert. Der Worker verbraucht für Aufrufe der sechs Dokumentrouten das vorhandene Workers-Anfragekontingent. Die kostenpflichtige Cloudflare-Funktion Markdown for Agents wird dafür nicht benötigt. [Cloudflare-Dokumentation zu Anfragekontingenten](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
 
 ## Grenzen
 
