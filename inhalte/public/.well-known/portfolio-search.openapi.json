@@ -1,0 +1,101 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Portfolio-Suche von marc-poenisch.de",
+    "version": "1.0.0",
+    "description": "Öffentliche, lesende Volltextsuche über die veröffentlichten Inhalte des Portfolios von Marc Pönisch. Der Endpunkt wird von Cloudflare Search for Agents bereitgestellt und liefert Markdown mit den passendsten Abschnitten samt Quell-URL. Er erzeugt keine generative KI-Antwort.",
+    "contact": {
+      "name": "Marc Pönisch",
+      "url": "https://marc-poenisch.de/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://marc-poenisch.de",
+      "description": "Öffentliche Produktionsumgebung"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/.well-known/search": {
+      "get": {
+        "operationId": "searchPortfolio",
+        "summary": "Portfolio-Inhalte durchsuchen",
+        "description": "Liefert die relevantesten Abschnitte der öffentlichen Website als Markdown, jeweils als Abschnitt `## <Quell-URL> (score: <Wert>)`. Eine Anfrage ohne `q` liefert einen Bedienhinweis mit HTTP 200. Unbekannte oder leere Suchbegriffe führen erfahrungsgemäß zu HTTP 200, nicht zu HTTP 404. Die Suche kann vorübergehend HTTP 503 liefern; dann `Retry-After` beachten. Keine Authentifizierung.",
+        "tags": ["Suche"],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Suchbegriff oder natürliche Frage. Wird getrimmt und auf 8000 Zeichen begrenzt. URL-kodieren. Ohne Parameter wird die Bedienanleitung zurückgegeben.",
+            "schema": {
+              "type": "string",
+              "maxLength": 8000
+            },
+            "examples": {
+              "crm": {
+                "summary": "CRM",
+                "value": "CRM"
+              },
+              "kiProspecting": {
+                "summary": "KI-Prospecting",
+                "value": "KI-Prospecting"
+              },
+              "leadRouting": {
+                "summary": "Lead-Routing",
+                "value": "Lead-Routing"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Markdown mit Trefferabschnitten und Quell-URLs oder einem Bedienhinweis, wenn `q` fehlt. Es kann vorkommen, dass keine Treffer gefunden werden; der Text lautet dann `No results found.`.",
+            "headers": {
+              "Accept-Query": {
+                "description": "Beobachtete Angabe der akzeptierten Anfrageformate.",
+                "schema": {
+                  "type": "string",
+                  "example": "text/plain, application/json"
+                }
+              }
+            },
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "# Search results\n\n## https://marc-poenisch.de/cases/ki-prospecting (score: 0.990)\n\n..."
+              }
+            }
+          },
+          "503": {
+            "description": "Die Suche ist vorübergehend nicht verfügbar oder wird noch eingerichtet.",
+            "headers": {
+              "Retry-After": {
+                "description": "Empfohlene Wartezeit vor einer erneuten Anfrage.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Suche",
+      "description": "Lesende Suche über die öffentlichen Portfolioseiten."
+    }
+  ]
+}

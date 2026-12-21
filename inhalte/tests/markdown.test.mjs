@@ -32,7 +32,10 @@ test('Markdown ist auf allen Sitemap-Routen mit Canonical und Vary abrufbar', as
     const response = await handler.fetch(new Request(url + pfad, { headers: { Accept: 'text/markdown' } }), env);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('Content-Type'), 'text/markdown; charset=utf-8');
-    assert.equal(response.headers.get('Link'), `<${url}${pfad}>; rel="canonical"`);
+    const links = response.headers.get('Link').split(/,\s*(?=<)/);
+    assert.ok(links.includes(`<${url}${pfad}>; rel="canonical"`));
+    assert.ok(links.some(link => link.includes('rel="api-catalog"')));
+    assert.ok(links.some(link => link.includes('rel="service-desc"')));
     assert.equal(response.headers.get('Vary'), 'Accept');
     assert.match(response.headers.get('Cache-Control'), /max-age=0/);
     assert.equal(await response.text(), text);

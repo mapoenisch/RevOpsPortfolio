@@ -11,12 +11,13 @@ import '@fontsource/b612-mono/latin-400.css';
 import './werkplan.css';
 import App from './App';
 import { PrerenderDataContext, readPrerenderData } from './prerender-data';
+import { WebMcp } from './webmcp';
 
 const wurzel = document.getElementById('root')!;
 const app = (
   <React.StrictMode>
     <PrerenderDataContext.Provider value={readPrerenderData()}>
-      <BrowserRouter><App /></BrowserRouter>
+      <BrowserRouter><App /><WebMcp /></BrowserRouter>
     </PrerenderDataContext.Provider>
   </React.StrictMode>
 );

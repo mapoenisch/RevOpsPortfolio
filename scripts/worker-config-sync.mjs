@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MARKDOWN_ROUTES } from '../inhalte/worker/routes.mjs';
+import { WORKER_ROUTES } from '../inhalte/worker/routes.mjs';
 
 const [ziel, variante] = process.argv.slice(2);
 const require = createRequire(join(variante, 'package.json'));
@@ -17,8 +17,8 @@ function lesen(datei) {
 }
 
 const quelle = lesen(fileURLToPath(new URL('../wrangler.jsonc', import.meta.url)));
-if (JSON.stringify(quelle.assets.run_worker_first) !== JSON.stringify(MARKDOWN_ROUTES)) {
-  throw new Error('Wrangler- und Markdown-Routen stimmen nicht überein.');
+if (JSON.stringify(quelle.assets.run_worker_first) !== JSON.stringify(WORKER_ROUTES)) {
+  throw new Error('Wrangler- und Worker-Routen stimmen nicht überein.');
 }
 const config = lesen(ziel);
 config.main = quelle.main;

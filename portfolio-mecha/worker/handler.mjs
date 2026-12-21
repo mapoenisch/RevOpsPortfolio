@@ -1,4 +1,5 @@
-import { BASIS } from './routes.mjs';
+import { apiKatalog, discoveryLinks } from './discovery.mjs';
+import { API_KATALOG, BASIS, OPENAPI } from './routes.mjs';
 
 function qualitaet(teil) {
   const [typ, ...parameter] = teil.trim().toLowerCase().split(';');
@@ -15,11 +16,33 @@ export function bevorzugtMarkdown(accept) {
   return markdown > 0 && markdown >= html;
 }
 
+function linkWerte(pfad) {
+  return [...discoveryLinks(), `<${BASIS}${pfad}>; rel="canonical"`];
+}
+
+function ergaenzeLinks(headers, werte) {
+  const vorhanden = headers.get('Link');
+  headers.set('Link', [...(vorhanden ? [vorhanden] : []), ...werte].join(', '));
+}
+
 export function portfolioHandler(seiten) {
   return {
     async fetch(request, env) {
       const pfad = new URL(request.url).pathname;
-      if (!Object.hasOwn(seiten, pfad) || !['GET', 'HEAD'].includes(request.method)) {
+      const lesend = ['GET', 'HEAD'].includes(request.method);
+
+      if (pfad === API_KATALOG && lesend) {
+        return new Response(request.method === 'HEAD' ? null : `${JSON.stringify(apiKatalog(), null, 2)}\n`, {
+          headers: {
+            'Content-Type': 'application/linkset+json',
+            'Cache-Control': 'public, max-age=0, must-revalidate',
+            'Link': `<${BASIS}${OPENAPI}>; rel="service-desc"; type="application/json"`,
+            'X-Content-Type-Options': 'nosniff',
+          },
+        });
+      }
+
+      if (!Object.hasOwn(seiten, pfad) || !lesend) {
         return env.ASSETS.fetch(request);
       }
 
@@ -29,7 +52,7 @@ export function portfolioHandler(seiten) {
             'Content-Type': 'text/markdown; charset=utf-8',
             'Cache-Control': 'public, max-age=0, must-revalidate',
             'Vary': 'Accept',
-            'Link': `<${BASIS}${pfad}>; rel="canonical"`,
+            'Link': linkWerte(pfad).join(', '),
             'X-Content-Type-Options': 'nosniff',
           },
         });
@@ -39,6 +62,7 @@ export function portfolioHandler(seiten) {
       const headers = new Headers(antwort.headers);
       const vary = headers.get('Vary')?.split(',').map(wert => wert.trim().toLowerCase()) ?? [];
       if (!vary.includes('*') && !vary.includes('accept')) headers.append('Vary', 'Accept');
+      ergaenzeLinks(headers, discoveryLinks());
       return new Response(antwort.body, { status: antwort.status, statusText: antwort.statusText, headers });
     },
   };

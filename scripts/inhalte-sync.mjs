@@ -25,10 +25,14 @@ export const GEMEINSAM = [
   'src/content.ts',
   'src/prerender-data.ts',
   'src/leadpilot-image-sizes.ts',
+  'src/webmcp.ts',
+  'src/webmcp-tools.mjs',
   'demos/prospecting',
   'demos/routing',
   'worker',
   'tests/markdown.test.mjs',
+  'tests/agent-discovery.test.mjs',
+  'tests/webmcp.test.mjs',
 ];
 
 const IGNORIERT = new Set(['.DS_Store', 'node_modules']);

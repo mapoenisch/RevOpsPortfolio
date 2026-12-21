@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/prerender-meta.mjs && node worker/build-markdown.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/prerender-meta.mjs && node worker/build-markdown.mjs && node worker/build-discovery.mjs",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "demo:routing": "node demos/routing/server.mjs",
