@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext } from 'react';
+import media from '../../inhalte/public/data/media.json' with { type: 'json' };
 import type { profiles } from '../demos/prospecting/fixtures.mjs';
 
 export type MediaItem = { src: string; alt: string; caption: string; width?: number; height?: number; description?: string[] };
@@ -37,29 +38,34 @@ export type ProspectReport = {
   }[];
 };
 
-export type PrerenderData = { media?: MediaManifest; prospectReport?: ProspectReport };
+export type PrerenderData = { prospectReport?: ProspectReport };
 
 export const PrerenderDataContext = createContext<PrerenderData>({});
 
-// Die erste Browser-Ausgabe muss dieselben Daten verwenden wie das vorgerenderte HTML.
-export function readPrerenderData(): PrerenderData {
-  const json = document.getElementById('portfolio-initial-data')?.textContent;
-  return json ? JSON.parse(json) : {};
+// Bild-, Diagramm- und Video-URLs dürfen nur auf lokale Portfolio-Medien zeigen.
+export function istLokalerMedienpfad(pfad: unknown): pfad is string {
+  return typeof pfad === 'string' && pfad.startsWith('/media/')
+    && pfad.slice('/media/'.length).split('/').every(teil =>
+      /^[A-Za-z0-9]/.test(teil) && !/[^A-Za-z0-9._-]/.test(teil));
 }
 
-export function useMedia() {
-  const initialMedia = useContext(PrerenderDataContext).media;
-  const [media, setMedia] = useState<MediaManifest>(initialMedia ?? {});
+const mediaManifest: MediaManifest = media;
+for (const arbeitsprobe of Object.values(mediaManifest)) {
+  const bilder = [arbeitsprobe.teaser, arbeitsprobe.diagram, ...arbeitsprobe.screenshots, ...(arbeitsprobe.additionalScreenshots ?? [])];
+  const pfade = bilder.flatMap(bild => bild ? [bild.src] : []);
+  if (arbeitsprobe.video) pfade.push(arbeitsprobe.video.src, arbeitsprobe.video.poster, arbeitsprobe.video.subtitles);
+  for (const pfad of pfade) {
+    if (!istLokalerMedienpfad(pfad)) throw new Error('Ungültiger lokaler Medienpfad im Portfolio.');
+  }
+}
 
-  useEffect(() => {
-    if (initialMedia) return;
-    const controller = new AbortController();
-    fetch('/data/media.json', { signal: controller.signal })
-      .then(response => response.ok ? response.json() : {})
-      .then(setMedia)
-      .catch(() => {});
-    return () => controller.abort();
-  }, [initialMedia]);
+// Nur der Laufbericht stammt aus dem inerten JSON-Block. Medien werden beim
+// Build fest eingebunden und niemals aus DOM-Text übernommen.
+export function readPrerenderData(): PrerenderData {
+  const json = document.getElementById('portfolio-initial-data')?.textContent;
+  return json ? { prospectReport: JSON.parse(json)?.prospectReport } : {};
+}
 
-  return media;
+export function useMedia(): MediaManifest {
+  return mediaManifest;
 }
