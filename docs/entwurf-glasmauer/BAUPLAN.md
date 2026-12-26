@@ -13,7 +13,7 @@ Dieser Plan ist so geschrieben, dass Claude Code, Antigravity oder Codex ohne Vo
 ## Stand
 
 - [x] Stufe 1: sechs Standbilder (Ergebnisse in `stufe-1/`), von Marc abgenommen am 26.12.2026
-- [ ] Stufe 2: grober Scroll-Film
+- [x] Stufe 2: grober Scroll-Film
 - [ ] Stufe 3: volle Qualität und fertige Variante
 
 Wer weiterarbeitet, hakt hier ab und schreibt unten ins Übergabeprotokoll.
@@ -63,3 +63,7 @@ Die vier Werte am Ende sind Breite, Höhe, Samples und Ausgabedatei. Der Ausgabe
 
 - 26.12.2026, Claude Code: Sechs Szenen aufgebaut, Stufe 1 gerechnet.
 - 26.12.2026, Marc: Stufe 1 abgenommen. Für den Film noch verbessern: Bild 2 Text ruhiger stellen, Bild 3 Ziele deutlicher unterscheiden, Bild 4 passende und unpassende Profile stärker trennen.
+- 26.12.2026, Claude Code: Grober Scroll-Film fertig. `blender/film.py` rechnet die ganze Fahrt (301 Bilder, 960 × 540, rund 15 Minuten). Testseite: `stufe-2/index.html`, nur über einen lokalen Server öffnen (`python3 -m http.server 4330 --bind 127.0.0.1` im Hauptordner). Die Bilder in `stufe-2/bilder/` sind nicht in Git, `marken.js` enthält die Punkte für die Zahlen (`NURMARKEN=1`).
+  - Geprüft in Chromium: vor- und zurückscrollen, Sprung zu Kontakt, Schalter „Film“, ruhige Fassung bei reduzierter Bewegung, Breite 390.
+  - Noch offen für Stufe 3: eigener Handy-Film (die Testseite schneidet am Handy nur den Desktop-Film zu), helle Case-Seiten, Making-of, Knöpfe „Arbeitsprobe öffnen“ ohne Ziel, Safari und echtes Handy.
+- 26.12.2026, Marc: Stufe 2 abgenommen (Ablauf und Tempo). Stufe 3 beginnt.

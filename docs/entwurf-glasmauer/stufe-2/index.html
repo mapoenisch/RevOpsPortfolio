@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Glasmauer – grober Scroll-Film (Stufe 2)</title>
+<!-- Nur Testseite. In der fertigen Variante liegen die Schriften lokal. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&family=Funnel+Sans:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html{background:#000;color-scheme:dark}
+body{color:#eef2f4;font:400 17px/1.55 "Funnel Sans",system-ui,sans-serif}
+a{color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:3px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;z-index:3;inset:0 0 auto;display:flex;align-items:center;gap:28px;padding:18px clamp(20px,3.4vw,56px);font-size:15px;background:linear-gradient(#000 20%,#000a 62%,#0000);padding-bottom:34px}
+header b{font:500 18px "Funnel Display",sans-serif;margin-right:auto;white-space:nowrap}
+header a{text-decoration:none;padding:6px 0;white-space:nowrap}
+header a:hover{text-decoration:underline;text-underline-offset:5px}
+#film{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;min-height:32px}
+#film:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#film i{width:36px;height:20px;border-radius:10px;background:#59636a;position:relative;transition:background .2s}
+#film i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+#film[aria-checked=true] i{background:#c14a2b}
+#film[aria-checked=true] i::after{transform:translateX(16px)}
+section{position:fixed;z-index:2;left:clamp(20px,3.4vw,56px);top:50%;width:min(36vw,520px);transform:translateY(-50%)}
+section img{display:none}
+.ein{transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s .35s;opacity:0;visibility:hidden;transform:translateY(14px)}
+.an .ein{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+small{display:block;font-size:15px;color:#b9c3c9;margin-bottom:14px}
+h1,h2{font:500 clamp(30px,3.4vw,52px)/1.06 "Funnel Display",sans-serif;letter-spacing:-.02em;text-wrap:balance;margin-bottom:20px}
+h1{font-size:clamp(40px,4.9vw,78px);line-height:1;width:max-content;max-width:min(44vw,92vw)}
+p{color:#d3dade;max-width:27em}
+p+p{margin-top:12px}
+ul{list-style:none;padding:0}
+li{padding:12px 0;border-top:1px solid #ffffff26}
+li span{display:block;color:#b9c3c9;font-size:15px}
+.kn{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:28px;font-size:16px}
+.kn a:first-child{background:#b8432a;color:#fff;padding:13px 22px;border-radius:4px;text-decoration:none}
+.kn a:first-child:hover{background:#9d3621}
+.kn a+a{text-underline-offset:5px}
+.marke{position:fixed;z-index:2;left:0;top:0;font:500 22px/1.2 "Funnel Display",sans-serif;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 0 8px #000,0 0 3px #000}
+.marke.an{opacity:1}
+#lade{position:fixed;z-index:3;right:20px;bottom:16px;font-size:14px;color:#b9c3c9}
+@media(max-width:860px){header a:not(.cv){display:none}section{top:auto;bottom:28px;width:auto;right:20px;transform:none}h1{max-width:none;width:auto}header{gap:16px;font-size:14px}header b{font-size:16px}section.an::before{content:"";position:absolute;inset:-60px -20px -28px;background:linear-gradient(#0000,#000d 60px);z-index:-1}}
+/* ruhige Fassung */
+.ruhig canvas,.ruhig .marke,.ruhig #lade{display:none}
+.ruhig #bahn{height:0!important}
+.ruhig section{position:relative;inset:auto;transform:none;width:auto;min-height:100vh;padding:120px clamp(20px,3.4vw,56px) 60px;display:flex;align-items:center}
+.ruhig section::before{display:none}
+.ruhig section img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:75% 50%;z-index:-1}
+.ruhig .ein{opacity:1;visibility:visible;transform:none;transition:none;max-width:min(36vw,520px)}
+.ruhig{position:relative;z-index:0}
+@media(max-width:860px){.ruhig section{align-items:flex-end;right:0}.ruhig .ein{max-width:none;background:#000b;padding:16px;margin:0 -16px}}
+</style>
+</head>
+<body>
+<header><b>Marc Pönisch</b><a href="#arbeitsproben" data-zu="330">Arbeitsproben</a><a href="#ueber" data-zu="1570">Über mich</a><a href="#nachweise" data-zu="1745">Nachweise</a><a href="#kontakt" data-zu="2150">Kontakt</a><a class="cv" href="../../../inhalte/public/downloads/Marc-Poenisch-Lebenslauf.pdf">Lebenslauf (PDF)</a><button id="film" role="switch" aria-checked="true">Film <i></i></button></header>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+<section data-von="-1" data-bis="215" data-bild="50" class="an"><img alt=""><div class="ein"><small>Marc Pönisch · B2B-Vertrieb &amp; CRM · Leipzig</small><h1>Vertrieb kennen.<br>Prozesse<br>weiterdenken.</h1><p>Ich komme aus dem B2B-Vertrieb. Heute verbinde ich diese Erfahrung mit CRM, Daten und KI – und baue digitale Vertriebsprozesse in eigenen Praxisprojekten direkt nach.</p><div class="kn"><a href="#arbeitsproben" data-zu="330">Arbeitsproben ansehen</a><a href="../../../inhalte/public/downloads/Marc-Poenisch-Lebenslauf.pdf">Lebenslauf als PDF</a></div></div></section>
+<section id="arbeitsproben" data-von="300" data-bis="705" data-bild="131"><img alt=""><div class="ein"><small>LeadPilot · fiktives Unternehmen, Szenariodaten 2025</small><h2>CRM-Dashboard: Wo der Umsatz verloren geht.</h2><p>Ein Dashboard-CRM für ein fiktives B2B-SaaS-Unternehmen: vom Funnel über die Lead-Übergabe und Unit Economics bis zur Kundenbindung.</p><div class="kn"><a href="#arbeitsproben">Arbeitsprobe öffnen</a></div></div></section>
+<section data-von="800" data-bis="1085" data-bild="190"><img alt=""><div class="ein"><small>Automation &amp; CRM-Hygiene</small><h2>Lead-Routing: Vom Eingang zum nächsten Schritt.</h2><p>Ein eigenständiger Routing-Prototyp: Anfragen prüfen, vereinheitlichen, Dubletten erkennen und eine Folgeaufgabe vorbereiten.</p><div class="kn"><a href="#arbeitsproben">Arbeitsprobe öffnen</a></div></div></section>
+<section data-von="1165" data-bis="1425" data-bild="239"><img alt=""><div class="ein"><small>50 synthetische Testprofile</small><h2>KI-Prospecting: Eine Bewertung muss sich erklären lassen.</h2><p>50 synthetische Profile, sechs nachvollziehbare Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.</p><div class="kn"><a href="#arbeitsproben">Arbeitsprobe öffnen</a></div></div></section>
+<section id="ueber" data-von="1505" data-bis="1655" data-bild="262"><img alt=""><div class="ein"><small>Marc Pönisch · Leipzig</small><h2>Gelernt am Telefon und im ERP-System.</h2><p>Bei der Raiffeisen Waren GmbH in Erfurt habe ich über 30 Stammkunden aus dem Baustoffhandel betreut und jede Woche mehr als 20 Angebote geschrieben. Nachgefasst habe ich am Telefon.</p><p>Seit dem 18. Mai 2026 mache ich in Vollzeit die Weiterbildung zum Digital Sales Manager und arbeite dort mit HubSpot und Salesforce.</p></div></section>
+<section id="nachweise" data-von="1690" data-bis="1810" data-bild="267"><img alt=""><div class="ein"><h2>Nachweise: Wissen mit Grundlage.</h2><ul><li>Sales-Software<span>HubSpot Academy · Zertifizierung</span></li><li>Reporting<span>HubSpot Academy · Zertifizierung</span></li><li>Inbound Sales<span>HubSpot Academy · Zertifizierung</span></li></ul></div></section>
+<section id="kontakt" data-von="1925" data-bis="9999" data-bild="300"><img alt=""><div class="ein"><small>Der nächste Schritt</small><h2>Gute Prozesse beginnen mit einem Gespräch.</h2><div class="kn"><a href="mailto:kontakt@marc-poenisch.de">E-Mail schreiben</a><a href="https://www.linkedin.com/in/marc-poenisch/">LinkedIn</a></div></div></section>
+</main>
+<div id="lade" role="status"></div>
+<div id="bahn"></div>
+<script src="marken.js"></script>
+<script>
+(() => {
+// Scrollweg in Prozent der Fensterhöhe -> Filmbild. Flache Stücke sind Lesepausen.
+const WEG=[[0,15],[30,18],[190,50],[240,55],[330,80],[390,84],[640,127],[700,132],[790,150],[1010,186],[1070,192],[1160,207],[1200,214],[1360,236],[1420,241],[1500,255],[1660,266],[1810,268],[1905,284],[1950,287],[2050,297],[2150,300]];
+const ENDE=WEG.at(-1)[0], LETZT=300, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const c=$('#c'), g=c.getContext('2d',{alpha:false}), bahn=$('#bahn'), lade=$('#lade'), schalter=$('#film');
+const datei=i=>'bilder/f'+String(i).padStart(4,'0')+'.jpg';
+const TEXT={leads:['1.776 Leads',78,92],mql:['516 MQL',93.5,103,-.035],sql:['192 SQL',104.5,113],angebote:['108 Angebote',114.5,123],kunden:['47 Neukunden',124.5,134,-.05],neu:['2 neu angelegt',176,193,.33],dublette:['4 Dubletten',180,193],manuell:['1 manuelle Prüfung',172,193]};
+const marken=Object.entries(TEXT).map(([k,[t,a,b,dy=0]])=>{const e=document.createElement('div');e.className='marke';e.textContent=t;document.body.append(e);return{k,a,b,e,dy}});
+let W=0,H=0,ist=15,laeuft=false,zuletzt=-1;
+const bilder=Array(LETZT+1), fertig=Array(LETZT+1).fill(false);
+function laden(){ // erst grob verteilt, dann die Lücken
+  const reihe=[],drin=new Set();for(const s of[16,8,4,2,1])for(let i=0;i<=LETZT;i+=s)if(!drin.has(i)){drin.add(i);reihe.push(i)}
+  let n=0,p=0;const next=()=>{if(p>=reihe.length)return;const i=reihe[p++],im=new Image();im.onload=()=>{fertig[i]=true;n++;lade.textContent=n<=LETZT?`Film lädt: ${Math.round(n/(LETZT+1)*100)} %`:'';if(Math.abs(i-zuletzt)<17||zuletzt<0){zuletzt=-1;wecken()}next()};im.onerror=()=>{next()};im.src=datei(i);bilder[i]=im};
+  for(let k=0;k<8;k++)next();
+}
+const nah=i=>{for(let d=0;d<=LETZT;d++){if(fertig[i-d])return i-d;if(fertig[i+d])return i+d}return -1};
+const vh=()=>scrollY/innerHeight*100;
+function bild(v){for(let i=1;i<WEG.length;i++)if(v<=WEG[i][0]){const[a,x]=WEG[i-1],[b,y]=WEG[i];return x+(y-x)*(v-a)/(b-a)}return LETZT}
+function lage(){if(W<=860){const h=H*.58,s=Math.max(W/960,h/540);return{s,bw:960*s,bh:540*s,x:(W-960*s)*.8,y:(h-540*s)/2}}const s=Math.max(W/960,H/540),bw=960*s,bh=540*s,fx=W/H<16/9?.72:.5;return{s,bw,bh,x:(W-bw)*fx,y:(H-bh)/2}}
+function zeichne(){
+  const f=Math.round(ist),i=nah(f),l=lage();
+  if(i>=0&&i!==zuletzt){g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.drawImage(bilder[i],l.x*D,l.y*D,l.bw*D,l.bh*D);if(W<=860){const u=(l.y+l.bh)*D,v=g.createLinearGradient(0,u*.72,0,u);v.addColorStop(0,'#0000');v.addColorStop(1,'#000');g.fillStyle=v;g.fillRect(0,u*.72,c.width,u*.28+2)}zuletzt=i;c.dataset.bild=i}
+  const m=window.MARKEN?.[f];
+  for(const k of marken){const an=ist>=k.a&&ist<=k.b&&!!m&&W>860;k.e.classList.toggle('an',an);if(m){const[x,y]=m[k.k],b=k.e.offsetWidth/2+20;k.e.style.transform=`translate(${Math.min(W-b,Math.max(b,l.x+x*l.bw))}px,${l.y+(1-y+k.dy)*l.bh}px) translate(-50%,-150%)`}}
+}
+let D=1;
+function groesse(){bahn.style.height=(ENDE+100)+'vh';W=document.documentElement.clientWidth;H=innerHeight;D=Math.min(1.5,devicePixelRatio||1);c.width=W*D;c.height=H*D;zuletzt=-1;wecken()}
+function abschnitte(){const v=vh();for(const s of $$('section'))s.classList.toggle('an',v>=+s.dataset.von&&v<=+s.dataset.bis)}
+function takt(){const ziel=bild(vh());ist+=(ziel-ist)*.2;if(Math.abs(ziel-ist)<.05){ist=ziel;laeuft=false}zeichne();if(laeuft)requestAnimationFrame(takt)}
+function wecken(){if(!laeuft&&!document.body.classList.contains('ruhig')){laeuft=true;requestAnimationFrame(takt)}}
+addEventListener('scroll',()=>{abschnitte();wecken()},{passive:true});addEventListener('resize',groesse);
+// Leiste: spult in gut einer Sekunde zur Szene
+let spul=0;const halt=()=>{cancelAnimationFrame(spul)};addEventListener('wheel',halt,{passive:true});addEventListener('touchstart',halt,{passive:true});
+$$('[data-zu]').forEach(a=>a.addEventListener('click',e=>{if(document.body.classList.contains('ruhig'))return;e.preventDefault();halt();const a0=scrollY,b0=+a.dataset.zu/100*innerHeight,t0=performance.now();const los=t=>{const k=Math.min(1,(t-t0)/1200),q=k<.5?4*k**3:1-(-2*k+2)**3/2;scrollTo(0,a0+(b0-a0)*q);if(k<1)spul=requestAnimationFrame(los)};spul=requestAnimationFrame(los)}));
+let geladen=false;
+function modus(an){document.body.classList.toggle('ruhig',!an);schalter.setAttribute('aria-checked',an);scrollTo(0,0);
+  if(an){if(!geladen){geladen=true;laden()}groesse();abschnitte()}else $$('section').forEach(s=>{s.querySelector('img').src=datei(+s.dataset.bild)})}
+schalter.addEventListener('click',()=>modus(document.body.classList.contains('ruhig')));
+modus(!matchMedia('(prefers-reduced-motion:reduce)').matches);
+})();
+</script>
+</body>
+</html>
