@@ -75,3 +75,4 @@ Die vier Werte am Ende sind Breite, Höhe, Samples und Ausgabedatei. Der Ausgabe
   - Bekannt: Bei 1920 × 1080 streift am Ende der LeadPilot-Szene kurz ein fliegender Block den ausblendenden Text, wie im abgenommenen groben Film.
   - Offen: Safari und ein echtes Handy sind nicht getestet.
 - 27.12.2026, Marc: Stufe 3 abgenommen. Veröffentlichen nur auf seinen ausdrücklichen Wunsch.
+- 27.12.2026, Claude Code: Film vom Scrollrad entkoppelt, weil er beim Nachfassen stehen blieb und danach zu schnell lief. Er läuft jetzt mit Schwung und Höchsttempo nach (`TEMPO`, `ABSTAND`, `RUHE`, `AUSLAUF` in `portfolio-glas/src/film/Film.tsx`). **Offen:** Marc will das Scrollgefühl später noch nacharbeiten. Bisher nur mit nachgestelltem Scrollrad gemessen.
