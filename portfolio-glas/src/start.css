@@ -174,7 +174,19 @@ html:has(.dunkel) body { background: #000; }
   .film-an .szene .szene-text { transform: none; }
 }
 
+/* Gedruckt zählt nur der Text: dunkle Schrift auf Weiß, alle Szenen sichtbar, egal wo gescrollt wurde. */
 @media print {
-  .film, .filmschalter { display: none; }
-  .mit-film .szene { height: auto; }
+  .dunkel { --table: #fff; --paper: #fff; --sheet: #fff; --ink: #14181a; --ink-2: #465058; --hair: #ccd2d6; --linie: #b4bcc1; --marker: transparent; --ok: #1d6b42; background: #fff; color-scheme: light; }
+  html:has(.dunkel), html:has(.dunkel) body { background: #fff; }
+  .film, .filmschalter, .marke, .standbild, .dunkel .leiste nav, .dunkel .menu-toggle { display: none !important; }
+  .dunkel .leiste { position: static; background: none; }
+  .start > section.szene, .start > section.fluss, .start > section.auftakt { display: block; height: auto; min-height: 0; padding: 24px var(--gutter); }
+  .start > section#nachweise { padding-top: 24px; }
+  .start h2, .start h3 { break-after: avoid; }
+  .start .szene-fest { position: static; display: block; height: auto; min-height: 0; padding: 0; }
+  .start .szene-fest::before, .start .szene-text::before { display: none !important; }
+  .start .szene .szene-text, .start .auftakt .szene-text, .start .fluss .szene-text { position: static; width: 100%; max-width: 680px; opacity: 1; transform: none; transition: none; }
+  .szene-text > p { color: var(--ink-2); }
+  .dunkel .button { background: none; color: var(--ink); }
+  .funnel-zahlen { position: static; display: flex; flex-wrap: wrap; gap: 2px 14px; width: auto; height: auto; clip-path: none; }
 }
