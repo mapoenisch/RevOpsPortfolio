@@ -263,6 +263,14 @@ KB+=[(150,rel(X3,(-.95,-3.05,1.10)),rel(X3,(-.22,.1,.10)),28,3.2,rel(X3,(.2,.2,.
 (207,rel(X4,(-1.85,-3.0,1.60)),rel(X4,(-.70,.25,.10)),30,3.0,rel(X4,(-.2,-.5,.2)),.06),(240,rel(X4,(-1.70,-2.9,1.35)),rel(X4,(-.68,.20,.20)),30,2.8,rel(X4,(-.2,-.8,.5)),.06),
 (255,rel(X5,(-.27,-.66,.19)),rel(X5,(-.09,0,.070)),44,7,rel(X5,(0,-.06,.045)),.03),(268,rel(X5,(-.22,-.58,.165)),rel(X5,(-.082,0,.067)),44,7,rel(X5,(0,-.06,.045)),.03),
 (284,rel(X6,(-1.15,-2.35,.66)),rel(X6,(-.72,.1,.53)),28,2.4,(LU.x,-.38,LU.z),.085),(300,rel(X6,(-1.05,-2.15,.62)),rel(X6,(-.66,.1,.53)),28,2.4,(LU.x,-.02,LU.z),.085)]
+# Handy (HOCH=1): gleiche Fahrt, aber das Geschehen steht in der Bildmitte statt rechts.
+HOCH=bool(os.environ.get('HOCH'))
+if HOCH:
+    MITTE={0:HERO.x-.02,3:HERO.x-.02,24:HERO.x-.05,55:HERO.x-.05,80:-.15,104:-.10,131:.05,150:X3+.26,190:X3+.24,207:X4+.02,240:X4+.02,255:X5+.035,268:X5+.035,284:LU.x-.08,300:LU.x-.08}
+    NAH={0:1.1,3:1.1,24:1.15,55:1.15,80:1.3,104:1.25,131:1.15,150:1.02,190:1.02,207:1.05,240:1.0,255:1.35,268:1.38,284:1.15,300:1.18}   # naeher heran
+    # Anteil der Bildhoehe, um den das Geschehen hochrueckt: unten liegt am Handy der Text
+    HEBEN=[(0,.05),(3,.05),(24,.07),(55,.07),(80,.14),(104,.14),(131,.15),(150,.04),(190,.03),(207,.06),(240,.06),(255,0),(268,0),(284,.04),(300,.07)]
+    KB=[(k[0],k[1],(MITTE[k[0]],k[2][1],k[2][2]),k[3]*NAH[k[0]])+tuple(k[4:]) for k in KB]
 def zwischen(T_,f):
     for a,b in zip(T_,T_[1:]):
         if f<=b[0]: return a,b,es(seg(f,a[0],b[0]))
@@ -295,9 +303,10 @@ def stelle(f):
     MIT.data.energy=26*math.sin(math.pi*t) if fahrt else 0; MIT.hide_render=not fahrt; MIT.location=ZG.location+Vector((-.7,-.9,.9)); MIT.rotation_euler=(ZG.location-MIT.location).to_track_quat('-Z','Y').to_euler()
     a,b,t=zwischen(KB,f); K=Vector(a[1]).lerp(Vector(b[1]),t); T_=Vector(a[2]).lerp(Vector(b[2]),t)
     if fahrt and f>268:   # letzte Fahrt: Kamera bleibt beim Ziegel
-        k_=.85*math.sin(math.pi*t); K=K.lerp(ZG.location+Vector((-.85,-1.9,.28)),k_); T_=T_.lerp(ZG.location+Vector((-.42,0,-.05)),k_)
+        k_=.85*math.sin(math.pi*t); K=K.lerp(ZG.location+Vector((-.85,-1.9,.28)),k_); T_=T_.lerp(ZG.location+Vector((0 if HOCH else -.42,0,-.05)),k_)
     cam.location=K; cam.rotation_euler=(T_-K).to_track_quat('-Z','Y').to_euler(); cd.lens=mix(a[3],b[3],t); cd.dof.aperture_fstop=mix(a[4],b[4],t); FO=Vector(a[5]).lerp(Vector(b[5]),t)
     if fahrt and (Vector(a[1])-Vector(b[1])).length>3: FO=FO.lerp(ZG.location,math.sin(math.pi*t))
+    if HOCH: ha,hb,ht=zwischen(HEBEN,f); cd.shift_y=-mix(ha[1],hb[1],ht)
     cd.dof.focus_distance=(FO-K).length; SCHEIN.default_value=mix(a[6],b[6],t); HGO.location=(T_.x,8,0)
 sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='METAL'; pr.get_devices()
 for d in pr.devices: d.use=(d.type=='METAL')
@@ -307,7 +316,7 @@ sc.render.resolution_x=W; sc.render.resolution_y=H; sc.render.image_settings.fil
 MARKEN={'leads':(0,Y0[0],1.02*1776/1776*17.6*PZ),'mql':(0,Y0[1],17.4*PZ),'sql':(0,Y0[2],16.4*PZ),'angebote':(0,Y0[3],18.4*PZ),'kunden':(0,Y0[4],8.4*PZ),'neu':(ZI3[0][0],-.96,.17),'dublette':(ZI3[2][0],-1.18,.40),'manuell':(ZI3[3][0],-.96,.32)}
 teile=os.environ.get('BILDER','0-%d'%(NB*FEIN)); liste=[]
 for t_ in teile.split(','):
-    a,_,b=t_.partition('-'); liste+=range(int(a),int(b or a)+1)
+    t_,_,schritt=t_.partition('/'); a,_,b=t_.partition('-'); liste+=range(int(a),int(b or a)+1,int(schritt or 1))   # z. B. 45-900/3
 if os.environ.get('NURMARKEN'):
     aus={}
     for k in range(NB*FEIN+1):

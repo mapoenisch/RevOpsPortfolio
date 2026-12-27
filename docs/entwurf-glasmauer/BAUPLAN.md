@@ -14,7 +14,7 @@ Dieser Plan ist so geschrieben, dass Claude Code, Antigravity oder Codex ohne Vo
 
 - [x] Stufe 1: sechs Standbilder (Ergebnisse in `stufe-1/`), von Marc abgenommen am 26.12.2026
 - [x] Stufe 2: grober Scroll-Film
-- [ ] Stufe 3: volle Qualität und fertige Variante
+- [x] Stufe 3: volle Qualität und fertige Variante, von Marc abgenommen am 27.12.2026
 
 Wer weiterarbeitet, hakt hier ab und schreibt unten ins Übergabeprotokoll.
 
@@ -67,3 +67,11 @@ Die vier Werte am Ende sind Breite, Höhe, Samples und Ausgabedatei. Der Ausgabe
   - Geprüft in Chromium: vor- und zurückscrollen, Sprung zu Kontakt, Schalter „Film“, ruhige Fassung bei reduzierter Bewegung, Breite 390.
   - Noch offen für Stufe 3: eigener Handy-Film (die Testseite schneidet am Handy nur den Desktop-Film zu), helle Case-Seiten, Making-of, Knöpfe „Arbeitsprobe öffnen“ ohne Ziel, Safari und echtes Handy.
 - 26.12.2026, Marc: Stufe 2 abgenommen (Ablauf und Tempo). Stufe 3 beginnt.
+- 26.12.2026, Claude Code: Variante `portfolio-glas/` gebaut (Startseite mit Film, helle Unterseiten, ruhige Fassung, Making-of), vorerst mit den groben Bildern aus Stufe 2. Der Film in voller Qualität entsteht mit `bash docs/entwurf-glasmauer/blender/rechnen.sh` (nur am Netzteil, fortsetzbar, Stand in `stufe-3/roh.log`). Danach: verpacken wie in `portfolio-glas/README.md`, `making-of.json` mit echter Bilderzahl und Rechenzeit ergänzen, Handy-Ansicht prüfen, Marc zeigen, dann committen. Die groben Pakete nicht committen.
+- 26.12.2026, Claude Code: Rechnung in voller Qualität läuft (Start 23:20). Vor dem Hochkant-Film die Handy-Kamera angepasst: Tabelle `HEBEN` in `film.py` rückt das Geschehen nach oben, damit Ziegel und Stapel nicht hinter dem Text liegen (Desktop unverändert). Seite: Text „Drei Arbeitsproben“ bleibt am Handy unter dem Film stehen, frühere Abdunklung, „Zurück“ aus einer Arbeitsprobe führt auch nach einem Leistensprung an die alte Stelle. Making-of aufgeklappt geprüft. Achtung: `film-packen.mjs` nutzt fertige AVIFs in `roh*/avif` weiter; wer Bilder neu rechnet, muss die zugehörigen AVIFs löschen.
+- 27.12.2026, Claude Code: Beide Filme vollständig gerechnet (je 856 Bilder, fertig 04:07) und in `portfolio-glas/` eingebaut: quer 24,9 MB, hoch 11,5 MB, je 12 Pakete, größtes 7,2 MB. Making-of trägt 1.712 Bilder und 4,8 Stunden Rechenzeit. Quelle ist die Summe aller Zeiten in `roh.log` (17.240 s); für sechs Bilder aus einem abgebrochenen Lauf fehlt der Eintrag, eines ist doppelt gerechnet.
+  - Dabei behoben: Handy, „Zahlen und Begriffe“ aufgeklappt lief über die Stapel (jetzt dunkler Hintergrund); Handy, Kontakttext am Seitenende dichter hinterlegt; „LinkedIn“ und „GitHub“ waren unter dem Mauszeiger unlesbar.
+  - Geprüft in Chromium bei 1440 × 810, 1920 × 1080 und 390 × 844: keine Fehler, kein seitliches Scrollen, vor und zurück gleich, Sprünge, Schalter „Film“, reduzierte Bewegung, Making-of, Arbeitsprobe und zurück, Tastatur, 60 Bilder pro Sekunde, Textkontrast, Unterseiten. `npm run check` und Inhaltsabgleich bestanden.
+  - Bekannt: Bei 1920 × 1080 streift am Ende der LeadPilot-Szene kurz ein fliegender Block den ausblendenden Text, wie im abgenommenen groben Film.
+  - Offen: Safari und ein echtes Handy sind nicht getestet.
+- 27.12.2026, Marc: Stufe 3 abgenommen. Veröffentlichen nur auf seinen ausdrücklichen Wunsch.

@@ -9,6 +9,7 @@ Bewerbungswebsite für Sales Operations und Revenue Operations mit drei Arbeitsp
 | [`gtm-portfolio/`](gtm-portfolio/README.md) | Hauptversion (aktuell live) | `npm run dev` → http://127.0.0.1:4317/ |
 | [`portfolio-mecha/`](portfolio-mecha/MECHA-README.md) | Mecha-Stil mit 3D-Logo | `npm run dev` → http://127.0.0.1:4321/ |
 | [`portfolio-fable-alternative/`](portfolio-fable-alternative/README.md) | „Werkplan“ (Bauplan-Optik) | `npm run dev` → http://127.0.0.1:4318/ |
+| [`portfolio-glas/`](portfolio-glas/README.md) | „Glasmauer“ (3D-Film, der dem Scrollen folgt) | `npm run dev` → http://127.0.0.1:4320/ |
 
 Jede Variante ist eigenständig (eigene `package.json`, einmal `npm install` im Ordner).
 
