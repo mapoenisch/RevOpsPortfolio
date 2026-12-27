@@ -44,7 +44,6 @@ const prospectReport = leseDaten('prospecting-report.json');
 
 function mitInhalt(html, pfad) {
   const data = {
-    media: pfad === '/' || pfad.startsWith('/cases/') ? media : undefined,
     prospectReport: pfad === '/cases/ki-prospecting' ? prospectReport : undefined,
   };
   const inhalt = rendere(pfad, data);

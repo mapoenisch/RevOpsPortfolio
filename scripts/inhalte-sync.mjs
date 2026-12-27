@@ -33,6 +33,7 @@ export const GEMEINSAM = [
   'tests/markdown.test.mjs',
   'tests/agent-discovery.test.mjs',
   'tests/webmcp.test.mjs',
+  'tests/media-security.test.mjs',
 ];
 
 const IGNORIERT = new Set(['.DS_Store', 'node_modules']);
