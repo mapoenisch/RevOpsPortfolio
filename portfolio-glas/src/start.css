@@ -1,0 +1,192 @@
+/* Kopf- und Fußleiste (alle Seiten) und die dunkle Startseite mit dem Film. */
+
+/* ---- Kopfleiste ---- */
+.leiste { position: relative; z-index: 10; display: flex; align-items: center; gap: clamp(16px, 2.2vw, 32px); min-height: 68px; padding: 0 var(--gutter); }
+.wordmark { margin-right: auto; padding-block: 12px; font: 500 18px/1.2 var(--display); text-decoration: none; white-space: nowrap; }
+.leiste nav { display: flex; gap: clamp(16px, 2.2vw, 32px); }
+.leiste nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; text-decoration: none; white-space: nowrap; }
+.leiste nav a.active { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.filmschalter { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; font-size: 15px; }
+.filmschalter i { position: relative; width: 38px; height: 22px; border-radius: 11px; background: #5a656c; transition: background-color .2s ease; }
+.filmschalter i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+.filmschalter[aria-checked='true'] i { background: var(--red); }
+.filmschalter[aria-checked='true'] i::after { transform: translateX(16px); }
+.menu-toggle { display: none; }
+
+/* ---- Fußleiste ---- */
+.fuss { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; padding: 28px var(--gutter); border-top: 1px solid var(--linie); background: var(--paper); font-size: 15px; color: var(--ink-2); }
+.fuss strong { margin-right: 8px; color: var(--ink); }
+.fuss a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Kontakt auf den hellen Seiten */
+.contact-section { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 32px clamp(32px, 6vw, 96px); align-items: end; padding: clamp(56px, 7vw, 96px) var(--gutter); background: var(--sheet); }
+.contact-copy { display: grid; gap: 16px; }
+.contact-copy h2 { max-width: 14ch; }
+.contact-actions { display: grid; gap: 6px; justify-items: start; }
+.contact-actions .button { margin-bottom: 8px; }
+.contact-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+
+.button { border-radius: 4px; }
+.blende { position: fixed; inset: 0; z-index: 50; background: #fff; pointer-events: none; }
+
+/* ---- Startseite ---- */
+.dunkel {
+  --table: #000; --paper: #000; --sheet: #0c0f11; --ink: #eef2f4; --ink-2: #b9c3c9;
+  --hair: rgba(255, 255, 255, .16); --linie: rgba(255, 255, 255, .2); --marker: #5c2417; --ok: #63c794; --hatch: rgba(255, 255, 255, .12);
+  color: var(--ink); background: #000; color-scheme: dark;
+}
+html:has(.dunkel) { background: #000; scrollbar-color: #59636a #000; }
+html:has(.dunkel) body { background: #000; }
+.dunkel .leiste { position: fixed; inset: 0 0 auto; padding-bottom: 14px; background: linear-gradient(#000 15%, rgba(0, 0, 0, .66) 60%, transparent); }
+.dunkel select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23eef2f4' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); }
+
+.film, .film-poster, .film-poster img, .film canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; }
+.film { z-index: 0; overflow: hidden; pointer-events: none; background: #000; }
+.film-poster img { object-fit: cover; object-position: 72% 50%; }
+.film canvas { opacity: 0; transform-origin: 70% 55%; }
+.marke { position: fixed; left: 0; top: 0; opacity: 0; font: 500 22px/1.2 var(--display); white-space: nowrap; text-shadow: 0 0 8px #000, 0 0 3px #000; transition: opacity .3s ease; }
+.marke.an { opacity: 1; }
+
+.start > section { position: relative; z-index: 1; }
+.szene-text { width: min(36vw, 520px); }
+@media (min-aspect-ratio: 1001/1000) { #szene-leadpilot .szene-text, #kontakt .szene-text { width: min(30vw, 460px); } }
+.start h1, .start h2, .start h3 { hyphens: manual; }
+.szene-text > * + * { margin-top: 18px; }
+.szene-text > p { color: #d3dade; }
+.start h1 { width: max-content; max-width: min(46vw, 9.2em); font-size: clamp(40px, 4.9vw, 78px); line-height: 1; }
+.start h2, .start h3 { font: 500 clamp(28px, 3.1vw, 48px)/1.08 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.hero-name { display: block; margin-bottom: 18px; font: 400 15px/1.5 var(--text); letter-spacing: 0; color: var(--ink-2); }
+.start .hero-description { margin-top: 24px; max-width: 27em; font-size: 17px; line-height: 1.55; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 28px; }
+.szene-art { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 15px; }
+.szene .szene-art { color: var(--ink-2); }
+.entscheidung { padding-top: 14px; border-top: 1px solid var(--linie); }
+.entscheidung strong { font-weight: 500; color: var(--ink); }
+.funnel-zahlen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.begriffe summary { font-weight: 500; font-size: 15px; }
+.begriffe p { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+
+/* Mit Film: Jede Szene ist eine lange Strecke, ihr Text bleibt darin stehen. */
+.mit-film .szene { height: calc(var(--hoehe) * 1vh); }
+.mit-film .szene-fest { position: sticky; top: 0; display: flex; align-items: center; min-height: 100vh; padding: 84px var(--gutter) 40px; }
+.film-an .szene .szene-text { opacity: 0; transform: translateY(14px); transition: opacity .35s ease, transform .45s var(--ease); pointer-events: none; }
+.film-an .szene.an .szene-text, .film-an .szene .szene-text:focus-within { opacity: 1; transform: none; pointer-events: auto; }
+.mit-film .auftakt { display: flex; align-items: center; min-height: 100vh; padding: 84px var(--gutter); }
+.mit-film .fluss { padding: 60vh var(--gutter) 90px; }
+.mit-film #nachweise { padding-top: 24vh; padding-bottom: 40vh; }
+.mit-film #arbeitsproben { scroll-margin-top: -10vh; }
+.mit-film #profil { scroll-margin-top: calc(-60vh + 100px); }
+.mit-film #kontakt { scroll-margin-top: -320vh; }
+
+/* Ruhige Fassung: ein Standbild je Szene, normale Höhen. */
+.ruhig .szene, .ruhig .fluss, .ruhig .auftakt { display: flex; align-items: center; min-height: 100vh; padding: 110px var(--gutter) 70px; }
+.ruhig .auftakt { min-height: 0; }
+.ruhig .fluss { align-items: flex-start; }
+.standbild { position: absolute; inset: 0; z-index: -1; }
+.standbild img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
+.ruhig .fluss .standbild { bottom: auto; height: 100vh; }
+
+.portraet { width: 112px; height: 112px; border-radius: 4px; object-fit: cover; }
+.fluss .large-copy { font-size: 20px; line-height: 1.5; color: var(--ink); }
+.fluss .index-table { width: 100%; margin-top: 28px; font-size: 15px; }
+.fluss .attachment-list { margin-top: 26px; }
+.fluss .attachment-list li { border-top: 1px solid var(--linie); }
+.fluss .attachment-list a { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 0; text-decoration: none; }
+.fluss .attachment-list strong { font-weight: 500; }
+.fluss .attachment-list span { grid-row: 2; font-size: 15px; color: var(--ink-2); }
+.fluss .attachment-list svg { grid-row: 1 / 3; grid-column: 2; align-self: center; }
+
+.start .detail-section { padding: clamp(72px, 9vw, 130px) var(--gutter); border: 0; background: #07090a; }
+.start .detail-section h2 { font-size: clamp(28px, 3vw, 44px); }
+.start .lp-teaser { border: 0; background: #07090a; }
+.start #kontakt .contact-copy h2 { max-width: 12ch; }
+.start #kontakt .contact-actions { margin-top: 26px; }
+
+/* ---- Making-of ---- */
+.making-of { padding: 20px var(--gutter); border-top: 1px solid var(--linie); background: #07090a; }
+.making-of summary { display: flex; justify-content: space-between; width: 100%; min-height: 72px; }
+.start .making-of h2 { font-size: clamp(20px, 1.9vw, 26px); letter-spacing: -.01em; }
+.making-of-inhalt { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 36px clamp(32px, 6vw, 96px); padding: 16px 0 52px; }
+.making-of-text { display: grid; gap: 14px; align-content: start; color: #d3dade; }
+.making-of-zahlen > div { display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; border-bottom: 1px solid var(--linie); }
+.making-of-zahlen dt { font: 400 16px/1.5 var(--text); color: var(--ink-2); }
+.making-of-zahlen dd { text-align: right; font-variant-numeric: tabular-nums; }
+.making-of-bilder { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.making-of-bilder img { width: 100%; border-radius: 4px; }
+.making-of-bilder figcaption { margin-top: 10px; font-size: 15px; color: var(--ink-2); }
+
+@media (hover: hover) and (pointer: fine) {
+  .leiste nav a:hover, .fuss a:hover, .contact-link:hover { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+  .button:hover { border-color: var(--red-deep); background: var(--red-deep); }
+}
+
+@media (max-width: 960px) {
+  .menu-toggle { order: 3; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; }
+  .leiste nav { position: absolute; inset: 100% 0 auto; display: none; flex-direction: column; gap: 0; padding: 8px var(--gutter) 24px; border-bottom: 1px solid var(--linie); background: var(--paper); }
+  .leiste nav.nav-open { display: flex; }
+  .leiste nav a { min-height: 52px; font-size: 18px; border-bottom: 1px solid var(--linie); }
+  .dunkel .leiste.offen { padding-bottom: 0; background: #000; }
+  .contact-section, .making-of-inhalt { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Hochkant: oben das Geschehen, unten der Text. */
+@media (max-aspect-ratio: 1/1) {
+  .film-poster img { height: 66vh; max-height: 133.4vw; object-position: 50% 0; }
+  .film-poster::after { content: ''; position: fixed; left: 0; top: 0; width: 100%; height: 66vh; max-height: 133.4vw; background: linear-gradient(transparent 70%, #000 86%); }
+  .film canvas { transform-origin: 50% 35%; }
+  .start .szene .szene-text, .szene-text { width: 100%; max-width: 620px; }
+  .szene-text > * + * { margin-top: 12px; }
+  .szene .szene-text > p { font-size: 16px; line-height: 1.5; }
+  .szene .szene-text > .szene-art { font-size: 14px; }
+  .szene .entscheidung { padding-top: 10px; }
+  .start #kontakt .contact-copy h2 { max-width: none; }
+  .start h1 { width: auto; max-width: none; font-size: clamp(36px, 10.2vw, 64px); }
+  .start .hero-description { margin-top: 16px; }
+  .hero-name { margin-bottom: 12px; }
+  .mit-film .szene-fest { align-items: flex-end; padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+  .mit-film .szene-fest::before { content: ''; position: absolute; inset: 40% 0 0; z-index: -1; opacity: 0; background: linear-gradient(transparent, rgba(0, 0, 0, .88) 34%); transition: opacity .35s ease; }
+  .mit-film .szene.an .szene-fest::before { opacity: 1; }
+  /* Am Seitenende rutscht der Kontakttext vor die Mauer, deshalb dort dichter abdunkeln. */
+  .mit-film #kontakt .szene-fest::before { background: linear-gradient(transparent, rgba(0, 0, 0, .95) 22%); }
+  /* Aufgeklappt wächst der Text nach oben über die Stapel: dann den ganzen Bildschirm abdunkeln. */
+  .mit-film .szene-fest:has(details[open])::before { inset: 0; background: rgba(0, 0, 0, .9); }
+  .funnel-zahlen { position: static; display: flex; flex-wrap: wrap; gap: 2px 14px; width: auto; height: auto; clip-path: none; font-size: 15px; color: var(--ink-2); }
+  .funnel-zahlen strong { font-weight: 500; color: var(--ink); }
+  /* Der Text bleibt unter dem Geschehen stehen und blendet aus, bevor er über die Blöcke läuft. */
+  .mit-film .auftakt { align-items: flex-start; height: 135vh; padding-top: 56vh; padding-bottom: 0; }
+  .mit-film .auftakt .szene-text { position: sticky; top: 56vh; }
+  .film-an .auftakt .szene-text { opacity: 0; transition: opacity .35s ease; }
+  .film-an .auftakt.an .szene-text { opacity: 1; }
+  .mit-film .fluss { padding: 62vh var(--gutter) 60px; }
+  .mit-film .fluss .szene-text { position: relative; }
+  .mit-film .fluss .szene-text::before { content: ''; position: absolute; inset: -70px calc(var(--gutter) * -1) -110px; z-index: -1; background: linear-gradient(transparent, rgba(0, 0, 0, .86) 90px calc(100% - 110px), transparent); }
+  .mit-film #nachweise { padding-top: 40vh; }
+  .ruhig .szene { align-items: flex-end; }
+  .standbild { bottom: auto; height: min(66vh, 133.4vw); }
+  .standbild img { object-position: 50% 50%; }
+  .standbild::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 70%, #000 86%); }
+  .ruhig .szene { padding-top: 46vh; }
+  .ruhig .fluss { padding-top: 62vh; }
+  .making-of-bilder { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-an .szene .szene-text { transform: none; }
+}
+
+/* Gedruckt zählt nur der Text: dunkle Schrift auf Weiß, alle Szenen sichtbar, egal wo gescrollt wurde. */
+@media print {
+  .dunkel { --table: #fff; --paper: #fff; --sheet: #fff; --ink: #14181a; --ink-2: #465058; --hair: #ccd2d6; --linie: #b4bcc1; --marker: transparent; --ok: #1d6b42; background: #fff; color-scheme: light; }
+  html:has(.dunkel), html:has(.dunkel) body { background: #fff; }
+  .film, .filmschalter, .marke, .standbild, .dunkel .leiste nav, .dunkel .menu-toggle { display: none !important; }
+  .dunkel .leiste { position: static; background: none; }
+  .start > section.szene, .start > section.fluss, .start > section.auftakt { display: block; height: auto; min-height: 0; padding: 24px var(--gutter); }
+  .start > section#nachweise { padding-top: 24px; }
+  .start h2, .start h3 { break-after: avoid; }
+  .start .szene-fest { position: static; display: block; height: auto; min-height: 0; padding: 0; }
+  .start .szene-fest::before, .start .szene-text::before { display: none !important; }
+  .start .szene .szene-text, .start .auftakt .szene-text, .start .fluss .szene-text { position: static; width: 100%; max-width: 680px; opacity: 1; transform: none; transition: none; }
+  .szene-text > p { color: var(--ink-2); }
+  .dunkel .button { background: none; color: var(--ink); }
+  .funnel-zahlen { position: static; display: flex; flex-wrap: wrap; gap: 2px 14px; width: auto; height: auto; clip-path: none; }
+}

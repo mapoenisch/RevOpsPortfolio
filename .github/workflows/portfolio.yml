@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variante: [portfolio-mecha, portfolio-fable-alternative]
+        variante: [portfolio-mecha, portfolio-fable-alternative, portfolio-glas]
     defaults:
       run:
         working-directory: ${{ matrix.variante }}
