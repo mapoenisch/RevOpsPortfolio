@@ -37,7 +37,8 @@ function Header() {
   return <>
     <a className="skip-link" href="#inhalt">Zum Inhalt</a>
     <header className={`leiste${open ? ' offen' : ''}`}>
-      <Link className="wordmark" to="/" aria-label="Marc Pönisch – Startseite">Marc Pönisch</Link>
+      {/* Auf der Startseite ändert der Link die Adresse nicht, deshalb hier selbst nach oben. */}
+      <Link className="wordmark" to="/" onClick={() => { if (start) window.scrollTo({ top: 0, behavior: 'instant' }); }} aria-label="Marc Pönisch – Startseite">Marc Pönisch</Link>
       <button ref={trigger} className="menu-toggle" aria-label={open ? 'Menü schließen' : 'Menü öffnen'} aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}><span className="menu-icon" aria-hidden="true"><span /><span /></span></button>
       <nav id="main-nav" className={open ? 'nav-open' : ''} aria-label="Hauptnavigation">
         <a href="/#arbeitsproben" {...current('arbeitsproben')}>Arbeitsproben</a>

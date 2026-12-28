@@ -76,7 +76,7 @@ export default function Start() {
       </div></div>
     </section>
 
-    <section id="arbeitsproben" className="auftakt an" data-szene data-von="-100" data-bis="75" aria-labelledby="projects-title">
+    <section id="arbeitsproben" className="auftakt" aria-labelledby="projects-title">
       <div className="szene-text"><h2 id="projects-title">Drei Arbeitsproben. Entscheidungen zum Nachprüfen.</h2><p>Umsatz analysieren, Anfragen sauber übergeben und passende Profile priorisieren – mit Umsetzung, Ergebnissen und klar benannten Grenzen.</p></div>
     </section>
 
