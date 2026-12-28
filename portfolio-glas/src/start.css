@@ -71,10 +71,11 @@ html:has(.dunkel) body { background: #000; }
 .mit-film .szene-fest { position: sticky; top: 0; display: flex; align-items: center; min-height: 100vh; padding: 84px var(--gutter) 40px; }
 .film-an .szene .szene-text { opacity: 0; transform: translateY(14px); transition: opacity .35s ease, transform .45s var(--ease); pointer-events: none; }
 .film-an .szene.an .szene-text, .film-an .szene .szene-text:focus-within { opacity: 1; transform: none; pointer-events: auto; }
-.mit-film .auftakt { display: flex; align-items: center; min-height: 100vh; padding: 84px var(--gutter); }
+.mit-film .auftakt { display: flex; align-items: flex-start; height: 175vh; padding: 32vh var(--gutter) 0; }
+.mit-film .auftakt .szene-text { position: sticky; top: 32vh; }
 .mit-film .fluss { padding: 60vh var(--gutter) 90px; }
 .mit-film #nachweise { padding-top: 24vh; padding-bottom: 40vh; }
-.mit-film #arbeitsproben { scroll-margin-top: -10vh; }
+.mit-film #arbeitsproben { scroll-margin-top: -40vh; }
 .mit-film #profil { scroll-margin-top: calc(-60vh + 100px); }
 .mit-film #kontakt { scroll-margin-top: -320vh; }
 
@@ -153,7 +154,7 @@ html:has(.dunkel) body { background: #000; }
   .funnel-zahlen { position: static; display: flex; flex-wrap: wrap; gap: 2px 14px; width: auto; height: auto; clip-path: none; font-size: 15px; color: var(--ink-2); }
   .funnel-zahlen strong { font-weight: 500; color: var(--ink); }
   /* Der Text bleibt unter dem Geschehen stehen und blendet aus, bevor er über die Blöcke läuft. */
-  .mit-film .auftakt { align-items: flex-start; height: 135vh; padding-top: 56vh; padding-bottom: 0; }
+  .mit-film .auftakt { padding-top: 56vh; }
   .mit-film .auftakt .szene-text { position: sticky; top: 56vh; }
   .film-an .auftakt .szene-text { opacity: 0; transition: opacity .35s ease; }
   .film-an .auftakt.an .szene-text { opacity: 1; }

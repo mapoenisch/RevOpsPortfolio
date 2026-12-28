@@ -49,7 +49,7 @@ function useFahrt() {
 }
 
 /* bis: ab hier (in Prozent der Bildschirmhöhe) blendet der Text aus. hoehe: Scrollweg der Szene. */
-const szenenmass = [{ hoehe: 500, bis: 405, bild: 131 }, { hoehe: 365, bis: 285, bild: 190 }, { hoehe: 360, bis: 262, bild: 239 }];
+const szenenmass = [{ hoehe: 440, bis: 350, bild: 131 }, { hoehe: 365, bis: 285, bild: 190 }, { hoehe: 360, bis: 262, bild: 239 }];
 const zusatz: ReactNode[] = [
   <>
     <ol className="funnel-zahlen" aria-label="Sales Funnel 2025 im LeadPilot-Szenario">{funnel.map(s => <li key={s.stage}><strong>{s.value.toLocaleString('de-DE')}</strong> <span>{s.stage}</span></li>)}</ol>
@@ -76,7 +76,7 @@ export default function Start() {
       </div></div>
     </section>
 
-    <section id="arbeitsproben" className="auftakt an" data-szene data-von="-100" data-bis="58" aria-labelledby="projects-title">
+    <section id="arbeitsproben" className="auftakt an" data-szene data-von="-100" data-bis="75" aria-labelledby="projects-title">
       <div className="szene-text"><h2 id="projects-title">Drei Arbeitsproben. Entscheidungen zum Nachprüfen.</h2><p>Umsatz analysieren, Anfragen sauber übergeben und passende Profile priorisieren – mit Umsetzung, Ergebnissen und klar benannten Grenzen.</p></div>
     </section>
 
