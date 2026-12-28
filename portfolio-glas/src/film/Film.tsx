@@ -166,8 +166,10 @@ export default function Film() {
     const freigeben = () => { zielNr = -1; haltNr = -1; };
     /** Finger, Maustaste oder Tastatur übernehmen sofort. */
     const loslassen = () => { letztesRad = 0; ruheY = -1; ausklang = false; if (zielNr >= 0) { clearTimeout(pause); pause = window.setTimeout(auslaufen, 400); } freigeben(); };
+    /** Offenes Menü: Der Header sperrt das Scrollen, dann bewegt auch der Film die Seite nicht. */
+    const gesperrt = () => document.body.style.overflow === 'hidden';
     const rad = (e: WheelEvent) => {
-      if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (gesperrt() || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const halt = () => { if (e.cancelable) e.preventDefault(); };
       const jetzt = performance.now(); const luecke = jetzt - letztesRad; const y = window.scrollY; const r = Math.sign(e.deltaY);
       const a = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? H : 1);
@@ -201,7 +203,7 @@ export default function Film() {
       }
     };
     const auslaufen = () => {
-      if (finger) { pause = window.setTimeout(auslaufen, 100); return; }
+      if (finger || gesperrt()) { pause = window.setTimeout(auslaufen, 100); return; }
       const y = window.scrollY;
       // Aufgehört zu scrollen, während die Überschrift läuft: Sie bleibt in der Bildmitte stehen. Stand sie dort schon oder ist sie fast hinaus, geht es in Scrollrichtung weiter.
       if (halte.length && (zielNr === 0 && richtung > 0 || zielNr < 0 && y > auftaktY - 90 * vh && y < halte[0][0] - 2)) {
