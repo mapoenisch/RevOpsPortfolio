@@ -84,6 +84,14 @@ html.film-an { scroll-behavior: auto; }
 /* Menüziel = Haltepunkt im Film (siehe orte in Film.tsx) */
 .mit-film #demo { scroll-margin-top: calc(80px - clamp(72px, 9vw, 130px)); }
 @media (prefers-reduced-motion: no-preference) {
+  /* Die vorige Überschrift verschwindet, bevor die nächste lesbar wird. */
+  .film-an :is(#szene-lead-routing, #szene-ki-prospecting) .szene-text:not(:focus-within) {
+    transform: none;
+    transition: opacity .2s ease-out;
+  }
+  .film-an :is(#szene-lead-routing, #szene-ki-prospecting).an .szene-text:not(:focus-within) {
+    transition: opacity .34s ease-in-out .14s;
+  }
   .film-an #profil .szene-text { transition: opacity .32s ease-out; }
   .film-an #profil .szene-text.wartet:not(:focus-within) { opacity: 0; transition-duration: 0s; }
 }

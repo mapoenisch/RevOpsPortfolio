@@ -81,6 +81,7 @@ export default function Film() {
     const innen = (y: number) => halte.length > 1 && y >= halte[0][0] - 2 && y <= halte[halte.length - 1][0] + 2;
     const bildBei = (y: number) => innen(y) ? umrechnen(halte, y, 0) : punkte.length ? umrechnen(punkte, y, 0) : START;
     const zielbild = () => Math.max(START, Math.min(ENDE, bildBei(window.scrollY) + versatz));
+    const prospecting = document.getElementById('szene-ki-prospecting');
     const profilText = document.querySelector<HTMLElement>('#profil .szene-text');
     const durchlauf = document.querySelector<HTMLElement>('#arbeitsproben .szene-text');
     /** Filmschritt, bei dem die Überschrift mittig steht (am Handy mittig unter dem Film). */
@@ -96,6 +97,13 @@ export default function Film() {
     const austritt = (dt: number) => {
       const y = window.scrollY; let laufend = false;
       for (const e of gaenge) {
+        // Beim Wechsel zu KI bleiben beide Texte an Ort und Stelle. CSS blendet
+        // sie nacheinander um, auch wenn mitten im Wechsel die Richtung kippt.
+        if (e.s.id === 'szene-lead-routing' && prospecting) {
+          e.aus = (y - prospecting.offsetTop) / vh >= Number(prospecting.dataset.von);
+          e.voll = 0;
+          continue;
+        }
         const ueber = Math.max(0, y - (e.s.offsetTop + e.s.offsetHeight - e.fest.offsetHeight));
         e.voll = format === 'hoch' ? H * .3 : e.text.offsetTop + e.text.offsetHeight + 10;
         e.aus = (y - e.s.offsetTop) / vh > Number(e.s.dataset.bis) || e.s.id === 'einstieg' && ist >= DURCHLAUF[0] + 1;
@@ -130,7 +138,11 @@ export default function Film() {
       const t = (bild - start) / (ende - start);
       // Am Handy liegt der Film oben: Dort blendet der Text aus, bevor er über die Blöcke läuft.
       const oben = format === 'hoch' ? H * .4 : -durchlauf.offsetHeight; const lage = H + (oben - H) * t;
-      durchlauf.style.transform = `translateY(${lage.toFixed(1)}px)`; durchlauf.style.opacity = format === 'hoch' ? String(Math.max(0, Math.min(1, (lage - oben) / (H * .12)))) : '1';
+      // Nach der Lesepause sanft ausblenden. Die Deckkraft folgt dem Film
+      // ohne zeitlichen Nachlauf, damit auch langsames Zurückscrollen stimmt.
+      const rest = Math.min(1, (ende - ist) / (ende - m - 5));
+      durchlauf.style.transform = `translateY(${lage.toFixed(1)}px)`;
+      durchlauf.style.opacity = String(rest * rest * (3 - 2 * rest));
     };
     const zeichnen = (ziel: number) => {
       texte();
@@ -190,12 +202,12 @@ export default function Film() {
       const neu: Format = B / H < 1 ? 'hoch' : 'quer';
       if (!lager || neu !== format) { lager?.schliessen(); format = neu; dichte = Math.min(format === 'hoch' ? 2 : 1.5, window.devicePixelRatio || 1); const eigenes = new Lager(format, () => { zuletzt = -1; wecken(); }); lager = eigenes; void eigenes.laden(() => ist); }
       const cb = Math.round(B * dichte); const ch = Math.round(H * dichte); if (c.width !== cb || c.height !== ch) { c.width = cb; c.height = ch; }
-      const ki = document.getElementById('szene-ki-prospecting'); const demo = document.getElementById('demo'); const profil = document.getElementById('profil');
+      const demo = document.getElementById('demo'); const profil = document.getElementById('profil');
       // Der Menüpunkt landet genau auf dem Haltepunkt: Beide nutzen scroll-margin-top.
       const landung = (e: HTMLElement) => Math.round(e.offsetTop - (parseFloat(getComputedStyle(e).scrollMarginTop) || 0));
-      if (ki && demo && profil) {
+      if (prospecting && demo && profil) {
         const oben = landung(demo); const unten = Math.round(demo.offsetTop + demo.offsetHeight - parseFloat(getComputedStyle(demo).paddingBottom) + 24 - H);
-        orte = [Math.round(ki.offsetTop + 175 * vh), oben, unten > oben + 40 ? unten : oben, landung(profil)];
+        orte = [Math.round(prospecting.offsetTop + 175 * vh), oben, unten > oben + 40 ? unten : oben, landung(profil)];
       } else orte = [];
       let tiefste = 0;
       punkte = WEG.flatMap(([id, ab, bild, unten]) => { const e = document.getElementById(id); if (!e) return []; tiefste = Math.max(tiefste, (unten ? e.offsetTop + e.offsetHeight - 100 * vh : e.offsetTop) + (Number.isNaN(ab) ? (orte[3] ?? e.offsetTop) - e.offsetTop : ab * vh)); return [[tiefste, bild] as [number, number]]; });
