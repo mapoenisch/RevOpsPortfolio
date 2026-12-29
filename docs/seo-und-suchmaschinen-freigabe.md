@@ -65,7 +65,7 @@ Die Markdown-Routen müssen mit der Sitemap übereinstimmen; `assets.run_worker_
 
 ## IndexNow (Bing und weitere, nicht Google)
 
-Nach dem Merge im Veröffentlichungs-Repo läuft dort die Action `indexnow.yml`. Sie wartet, bis Cloudflare die neue Fassung ausliefert (`/stand.txt`), vergleicht die Markdown-Fassung aller Sitemap-Seiten mit dem Stand davor und meldet nur geänderte und entfernte Adressen. Geht die Fassung nicht binnen 15 Minuten live, schlägt die Action fehl und meldet nichts. Alle Seiten auf einmal: Action von Hand starten („Run workflow“).
+Nach dem Merge im Veröffentlichungs-Repo läuft dort die Action `indexnow.yml`. Sie wartet, bis Cloudflare die neue Fassung 90 Sekunden lang ohne Rückfall ausliefert (`/stand.txt`; die Verteilung auf die Standorte läuft nach und nach), vergleicht die Markdown-Fassung aller Sitemap-Seiten mit dem Stand davor und meldet nur geänderte und entfernte Adressen. Geht die Fassung nicht binnen 15 Minuten live, schlägt die Action fehl und meldet nichts. Alle Seiten auf einmal: Action von Hand starten („Run workflow“).
 
 - Skript und Action liegen in `scripts/indexnow.mjs` und `scripts/indexnow-workflow.yml`; `veroeffentlichen.sh` kopiert beide mit. Nur hier ändern.
 - Der Schlüssel ist die Datei `inhalte/public/<32 Zeichen>.txt`. Er ist absichtlich öffentlich und darf nicht gelöscht werden.

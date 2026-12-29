@@ -17,6 +17,8 @@ const BASIS = process.env.INDEXNOW_BASIS ?? 'https://marc-poenisch.de';
 const ENDPUNKT = process.env.INDEXNOW_ENDPUNKT ?? 'https://api.indexnow.org/indexnow';
 const TAKT = Number(process.env.INDEXNOW_TAKT_MS ?? 15_000);
 const HOECHSTENS = Number(process.env.INDEXNOW_WARTEZEIT_MS ?? 15 * 60_000);
+// Cloudflare verteilt eine neue Fassung nach und nach: Kurz nach dem Livegang antworten manche Standorte noch alt.
+const RUHE = Number(process.env.INDEXNOW_RUHE_MS ?? 90_000);
 const OEFFENTLICH = fileURLToPath(new URL('../inhalte/public', import.meta.url));
 
 const argumente = process.argv.slice(2);
@@ -66,8 +68,10 @@ if (alle) {
   if (!vorher) console.log('Neue Fassung ist schon live, Vergleich nicht möglich: alle Seiten melden.');
   else {
     const ende = Date.now() + HOECHSTENS;
-    while (await live() !== erwartet) {
-      if (Date.now() > ende) throw new Error('Die neue Fassung ist nicht rechtzeitig live gegangen. Nichts gemeldet.');
+    // Erst weiter, wenn die neue Fassung über die ganze Ruhezeit ohne Rückfall ausgeliefert wurde.
+    for (let seit = null; seit === null || Date.now() - seit < RUHE;) {
+      seit = await live() === erwartet ? seit ?? Date.now() : null;
+      if (seit === null && Date.now() > ende) throw new Error('Die neue Fassung ist nicht rechtzeitig live gegangen. Nichts gemeldet.');
       await pause(TAKT);
     }
   }
@@ -81,7 +85,12 @@ if (!melden.length) { console.log('Keine inhaltlichen Änderungen, nichts zu mel
 console.log(`${probe ? 'Würde melden' : 'Melde'}:\n${melden.map(a => `  ${a}`).join('\n')}`);
 if (probe) process.exit(0);
 
-if ((await hole(`/${schluessel}.txt`))?.trim() !== schluessel) throw new Error('Schlüsseldatei ist live nicht erreichbar.');
+let schluesselDa = false;
+for (let versuch = 0; versuch < 6 && !schluesselDa; versuch++) {
+  if (versuch) await pause(TAKT);
+  schluesselDa = (await hole(`/${schluessel}.txt?t=${Date.now()}`))?.trim() === schluessel;
+}
+if (!schluesselDa) throw new Error('Schlüsseldatei ist live nicht erreichbar.');
 const antwort = await fetch(ENDPUNKT, {
   method: 'POST',
   headers: { 'content-type': 'application/json; charset=utf-8' },
