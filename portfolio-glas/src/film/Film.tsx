@@ -147,6 +147,7 @@ export default function Film() {
     const zeichnen = (ziel: number) => {
       texte();
       const fein = lager!.fein; const nr = Math.round(ist * fein); lager!.vorbereiten(nr, (schwung || ziel - ist) >= 0 ? 1 : -1);
+      if (window.scrollY > 0) lager!.feinAnfordern(ist);
       const da = lager!.bild(nr); const l = lage();
       if (da && da.nr !== zuletzt) {
         g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high';

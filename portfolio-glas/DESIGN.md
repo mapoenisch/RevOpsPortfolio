@@ -27,4 +27,5 @@ Funnel Display 500 für Überschriften und Zahlen am Film, Funnel Sans 400/500/6
 - Ein Glasblock im Funnel ist genau ein Lead: 1.776, 516, 192, 108, 47. Neben den Zahlen steht, dass das Unternehmen fiktiv ist.
 - Der Film spielt nur, wenn man scrollt. Kein Ton, nichts läuft von allein.
 - Bei reduzierter Bewegung oder Datensparen kommt automatisch die ruhige Fassung mit Standbildern.
+- Ab 2600 px Bildschirmhöhe (so rendern Suchmaschinen teils) gilt ebenfalls die ruhige Fassung, und die Abschnittshöhen sind über `--vh` begrenzt. Höhen auf der Startseite deshalb mit `calc(n * var(--vh))` angeben, nicht mit `vh`.
 - Neue Szenenlängen in `Start.tsx` (`hoehe`, `bis`) immer zusammen mit `WEG` in `Film.tsx` ändern.

@@ -17,27 +17,52 @@ export class Lager {
   private abbruch = new AbortController();
   private mitte = 0;
   private grenze: number;
+  private zahl = plan.grenzen.length - 1;
+  private grobDa = false;
+  private holtFein = false;
+  private feinAb = -1;
 
   constructor(private format: Format, private melden: () => void) {
     this.fein = plan[format].fein;
     this.grenze = format === 'quer' ? 44 : 60;
   }
 
-  /** Erst die groben Bilder aller Szenen, dann die feinen ab der Szene, in der man gerade ist. */
+  /** Lädt die groben Bilder aller Szenen, danach die feinen, die beim Scrollen angefordert wurden. */
   async laden(schritt: () => number) {
-    const szene = () => Math.max(0, plan.grenzen.findIndex((g, i) => i > 0 && schritt() < g) - 1);
-    const zahl = plan.grenzen.length - 1;
-    const naechste = (teil: 'a' | 'b') => {
-      const hier = szene();
-      return Array.from({ length: zahl }, (_, i) => (hier + i) % zahl).find(s => !this.geladen.has(`${s}-${teil}`));
-    };
-    for (const teil of ['a', 'b'] as const) {
-      for (let s = naechste(teil); s !== undefined; s = naechste(teil)) {
-        this.geladen.add(`${s}-${teil}`);
-        await this.paket(`./pakete/${this.format}-${s}-${teil}.bin`);
-        if (this.abbruch.signal.aborted) return;
-      }
+    for (;;) {
+      const hier = this.szene(schritt());
+      const s = Array.from({ length: this.zahl }, (_, i) => (hier + i) % this.zahl).find(n => !this.geladen.has(`${n}-a`));
+      if (s === undefined) break;
+      await this.holen(s, 'a');
+      if (this.abbruch.signal.aborted) return;
     }
+    this.grobDa = true;
+    void this.feineHolen();
+  }
+
+  /** Feine Bilder nur für die Szene, in der man gerade ist, und die nächste. Erst aufrufen, wenn gescrollt wurde. */
+  feinAnfordern(schritt: number) {
+    const hier = this.szene(schritt); if (hier === this.feinAb) return;
+    this.feinAb = hier; void this.feineHolen();
+  }
+
+  private async feineHolen() {
+    if (!this.grobDa || this.holtFein) return;
+    this.holtFein = true;
+    for (;;) {
+      // Nach jedem Paket neu entscheiden: Wer schnell weiterscrollt, überspringt Szenen dazwischen.
+      const s = this.feinAb < 0 ? undefined : [this.feinAb, this.feinAb + 1].find(n => n < this.zahl && !this.geladen.has(`${n}-b`));
+      if (s === undefined || this.abbruch.signal.aborted) break;
+      await this.holen(s, 'b');
+    }
+    this.holtFein = false;
+  }
+
+  private szene(schritt: number) { return Math.max(0, plan.grenzen.findIndex((g, i) => i > 0 && schritt < g) - 1); }
+
+  private holen(szene: number, teil: 'a' | 'b') {
+    this.geladen.add(`${szene}-${teil}`);
+    return this.paket(`./pakete/${this.format}-${szene}-${teil}.bin`);
   }
 
   private async paket(name: string) {

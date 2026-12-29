@@ -22,7 +22,7 @@ Am 15.12.2026 lieferten alle vier Adressen dieselbe Seite mit Status 200, ohne W
 | `inhalte/public/sitemap.xml` | alle öffentlichen Seiten der Hauptadresse |
 | `inhalte/public/images/og-image.png` | Vorschaukarte 1200 × 630 für geteilte Links; erzeugt mit `gtm-portfolio/scripts/create-og-image.mjs` |
 | `inhalte/public/_headers` | langes Caching (`immutable`) nur für `/assets/*`; HTML, Sitemap, robots.txt bleiben `must-revalidate` |
-| `<variante>/index.html` → JSON-LD | strukturierte Daten `Person` (Name, Ort, LinkedIn, GitHub) – keine E-Mail |
+| `<variante>/index.html` → JSON-LD | strukturierte Daten `ProfilePage` mit `Person` (Name, Ort, LinkedIn, GitHub) – keine E-Mail. `scripts/prerender-meta.mjs` macht daraus auf allen Unterseiten `BreadcrumbList` + `Person`; der Name (`krume` in `SEITEN`) muss sichtbar auf der Seite stehen, sonst bricht der Build ab |
 | `scripts/prerender-meta.mjs` → `<noscript>` | Hinweis ohne JavaScript mit Links zu allen Seiten und Kontaktwegen aus `content.ts` |
 | `wrangler.jsonc` | `not_found_handling: "404-page"` statt `single-page-application`; `workers_dev` und `preview_urls` aus |
 | `inhalte/worker/` | gemeinsame Markdown-Konvertierung und HTTP-Auslieferung der sechs Sitemap-Seiten, gespiegelt in alle Varianten |
@@ -63,9 +63,28 @@ Der Build erzeugt aus `main#inhalt` der sechs vorgerenderten HTML-Seiten Markdow
 
 Die Markdown-Routen müssen mit der Sitemap übereinstimmen; `assets.run_worker_first` in `wrangler.jsonc` enthält zusätzlich den API-Katalog `/.well-known/api-catalog`. Impressum und unbekannte URLs werden ausschließlich als statisches HTML ausgeliefert. Dateien unter `/assets/` werden weiterhin direkt vom Asset-Dienst ausgeliefert. Der Worker verbraucht für Aufrufe der sechs Dokumentrouten und des API-Katalogs das vorhandene Workers-Anfragekontingent. Die kostenpflichtige Cloudflare-Funktion Markdown for Agents wird dafür nicht benötigt. [Cloudflare-Dokumentation zu Anfragekontingenten](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
 
+## IndexNow (Bing und weitere, nicht Google)
+
+Nach dem Merge im Veröffentlichungs-Repo läuft dort die Action `indexnow.yml`. Sie wartet, bis Cloudflare die neue Fassung ausliefert (`/stand.txt`), vergleicht die Markdown-Fassung aller Sitemap-Seiten mit dem Stand davor und meldet nur geänderte und entfernte Adressen. Geht die Fassung nicht binnen 15 Minuten live, schlägt die Action fehl und meldet nichts. Alle Seiten auf einmal: Action von Hand starten („Run workflow“).
+
+- Skript und Action liegen in `scripts/indexnow.mjs` und `scripts/indexnow-workflow.yml`; `veroeffentlichen.sh` kopiert beide mit. Nur hier ändern.
+- Der Schlüssel ist die Datei `inhalte/public/<32 Zeichen>.txt`. Er ist absichtlich öffentlich und darf nicht gelöscht werden.
+- Cloudflare Crawler Hints reicht nicht, weil vor den Seiten eine Worker-Route liegt.
+
+## Bing Webmaster Tools abfragen
+
+`node scripts/bing-webmaster.mjs` liest Daten aus den Bing Webmaster Tools (nur lesend): Websites, Suchanfragen, Seiten, Crawling, Sitemaps und den Status einzelner Adressen. Der API-Schlüssel liegt im macOS-Schlüsselbund, nie im Repo oder im Chat.
+
+1. Auf <https://www.bing.com/webmasters> anmelden und `marc-poenisch.de` hinzufügen (Import aus der Google Search Console möglich).
+2. Einstellungen → API-Zugriff → API-Schlüssel erzeugen.
+3. Schlüssel ablegen; das Terminal fragt verdeckt danach: `security add-generic-password -U -a "$USER" -s bing-webmaster-api -w`
+4. Prüfen: `node scripts/bing-webmaster.mjs websites`
+
+Der Schlüssel gilt für alle Websites des Kontos. Bei Verdacht auf Missbrauch in den Bing Webmaster Tools löschen und neu erzeugen. IndexNow-Eingang und „AI Performance“ liest das Skript nicht aus, dafür die Weboberfläche nutzen.
+
 ## Grenzen
 
 - Seit dem 19.12.2026 steht der Text jeder Seite schon im ausgelieferten HTML. Seit dem 21.12.2026 verwendet der Build auch `data/media.json` für die Arbeitsproben und `data/prospecting-report.json` für die KI-Prospecting-Seite. Diagramme, Screenshots, Video-Player und vorhandene Laufberichte erscheinen bereits im HTML. Die Browser-App übernimmt die gleichen Anfangsdaten. Interaktionen benötigen weiterhin JavaScript. Komponenten dürfen beim Rendern nicht auf `window` oder `document` zugreifen, nur in Effekten und Klick-Handlern. Ob Google den Inhalt sauber liest, zeigt die URL-Prüfung in der Search Console.
 - Die 404-Ansicht bleibt absichtlich auf noindex.
-- `/hinweise` (Impressum mit Wohnanschrift) ist absichtlich auf noindex und nicht in der Sitemap. Die Seite bleibt über die Fußzeile erreichbar; andere Datensammler als Google und Bing halten sich nicht unbedingt an noindex.
+- `/hinweise` (Impressum mit Wohnanschrift) ist seit dem 29.12.2026 auf Marcs Wunsch ohne noindex und kann in der Suche erscheinen. Die Anschrift steht in `<div data-nosnippet>` und soll deshalb nicht im Suchtreffer-Text auftauchen; auf der Seite selbst bleibt sie lesbar. Die Seite steht nicht in der Sitemap und hat keine Markdown-Fassung; IndexNow meldet sie nicht.
 - Am 21.12.2026 erreichten Startseite, LeadPilot-Chronik und KI-Prospecting in PageSpeed Insights mobil und am Computer jeweils 100 Punkte für Leistung. Die Messungen sind Labortests. Felddaten zu den Core Web Vitals waren zu diesem Zeitpunkt noch nicht verfügbar.

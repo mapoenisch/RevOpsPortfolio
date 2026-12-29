@@ -12,7 +12,15 @@ export function setModus(neu: Modus) { modus = neu; hoerer.forEach(h => h()); }
 export function modusPruefen() {
   if (geprueft) return; geprueft = true;
   const verbindung = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || verbindung?.saveData || !('createImageBitmap' in window)) setModus('ruhig');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || verbindung?.saveData || !('createImageBitmap' in window)) { setModus('ruhig'); return; }
+  // Extrem hohe Bildschirme (Suchmaschinen beim Rendern): Der Film blendet Texte nach Bildschirmhöhe aus,
+  // die ruhige Fassung zeigt alle. Dieselbe Grenze steht in start.css.
+  const hoch = matchMedia('(min-height: 2600px)'); let umgeschaltet = false;
+  const anpassen = () => {
+    if (hoch.matches && modus === 'film') { umgeschaltet = true; setModus('ruhig'); }
+    else if (!hoch.matches && umgeschaltet) { umgeschaltet = false; setModus('film'); }
+  };
+  anpassen(); hoch.addEventListener('change', anpassen);
 }
 
 export const useModus = () => useSyncExternalStore(h => { hoerer.add(h); return () => { hoerer.delete(h); }; }, () => modus, () => 'film' as Modus);

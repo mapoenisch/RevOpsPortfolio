@@ -61,6 +61,12 @@ rsync -a --delete --delete-excluded \
 rsync -a --delete --exclude .DS_Store "$ROOT/inhalte/public/" "$KLON/inhalte/public/"
 node "$ROOT/scripts/worker-config-sync.mjs" "$KLON/wrangler.jsonc" "$ROOT/$VARIANTE"
 printf '%s\nQuelle: RevOpsPortfolio@%s\n' "$VARIANTE" "$QUELL_COMMIT" > "$KLON/$ZIEL_ORDNER/VARIANTE.txt"
+# IndexNow: Die Action im Ziel-Repo wartet nach dem Merge, bis /stand.txt live ist,
+# und meldet dann die geänderten Seiten (siehe scripts/indexnow.mjs).
+printf '%s@%s\n' "$VARIANTE" "$QUELL_COMMIT" > "$KLON/inhalte/public/stand.txt"
+mkdir -p "$KLON/scripts" "$KLON/.github/workflows"
+cp "$ROOT/scripts/indexnow.mjs" "$KLON/scripts/indexnow.mjs"
+cp "$ROOT/scripts/indexnow-workflow.yml" "$KLON/.github/workflows/indexnow.yml"
 
 git -C "$KLON" add -A
 if git -C "$KLON" diff --cached --quiet; then
@@ -72,5 +78,5 @@ git -C "$KLON" push -q -u origin "$BRANCH"
 
 gh pr create -R "$ZIEL_REPO" --base main --head "$BRANCH" \
   --title "Variante $VARIANTE veröffentlichen" \
-  --body "Kopiert die Variante \`$VARIANTE\` aus RevOpsPortfolio@$QUELL_COMMIT nach \`$ZIEL_ORDNER/\`. Nach dem Merge baut Cloudflare die Seite neu."
+  --body "Kopiert die Variante \`$VARIANTE\` aus RevOpsPortfolio@$QUELL_COMMIT nach \`$ZIEL_ORDNER/\`. Nach dem Merge baut Cloudflare die Seite neu; danach meldet die Action \`indexnow.yml\` geänderte Seiten."
 echo "✓ PR erstellt. Merge = live."
