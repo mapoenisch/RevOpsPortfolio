@@ -60,10 +60,11 @@ if (alle) {
   melden = [...(await aufnahme()).keys()];
 } else {
   const erwartet = readFileSync(standDatei, 'utf8').trim();
-  let vorher = null;
-  if (await live() === erwartet) console.log('Neue Fassung ist schon live, Vergleich nicht möglich: alle Seiten melden.');
+  let vorher = await live() === erwartet ? null : await aufnahme();
+  // Ging die neue Fassung während der Aufnahme live, enthält diese schon neue Inhalte und taugt nicht zum Vergleich.
+  if (vorher && await live() === erwartet) vorher = null;
+  if (!vorher) console.log('Neue Fassung ist schon live, Vergleich nicht möglich: alle Seiten melden.');
   else {
-    vorher = await aufnahme();
     const ende = Date.now() + HOECHSTENS;
     while (await live() !== erwartet) {
       if (Date.now() > ende) throw new Error('Die neue Fassung ist nicht rechtzeitig live gegangen. Nichts gemeldet.');
