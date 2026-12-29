@@ -69,10 +69,11 @@ if (alle) {
   else {
     const ende = Date.now() + HOECHSTENS;
     // Erst weiter, wenn die neue Fassung über die ganze Ruhezeit ohne Rückfall ausgeliefert wurde.
-    for (let seit = null; seit === null || Date.now() - seit < RUHE;) {
+    for (let seit = null; ; await pause(TAKT)) {
       seit = await live() === erwartet ? seit ?? Date.now() : null;
+      // Direkt nach einer erfolgreichen Prüfung beenden, nie nach einer Pause.
+      if (seit !== null && Date.now() - seit >= RUHE) break;
       if (seit === null && Date.now() > ende) throw new Error('Die neue Fassung ist nicht rechtzeitig live gegangen. Nichts gemeldet.');
-      await pause(TAKT);
     }
   }
   const nachher = await aufnahme();
