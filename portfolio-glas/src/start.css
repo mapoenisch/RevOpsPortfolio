@@ -49,7 +49,7 @@ html:has(.dunkel) body { background: #000; }
 
 .start > section { position: relative; z-index: 1; }
 .szene-text { width: min(36vw, 520px); }
-@media (min-aspect-ratio: 1001/1000) { #szene-leadpilot .szene-text, #kontakt .szene-text { width: min(30vw, 460px); } }
+@media (min-aspect-ratio: 1001/1000) { #arbeitsproben .szene-text, #szene-leadpilot .szene-text, #kontakt .szene-text { width: min(30vw, 460px); } }
 .start h1, .start h2, .start h3 { hyphens: manual; }
 .szene-text > * + * { margin-top: 18px; }
 .szene-text > p { color: #d3dade; }
@@ -70,12 +70,18 @@ html:has(.dunkel) body { background: #000; }
 .mit-film .szene { height: calc(var(--hoehe) * 1vh); }
 .mit-film .szene-fest { position: sticky; top: 0; display: flex; align-items: center; min-height: 100vh; padding: 84px var(--gutter) 40px; }
 .film-an .szene .szene-text { opacity: 0; transform: translateY(14px); transition: opacity .35s ease, transform .45s var(--ease); pointer-events: none; }
-.film-an .szene.an .szene-text, .film-an .szene .szene-text:focus-within { opacity: 1; transform: none; pointer-events: auto; }
-.mit-film .auftakt { display: flex; align-items: center; min-height: 100vh; padding: 84px var(--gutter); }
+/* Der feste Rahmen darf keine Klicks auf andere Abschnitte abfangen. */
+.film-an .szene .szene-fest { pointer-events: none; }
+.film-an .szene.an .szene-text, .film-an .szene .szene-text:has(:focus-visible) { opacity: 1; transform: none; pointer-events: auto; }
+.mit-film .auftakt { display: flex; align-items: flex-start; height: 100vh; padding: 32vh var(--gutter) 0; }
+/* Den Durchlauf durchs Bild steuert Film.tsx. */
+.film-an .auftakt .szene-text { position: fixed; left: var(--gutter); top: 0; max-width: calc(100% - 2 * var(--gutter)); opacity: 0; pointer-events: none; }
 .mit-film .fluss { padding: 60vh var(--gutter) 90px; }
 .mit-film #nachweise { padding-top: 24vh; padding-bottom: 40vh; }
-.mit-film #arbeitsproben { scroll-margin-top: -10vh; }
-.mit-film #profil { scroll-margin-top: calc(-60vh + 100px); }
+.mit-film #arbeitsproben { scroll-margin-top: 0; }
+/* Menüziel = Haltepunkt im Film (siehe orte in Film.tsx) */
+.mit-film #demo { scroll-margin-top: calc(80px - clamp(72px, 9vw, 130px)); }
+.mit-film #profil { scroll-margin-top: calc(-60vh + 68px); }
 .mit-film #kontakt { scroll-margin-top: -320vh; }
 
 /* Ruhige Fassung: ein Standbild je Szene, normale Höhen. */
@@ -152,11 +158,6 @@ html:has(.dunkel) body { background: #000; }
   .mit-film .szene-fest:has(details[open])::before { inset: 0; background: rgba(0, 0, 0, .9); }
   .funnel-zahlen { position: static; display: flex; flex-wrap: wrap; gap: 2px 14px; width: auto; height: auto; clip-path: none; font-size: 15px; color: var(--ink-2); }
   .funnel-zahlen strong { font-weight: 500; color: var(--ink); }
-  /* Der Text bleibt unter dem Geschehen stehen und blendet aus, bevor er über die Blöcke läuft. */
-  .mit-film .auftakt { align-items: flex-start; height: 135vh; padding-top: 56vh; padding-bottom: 0; }
-  .mit-film .auftakt .szene-text { position: sticky; top: 56vh; }
-  .film-an .auftakt .szene-text { opacity: 0; transition: opacity .35s ease; }
-  .film-an .auftakt.an .szene-text { opacity: 1; }
   .mit-film .fluss { padding: 62vh var(--gutter) 60px; }
   .mit-film .fluss .szene-text { position: relative; }
   .mit-film .fluss .szene-text::before { content: ''; position: absolute; inset: -70px calc(var(--gutter) * -1) -110px; z-index: -1; background: linear-gradient(transparent, rgba(0, 0, 0, .86) 90px calc(100% - 110px), transparent); }
@@ -183,9 +184,9 @@ html:has(.dunkel) body { background: #000; }
   .start > section.szene, .start > section.fluss, .start > section.auftakt { display: block; height: auto; min-height: 0; padding: 24px var(--gutter); }
   .start > section#nachweise { padding-top: 24px; }
   .start h2, .start h3 { break-after: avoid; }
-  .start .szene-fest { position: static; display: block; height: auto; min-height: 0; padding: 0; }
+  .start .szene-fest { position: static !important; transform: none !important; opacity: 1 !important; display: block; height: auto; min-height: 0; padding: 0; }
   .start .szene-fest::before, .start .szene-text::before { display: none !important; }
-  .start .szene .szene-text, .start .auftakt .szene-text, .start .fluss .szene-text { position: static; width: 100%; max-width: 680px; opacity: 1; transform: none; transition: none; }
+  .start .szene .szene-text, .start .auftakt .szene-text, .start .fluss .szene-text { position: static; width: 100%; max-width: 680px; opacity: 1 !important; transform: none !important; transition: none; }
   .szene-text > p { color: var(--ink-2); }
   .dunkel .button { background: none; color: var(--ink); }
   .funnel-zahlen { position: static; display: flex; flex-wrap: wrap; gap: 2px 14px; width: auto; height: auto; clip-path: none; }
