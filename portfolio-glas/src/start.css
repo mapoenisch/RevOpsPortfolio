@@ -70,14 +70,18 @@ html:has(.dunkel) body { background: #000; }
 .mit-film .szene { height: calc(var(--hoehe) * 1vh); }
 .mit-film .szene-fest { position: sticky; top: 0; display: flex; align-items: center; min-height: 100vh; padding: 84px var(--gutter) 40px; }
 .film-an .szene .szene-text { opacity: 0; transform: translateY(14px); transition: opacity .35s ease, transform .45s var(--ease); pointer-events: none; }
-.film-an .szene.an .szene-text, .film-an .szene .szene-text:focus-within { opacity: 1; transform: none; pointer-events: auto; }
+/* Der feste Rahmen darf keine Klicks auf andere Abschnitte abfangen. */
+.film-an .szene .szene-fest { pointer-events: none; }
+.film-an .szene.an .szene-text, .film-an .szene .szene-text:has(:focus-visible) { opacity: 1; transform: none; pointer-events: auto; }
 .mit-film .auftakt { display: flex; align-items: flex-start; height: 100vh; padding: 32vh var(--gutter) 0; }
 /* Den Durchlauf durchs Bild steuert Film.tsx. */
 .film-an .auftakt .szene-text { position: fixed; left: var(--gutter); top: 0; max-width: calc(100% - 2 * var(--gutter)); opacity: 0; pointer-events: none; }
 .mit-film .fluss { padding: 60vh var(--gutter) 90px; }
 .mit-film #nachweise { padding-top: 24vh; padding-bottom: 40vh; }
 .mit-film #arbeitsproben { scroll-margin-top: 0; }
-.mit-film #profil { scroll-margin-top: calc(-60vh + 100px); }
+/* Menüziel = Haltepunkt im Film (siehe orte in Film.tsx) */
+.mit-film #demo { scroll-margin-top: calc(80px - clamp(72px, 9vw, 130px)); }
+.mit-film #profil { scroll-margin-top: calc(-60vh + 68px); }
 .mit-film #kontakt { scroll-margin-top: -320vh; }
 
 /* Ruhige Fassung: ein Standbild je Szene, normale Höhen. */
@@ -180,7 +184,7 @@ html:has(.dunkel) body { background: #000; }
   .start > section.szene, .start > section.fluss, .start > section.auftakt { display: block; height: auto; min-height: 0; padding: 24px var(--gutter); }
   .start > section#nachweise { padding-top: 24px; }
   .start h2, .start h3 { break-after: avoid; }
-  .start .szene-fest { position: static; display: block; height: auto; min-height: 0; padding: 0; }
+  .start .szene-fest { position: static !important; transform: none !important; opacity: 1 !important; display: block; height: auto; min-height: 0; padding: 0; }
   .start .szene-fest::before, .start .szene-text::before { display: none !important; }
   .start .szene .szene-text, .start .auftakt .szene-text, .start .fluss .szene-text { position: static; width: 100%; max-width: 680px; opacity: 1 !important; transform: none !important; transition: none; }
   .szene-text > p { color: var(--ink-2); }
