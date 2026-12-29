@@ -8,16 +8,16 @@ import posterHoch from './standbilder/hoch-15.avif';
    [Abschnitt, Abstand in Bildschirmhöhen-Prozent, Filmschritt, ab Unterkante?]
    Flache Stücke sind Lesepausen: Der Film steht, der Text läuft. NaN: Haltepunkt „Über mich“ (siehe orte). */
 const WEG: [string, number, number, boolean?][] = [
-  ['einstieg', 0, 15], ['einstieg', 30, 18], ['einstieg', 205, 36],
-  ['szene-leadpilot', 40, 84], ['szene-leadpilot', 320, 128], ['szene-leadpilot', 355, 130], ['szene-leadpilot', 430, 150],
-  ['szene-lead-routing', 210, 186], ['szene-lead-routing', 270, 192], ['szene-lead-routing', 360, 207],
-  ['szene-ki-prospecting', 35, 214], ['szene-ki-prospecting', 195, 236], ['szene-ki-prospecting', 255, 241],
-  ['profil', -70, 241], ['profil', NaN, 256.5], ['profil', 0, 266, true], ['nachweise', 0, 268, true],
-  ['kontakt', -20, 268], ['kontakt', 75, 284], ['kontakt', 120, 287], ['kontakt', 220, 297], ['kontakt', 320, 300],
+  ['einstieg', 0, 15], ['einstieg', 30, 18], ['einstieg', 100, 36],
+  ['szene-leadpilot', 30, 84], ['szene-leadpilot', 250, 128], ['szene-leadpilot', 275, 130], ['szene-leadpilot', 350, 150],
+  ['szene-lead-routing', 150, 186], ['szene-lead-routing', 175, 192], ['szene-lead-routing', 208, 192], ['szene-lead-routing', 305, 207],
+  ['szene-ki-prospecting', 35, 214], ['szene-ki-prospecting', 125, 236], ['szene-ki-prospecting', 175, 241],
+  ['profil', -105, 241], ['profil', -20, 256.5], ['profil', NaN, 256.5], ['profil', 0, 266, true], ['nachweise', 0, 268, true],
+  ['kontakt', -20, 268], ['kontakt', 35, 284], ['kontakt', 50, 287], ['kontakt', 90, 297], ['kontakt', 120, 300],
 ];
 /* Der Film hängt nicht starr am Scrollrad: Er läuft mit begrenztem Tempo hinterher und
    überbrückt so die Pause beim Nachfassen. Tempo in Filmschritten je Sekunde. */
-const TEMPO = 16; // schneller erkennt man nichts mehr
+const TEMPO = 16;
 const ABSTAND = 20; // liegt der Film weiter zurück, darf er schneller aufholen
 /* Fertige Bilder. Endet das Scrollen kurz davor, läuft der Film bis dorthin aus. */
 const RUHE = [192, 241, 268, 300];
@@ -26,23 +26,20 @@ const AUSLAUF = 12;
    Eine kurze Scrollbewegung führt zum nächsten, eine lange oder kräftige über mehrere hinweg.
    Am ersten und am letzten hält jede Bewegung an. */
 const HALTE: [string, number, number][] = [
-  ['szene-leadpilot', 40, 84], ['szene-leadpilot', 110, 95], ['szene-leadpilot', 180, 107], ['szene-leadpilot', 250, 117], ['szene-leadpilot', 320, 128],
+  ['szene-leadpilot', 30, 84], ['szene-leadpilot', 85, 95], ['szene-leadpilot', 140, 107], ['szene-leadpilot', 195, 117], ['szene-leadpilot', 250, 128],
 ];
 const TEMPO_FUNNEL = 15; // eine Stufe dauert so rund eine Sekunde: Man sieht, wie die Blöcke fallen
 /* So viele Scroll-Pixel braucht eine Bewegung für den zweiten und für jeden weiteren Haltepunkt.
    Ein lockerer Wisch auf dem Trackpad bleibt mit Schwung darunter, ein langer führt von 1.776 bis 47 durch. */
-const WEITER_AB = 900; const WEITER_JE = 200;
-/* „Drei Arbeitsproben“ läuft zwischen diesen Filmschritten durchs Bild. Der Text hängt am Film statt an der Seite:
-   So ist er beim schnellen Scrollen schneller, aber nie zu schnell zum Lesen. Beim Scrollen hält hier nichts an;
-   wer aufhört, bei dem bleibt die Überschrift in der Bildmitte stehen.
-   Erst danach erscheint das CRM-Dashboard, und mit ihm steht die Mauer. */
-const DURCHLAUF = [38, 75];
+const WEITER_AB = 760; const WEITER_JE = 180;
+/* Die Überschrift ruht im mittleren Teil der Fahrt, ohne die Scrollposition zu ändern. */
+const DURCHLAUF = [36, 71];
 /* Demo und „Über mich“ sind Haltepunkte. Zwischen KI-Szene, Demo und „Über mich“ bleibt die Seite nie stehen:
    Jede Bewegung führt bis zum nächsten Haltepunkt. */
 /* So schnell verlässt Schrift das Bild höchstens, egal wie kräftig gescrollt wird (Bildschirmhöhen-Prozent je Sekunde).
    Gilt für alle Szenentexte, für den Weg zwischen Demo und „Über mich“ und für den Fließtext danach.
    VORLAUF: So weit darf das Scrollrad der Seite dort höchstens voraus sein, damit sie nach dem Wisch bald steht. */
-const TEMPO_TEXT = 75; const VORLAUF = 70;
+const TEMPO_TEXT = 100; const VORLAUF = 70;
 /* Zahlen an den Blöcken: Text, sichtbar von/bis Filmschritt, senkrechter Versatz */
 const MARKEN: [keyof (typeof markenDaten)['15'], string, number, number, number][] = [
   ['leads', '1.776 Leads', 78, 92, 0], ['mql', '516 MQL', 93.5, 103, -.035], ['sql', '192 SQL', 104.5, 113, 0], ['angebote', '108 Angebote', 114.5, 123, 0], ['kunden', '47 Neukunden', 124.5, 134, -.05],
@@ -62,11 +59,8 @@ export default function Film() {
     let B = 0; let H = 0; let dichte = 1; let vh = 1; let format: Format = 'quer'; let lager: Lager | null = null;
     let punkte: [number, number][] = []; let ist = START; let zuletzt = -1; let laeuft = false; let takt = 0;
     let schwung = 0; let uhr = 0; let hoehe = window.scrollY; let richtung = 1; let rast: number | null = null; let pause = 0;
-    let halte: [number, number][] = []; let auftaktY = Infinity; let finger = false;
+    let halte: [number, number][] = []; let finger = false;
     let zielNr = -1; let haltNr = -1; let soll = 0; let versatzY = 0; let ankunft = 0; // Fahrt zu einem Haltepunkt und Stand darauf
-    let weiter = false; // Überschrift stand schon in der Mitte: Die nächste Bewegung führt aus dem Durchlauf hinaus
-    let ausklang = false; // Trackpad schickt nur noch Restschwung: zählt als aufgehört
-    let ruheY = -1; let ruheSeit = 0; // Seite steht mit der Überschrift in der Mitte, Restschwung schiebt sie nicht weg
     // Haltepunkte der Seite: Ende der KI-Szene, Demo oben, Demo unten (gleich, wenn sie ins Fenster passt), „Über mich“
     let orte: number[] = []; let zug = -1; let zugHalt = -1; let zugY = 0; let zugV = 0; let zugAnkunft = 0; let laufZiel = -1; let laufY = 0; let laufV = 0; // Lauf: Fließtext ab „Über mich“ folgt dem Rad mit begrenztem Tempo
     let anfang = 0; // anfang: Seitenlage beim Aufsetzen des Fingers oder Tastendruck
@@ -87,6 +81,7 @@ export default function Film() {
     const innen = (y: number) => halte.length > 1 && y >= halte[0][0] - 2 && y <= halte[halte.length - 1][0] + 2;
     const bildBei = (y: number) => innen(y) ? umrechnen(halte, y, 0) : punkte.length ? umrechnen(punkte, y, 0) : START;
     const zielbild = () => Math.max(START, Math.min(ENDE, bildBei(window.scrollY) + versatz));
+    const profilText = document.querySelector<HTMLElement>('#profil .szene-text');
     const durchlauf = document.querySelector<HTMLElement>('#arbeitsproben .szene-text');
     /** Filmschritt, bei dem die Überschrift mittig steht (am Handy mittig unter dem Film). */
     const mitte = () => {
@@ -125,8 +120,14 @@ export default function Film() {
         st.position = imBild ? 'fixed' : ''; st.left = st.right = imBild ? '0' : '';
         st.transform = imBild && e.weg && !fokus ? `translateY(${(-e.weg).toFixed(1)}px)` : ''; st.opacity = imBild && format === 'hoch' && e.weg && !fokus ? String(Math.max(0, 1 - e.weg / e.voll)) : '';
       }
+      // Das Porträt folgt dem Stein. Beim Weiterscrollen sofort freigeben.
+      profilText?.classList.toggle('wartet', ist < 256 && y < orte[3] && y > orte[1]);
       if (!durchlauf) return;
-      const t = (ist - DURCHLAUF[0]) / (DURCHLAUF[1] - DURCHLAUF[0]); const da = t > 0 && t < 1; if (!da) { weiter = false; durchlauf.style.opacity = '0'; return; } // unsichtbar, für Vorleseprogramme aber da
+      const [start, ende] = DURCHLAUF;
+      if (ist <= start || ist >= ende) { durchlauf.style.opacity = '0'; return; }
+      const m = mitte();
+      const bild = umrechnen([[start, start], [m - 5, m], [m + 5, m], [ende, ende]], ist, 0);
+      const t = (bild - start) / (ende - start);
       // Am Handy liegt der Film oben: Dort blendet der Text aus, bevor er über die Blöcke läuft.
       const oben = format === 'hoch' ? H * .4 : -durchlauf.offsetHeight; const lage = H + (oben - H) * t;
       durchlauf.style.transform = `translateY(${lage.toFixed(1)}px)`; durchlauf.style.opacity = format === 'hoch' ? String(Math.max(0, Math.min(1, (lage - oben) / (H * .12)))) : '1';
@@ -167,8 +168,8 @@ export default function Film() {
       if (rast !== null) { if ((rast - ziel) * richtung <= 0) rast = null; else ziel = rast; }
       const weg = ziel - ist; const funnel = zielNr >= 0 && ist > halte[0][1] - 1 && ist < halte[halte.length - 1][1] + 1;
       const durch = ist > DURCHLAUF[0] - 2 && ist < DURCHLAUF[1] + 2;
-      const hoechst = durch ? 12 + Math.max(0, Math.abs(weg) - 12) * .35 : funnel ? TEMPO_FUNNEL + Math.max(0, Math.abs(weg) - 12) * .5 : TEMPO + Math.max(0, Math.abs(weg) - ABSTAND) * 4;
-      const wunsch = Math.max(-hoechst, Math.min(hoechst, weg * (funnel ? 5 : 2.6)));
+      const hoechst = durch ? 26 + Math.max(0, Math.abs(weg) - 12) * 1.4 : funnel ? TEMPO_FUNNEL + Math.max(0, Math.abs(weg) - 12) * .5 : TEMPO + Math.max(0, Math.abs(weg) - ABSTAND) * 4;
+      const wunsch = Math.max(-hoechst, Math.min(hoechst, weg * (funnel || durch ? 5 : 3.6)));
       schwung += (wunsch - schwung) * (1 - Math.exp(-(funnel ? 14 : 9) * dt)); ist = Math.max(START, Math.min(ENDE, ist + schwung * dt));
       if (zielNr >= 0) {
         // Im Funnel führt der Film die Seite, nicht umgekehrt: So bleiben Text und Bild zusammen.
@@ -177,13 +178,14 @@ export default function Film() {
         if (Math.abs(window.scrollY - soll) >= 1) window.scrollTo({ top: soll, behavior: 'instant' });
         if (da) { haltNr = zielNr; zielNr = -1; ankunft = jetzt; }
       }
-      if (zielNr < 0 && zug < 0 && laufZiel < 0 && Math.abs(ziel - ist) < .15 && Math.abs(schwung) < 1.2) { ist = ziel; schwung = 0; if (Math.abs(ist - mitte()) < .5) weiter = true; if (!textLaeuft) { uhr = 0; laeuft = false; } }
+      if (zielNr < 0 && zug < 0 && laufZiel < 0 && Math.abs(ziel - ist) < .15 && Math.abs(schwung) < 1.2) { ist = ziel; schwung = 0; if (!textLaeuft) { uhr = 0; laeuft = false; } }
       zeichnen(ziel); if (laeuft) takt = requestAnimationFrame(schritt);
     };
     const wecken = () => { if (!laeuft) { laeuft = true; takt = requestAnimationFrame(schritt); } };
     const messen = () => {
       const einstieg = document.getElementById('einstieg'); if (!einstieg) return;
-      vh = einstieg.offsetHeight / 300; // Der Abschnitt ist 300vh hoch: unabhängig von der Adressleiste am Handy
+      // Die CSS-Höhe bleibt unabhängig von der mobilen Adressleiste.
+      vh = einstieg.offsetHeight / Number(einstieg.style.getPropertyValue('--hoehe'));
       B = wurzel.clientWidth; H = c.clientHeight; dichte = Math.min(format === 'hoch' ? 2 : 1.5, window.devicePixelRatio || 1);
       const neu: Format = B / H < 1 ? 'hoch' : 'quer';
       if (!lager || neu !== format) { lager?.schliessen(); format = neu; dichte = Math.min(format === 'hoch' ? 2 : 1.5, window.devicePixelRatio || 1); const eigenes = new Lager(format, () => { zuletzt = -1; wecken(); }); lager = eigenes; void eigenes.laden(() => ist); }
@@ -193,12 +195,11 @@ export default function Film() {
       const landung = (e: HTMLElement) => Math.round(e.offsetTop - (parseFloat(getComputedStyle(e).scrollMarginTop) || 0));
       if (ki && demo && profil) {
         const oben = landung(demo); const unten = Math.round(demo.offsetTop + demo.offsetHeight - parseFloat(getComputedStyle(demo).paddingBottom) + 24 - H);
-        orte = [Math.round(ki.offsetTop + 255 * vh), oben, unten > oben + 40 ? unten : oben, landung(profil)];
+        orte = [Math.round(ki.offsetTop + 175 * vh), oben, unten > oben + 40 ? unten : oben, landung(profil)];
       } else orte = [];
       let tiefste = 0;
       punkte = WEG.flatMap(([id, ab, bild, unten]) => { const e = document.getElementById(id); if (!e) return []; tiefste = Math.max(tiefste, (unten ? e.offsetTop + e.offsetHeight - 100 * vh : e.offsetTop) + (Number.isNaN(ab) ? (orte[3] ?? e.offsetTop) - e.offsetTop : ab * vh)); return [[tiefste, bild] as [number, number]]; });
       halte = HALTE.flatMap(([id, ab, bild]) => { const e = document.getElementById(id); return e ? [[Math.round(e.offsetTop + ab * vh), bild] as [number, number]] : []; });
-      const auftakt = document.getElementById('arbeitsproben'); auftaktY = auftakt ? auftakt.offsetTop : Infinity;
       zuletzt = -1; austritt(0); texte(); wecken();
     };
     const naechster = (y: number, r: number) => r > 0 ? halte.findIndex(h => h[0] > y + 2) : halte.filter(h => h[0] < y - 2).length - 1;
@@ -206,11 +207,6 @@ export default function Film() {
     const wenden = (r: number) => {
       if (r === richtung) return;
       richtung = r; rast = null; schwung *= .2; versatz = Math.max(-40, Math.min(40, ist - bildBei(window.scrollY)));
-      // Mitten im Durchlauf umgekehrt: gleich zurück, nicht erst nach der Scrollpause. Liegt die Mitte noch vor uns, zunächst bis dorthin.
-      if (ist > DURCHLAUF[0] - 1 && ist < DURCHLAUF[1] + 6) {
-        if ((mitte() - ist) * r > .6) { weiter = false; rast = mitte(); } else { weiter = true; rast = r > 0 ? halte[0]?.[1] ?? null : DURCHLAUF[0] - 2; }
-        wecken();
-      }
     };
     /** Nächster Haltepunkt der Seite, wenn y in einem Stück liegt, in dem nichts stehen bleibt. Sonst -1. */
     const zugNach = (y: number, r: number) => {
@@ -227,11 +223,9 @@ export default function Film() {
       if (zielNr < 0) { soll = window.scrollY; versatzY = soll - umrechnen(halte, ist, 1); }
       clearTimeout(pause); zielNr = nr; haltNr = -1; rast = null; versatz = 0; richtung = halte[nr][0] >= soll ? 1 : -1; wecken();
     };
-    /** Eine kräftige Bewegung reicht bis zum CRM-Dashboard, der Film ist aber noch bei der Überschrift: Endet sie jetzt, bleibt die Überschrift stehen. */
-    const nachsehen = (immer = false) => { if (!weiter && (immer || !ausklang) && ist < DURCHLAUF[1]) { clearTimeout(pause); pause = window.setTimeout(auslaufen, 300); } };
     const freigeben = () => { zielNr = -1; haltNr = -1; };
     /** Finger, Maustaste oder Tastatur übernehmen sofort. */
-    const loslassen = () => { anfang = window.scrollY; letztesRad = 0; ruheY = -1; ausklang = false; const unterwegs = zug >= 0; zug = -1; laufZiel = -1; zugHalt = -1; if (zielNr >= 0 || unterwegs) { clearTimeout(pause); pause = window.setTimeout(auslaufen, 400); } freigeben(); };
+    const loslassen = () => { anfang = window.scrollY; letztesRad = 0; const unterwegs = zug >= 0; zug = -1; laufZiel = -1; zugHalt = -1; if (zielNr >= 0 || unterwegs) { clearTimeout(pause); pause = window.setTimeout(auslaufen, 400); } freigeben(); };
     /** Offenes Menü: Der Header sperrt das Scrollen, dann bewegt auch der Film die Seite nicht. */
     const gesperrt = () => document.body.style.overflow === 'hidden';
     /** Liegt der Zeiger auf einem Kasten, der selbst senkrecht scrollt? */
@@ -255,10 +249,9 @@ export default function Film() {
       const druck = jetzt - geste > 450 && a > (steht ? schnitt * 1.4 + 5 : schnitt * 2.2 + 12);
       const anhaltend = zielNr < 0 && haltNr >= 0 && jetzt - ankunft > 700 && a > spitze * .6;
       const weiterZug = zug < 0 && zugHalt >= 0 && jetzt - zugAnkunft > 700 && a > spitze * .6;
-      const neu = weiterZug || dreht || luecke > 140 || druck || anhaltend || ruheY >= 0 && jetzt - ruheSeit > 1200 && a >= 12;
-      if (neu) { ruheY = -1; geste = jetzt; menge = 0; spitze = 0; schnitt = a; stufen = 0; radRichtung = r; } else schnitt = schnitt * .8 + a * .2;
-      menge += a; spitze = Math.max(spitze, a); ausklang = spitze > 30 && a < spitze * .2;
-      if (ruheY >= 0) { halt(); return; }
+      const neu = weiterZug || dreht || luecke > 140 || druck || anhaltend;
+      if (neu) { geste = jetzt; menge = 0; spitze = 0; schnitt = a; stufen = 0; radRichtung = r; } else schnitt = schnitt * .8 + a * .2;
+      menge += a; spitze = Math.max(spitze, a);
       if (zug >= 0) {
         halt(); const hin = Math.sign(orte[zug] - zugY); const nach = neu ? zugNach(r === hin ? orte[zug] : zugY, r) : -1;
         if (nach >= 0) ziehen(nach, r); return;
@@ -278,10 +271,9 @@ export default function Film() {
       if (!innen(y) && zielNr < 0) {
         wenden(r); if (halte.length < 2) return;
         const rand = r > 0 ? 0 : halte.length - 1; const bis = (halte[rand][0] - y) * r;
-        if (bis > 0 && bis <= a + 40) { halt(); stufen = Infinity; fahren(rand); if (r > 0) nachsehen(true); }
+        if (bis > 0 && bis <= a + 40) { halt(); stufen = Infinity; fahren(rand); }
         return;
       }
-      if (zielNr === 0 && r > 0 && ist < halte[0][1] - 1) { stufen = Infinity; halt(); nachsehen(); return; } // noch unterwegs zum festen ersten Haltepunkt: Diese Bewegung endet dort
       if (neu) {
         const ort = zielNr < 0 ? y : r === richtung ? halte[zielNr][0] : umrechnen(halte, ist, 1);
         const nach = naechster(ort, r);
@@ -302,16 +294,13 @@ export default function Film() {
       const amFinger = performance.now() - letztesRad > 2000; const drueber = amFinger ? orte.map((o, i) => i).filter(i => i > 0 && (orte[i] - anfang) * richtung > 2 && (y - orte[i]) * richtung > 0) : [];
       if (drueber.length && zugNach(y, richtung) >= 0) { const i = richtung > 0 ? drueber[0] : drueber[drueber.length - 1]; ziehen(i, -richtung); return; }
       const nachZug = zugNach(y, richtung); if (nachZug >= 0) { ziehen(nachZug, richtung); return; }
-      // Aufgehört zu scrollen, während die Überschrift läuft: Sie bleibt in der Bildmitte stehen. Stand sie dort schon oder ist sie fast hinaus, geht es in Scrollrichtung weiter.
-      if (halte.length && (zielNr === 0 && richtung > 0 || zielNr < 0 && y > auftaktY - 90 * vh && y < halte[0][0] - 2)) {
-        const m = mitte(); const ort = Math.round(umrechnen(punkte, m, 1));
-        if (zielNr < 0 && Math.abs(y - ort) <= 2 && Math.abs(ist - m) < 1) return;
-        if (!weiter && (ist - m) * richtung < 11) { freigeben(); rast = null; versatz = 0; hoehe = ort; ruheY = ort; ruheSeit = performance.now(); window.scrollTo({ top: ort, behavior: 'instant' }); wecken(); }
-        else if (richtung > 0) { if (zielNr < 0) fahren(0); } else window.scrollTo({ top: auftaktY - 100 * vh, behavior: 'smooth' });
-        return;
-      }
       if (innen(y)) { const nach = naechster(y, richtung); if (nach >= 0 && !halte.some(h => Math.abs(h[0] - y) <= 2)) fahren(nach); return; }
-      const ziel = zielbild(); const naechste = RUHE.filter(n => (n - ziel) * richtung > 0 && Math.abs(n - ziel) <= AUSLAUF);
+      // Nur den Film auslaufen lassen. Die Seite bleibt dort, wo die Geste endet.
+      const ziel = zielbild();
+      if (richtung > 0 && ziel > DURCHLAUF[0] && ziel < mitte()) {
+        rast = mitte(); wecken(); return;
+      }
+      const naechste = RUHE.filter(n => (n - ziel) * richtung > 0 && Math.abs(n - ziel) <= AUSLAUF);
       if (naechste.length) { rast = richtung > 0 ? naechste[0] : naechste[naechste.length - 1]; wecken(); }
     };
     const scrollen = () => {
@@ -323,17 +312,17 @@ export default function Film() {
       if (amRad && !satz && orte.length && vorher > orte[3] + 2 && y < orte[3]) { ziehen(3, -1); return; }
       // Schwung, den der Browser nicht mehr abgeben kann, darf die Seite nicht vom Haltepunkt schieben.
       if (haltNr >= 0) { const fest = halte[haltNr][0]; if (Math.abs(y - fest) <= 1) { texte(); return; } if (amRad && !satz) { hoehe = fest; window.scrollTo({ top: fest, behavior: 'instant' }); return; } haltNr = -1; }
-      if (ruheY >= 0) { if (Math.abs(y - ruheY) <= 1) { texte(); return; } if (amRad && !satz) { hoehe = ruheY; window.scrollTo({ top: ruheY, behavior: 'instant' }); return; } ruheY = -1; }
       // Mit dem Rad über den ersten oder letzten Haltepunkt gefahren: dort anhalten.
-      if (amRad && halte.length > 1) { const nr = sprung > 0 ? 0 : halte.length - 1; const rand = halte[nr][0]; if ((vorher - rand) * sprung < 0 && (y - rand) * sprung > 0 && Math.abs(vorher - rand) > 2) { stufen = Infinity; soll = rand; fahren(nr); versatzY = 0; if (sprung > 0) nachsehen(true); return; } }
+      if (amRad && halte.length > 1) { const nr = sprung > 0 ? 0 : halte.length - 1; const rand = halte[nr][0]; if ((vorher - rand) * sprung < 0 && (y - rand) * sprung > 0 && Math.abs(vorher - rand) > 2) { stufen = Infinity; soll = rand; fahren(nr); versatzY = 0; return; } }
       // Ein Satz über mehr als anderthalb Bildschirme ist kein Scrollen (z. B. „Zurück“): gleich dort weitermachen.
-      if (satz) { textSprung = true; versatz = 0; weiter = false; ist = zielbild(); schwung = 0; rast = null; richtung = sprung > 0 ? 1 : -1; }
+      if (satz) { textSprung = true; versatz = 0; ist = zielbild(); schwung = 0; rast = null; richtung = sprung > 0 ? 1 : -1; }
       else if (sprung) {
         if (!amRad) wenden(sprung > 0 ? 1 : -1);
         // Nach einer Umkehr finden Film und Seite beim Weiterscrollen wieder zusammen, ohne dass der Film kehrtmacht.
         const lauf = bildBei(y) - bildBei(vorher); versatz = Math.sign(versatz) * Math.max(0, Math.abs(versatz) - Math.abs(lauf) * .5);
       }
-      if (!(ausklang && amRad && y > auftaktY - 90 * vh && y < (halte[0]?.[0] ?? 0))) { clearTimeout(pause); pause = window.setTimeout(auslaufen, innen(y) || zugNach(y, richtung) >= 0 ? 140 : 400); }
+      clearTimeout(pause);
+      pause = window.setTimeout(auslaufen, innen(y) || zugNach(y, richtung) >= 0 ? 140 : 400);
       texte(); wecken();
     };
     messen(); ist = zielbild();
@@ -345,7 +334,7 @@ export default function Film() {
     return () => { cancelAnimationFrame(takt); clearTimeout(pause); groesse.disconnect(); window.removeEventListener('scroll', scrollen); window.removeEventListener('wheel', rad);
       window.removeEventListener('pointerdown', loslassen); window.removeEventListener('keydown', loslassen);
       for (const art of ['touchstart', 'touchend', 'touchcancel'] as const) window.removeEventListener(art, tippen);
-      lager?.schliessen(); gaenge.forEach(e => e.fest.removeAttribute('style')); wurzel.classList.remove('film-an'); szenen.forEach(s => s.classList.remove('an')); durchlauf?.removeAttribute('style'); };
+      profilText?.classList.remove('wartet'); lager?.schliessen(); gaenge.forEach(e => e.fest.removeAttribute('style')); wurzel.classList.remove('film-an'); szenen.forEach(s => s.classList.remove('an')); durchlauf?.removeAttribute('style'); };
   }, []);
   return <div className="film" aria-hidden="true">
     <picture className="film-poster"><source media="(max-aspect-ratio: 1/1)" srcSet={posterHoch} width="720" height="960" /><img src={posterQuer} alt="" width="1920" height="1080" fetchPriority="high" /></picture>

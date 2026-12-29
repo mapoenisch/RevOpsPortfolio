@@ -78,11 +78,17 @@ html:has(.dunkel) body { background: #000; }
 .film-an .auftakt .szene-text { position: fixed; left: var(--gutter); top: 0; max-width: calc(100% - 2 * var(--gutter)); opacity: 0; pointer-events: none; }
 .mit-film .fluss { padding: 60vh var(--gutter) 90px; }
 .mit-film #nachweise { padding-top: 24vh; padding-bottom: 40vh; }
-.mit-film #arbeitsproben { scroll-margin-top: 0; }
+/* Direktsprünge landen ohne Kamerafahrt beim ersten Funnel-Bild. */
+html.film-an { scroll-behavior: auto; }
+.mit-film #arbeitsproben { scroll-margin-top: -130vh; }
 /* Menüziel = Haltepunkt im Film (siehe orte in Film.tsx) */
 .mit-film #demo { scroll-margin-top: calc(80px - clamp(72px, 9vw, 130px)); }
+@media (prefers-reduced-motion: no-preference) {
+  .film-an #profil .szene-text { transition: opacity .32s ease-out; }
+  .film-an #profil .szene-text.wartet:not(:focus-within) { opacity: 0; transition-duration: 0s; }
+}
 .mit-film #profil { scroll-margin-top: calc(-60vh + 68px); }
-.mit-film #kontakt { scroll-margin-top: -320vh; }
+.mit-film #kontakt { scroll-margin-top: -120vh; }
 
 /* Ruhige Fassung: ein Standbild je Szene, normale Höhen. */
 .ruhig .szene, .ruhig .fluss, .ruhig .auftakt { display: flex; align-items: center; min-height: 100vh; padding: 110px var(--gutter) 70px; }

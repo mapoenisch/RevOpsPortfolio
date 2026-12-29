@@ -40,16 +40,16 @@ function useFahrt() {
     if (!c || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     const weiss = document.createElement('div'); weiss.className = 'blende'; document.body.append(weiss);
-    c.animate([{ transform: 'none' }, { transform: 'scale(3.4)' }], { duration: 520, easing: 'cubic-bezier(.6, 0, .9, .4)', fill: 'forwards' });
-    weiss.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }], { duration: 520, fill: 'forwards' }).finished.then(() => {
+    c.animate([{ transform: 'none' }, { transform: 'scale(3.4)' }], { duration: 360, easing: 'cubic-bezier(.6, 0, .9, .4)', fill: 'forwards' });
+    weiss.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }], { duration: 360, fill: 'forwards' }).finished.then(() => {
       navigate(ziel);
-      requestAnimationFrame(() => weiss.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: 'ease-out', fill: 'forwards' }).finished.then(() => weiss.remove()));
+      requestAnimationFrame(() => weiss.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' }).finished.then(() => weiss.remove()));
     });
   };
 }
 
 /* bis: ab hier (in Prozent der Bildschirmhöhe) blendet der Text aus. hoehe: Scrollweg der Szene. */
-const szenenmass = [{ hoehe: 440, bis: 350, bild: 131 }, { hoehe: 365, bis: 285, bild: 190 }, { hoehe: 360, bis: 262, bild: 239 }];
+const szenenmass = [{ hoehe: 360, bis: 270, bild: 131 }, { hoehe: 310, bis: 232, bild: 190 }, { hoehe: 275, bis: 182, bild: 239 }];
 const zusatz: ReactNode[] = [
   <>
     <ol className="funnel-zahlen" aria-label="Sales Funnel 2025 im LeadPilot-Szenario">{funnel.map(s => <li key={s.stage}><strong>{s.value.toLocaleString('de-DE')}</strong> <span>{s.stage}</span></li>)}</ol>
@@ -67,7 +67,7 @@ export default function Start() {
   useEffect(modusPruefen, []);
   return <div className={`start ${film ? 'mit-film' : 'ruhig'}`}>
     {film && <Film />}
-    <section id="einstieg" className="szene an" data-szene data-von="-100" data-bis="205" style={{ '--hoehe': 300 } as React.CSSProperties}>
+    <section id="einstieg" className="szene an" data-szene data-von="-100" data-bis="100" style={{ '--hoehe': 190 } as React.CSSProperties}>
       {!film && <Standbild nr={50} />}
       <div className="szene-fest"><div className="szene-text">
         <h1 tabIndex={-1}><span className="hero-name">Marc Pönisch · B2B-Vertrieb & CRM · {profile.city}</span>Vertrieb kennen. Prozesse weiterdenken.</h1>
@@ -80,7 +80,7 @@ export default function Start() {
       <div className="szene-text"><h2 id="projects-title">Drei Arbeitsproben. Entscheidungen zum Nachprüfen.</h2><p>Umsatz analysieren, Anfragen sauber übergeben und passende Profile priorisieren – mit Umsetzung, Ergebnissen und klar benannten Grenzen.</p></div>
     </section>
 
-    {cases.map((project, i) => <section key={project.slug} id={`szene-${project.slug}`} className="szene" data-szene data-von="-15" data-bis={szenenmass[i].bis} style={{ '--hoehe': szenenmass[i].hoehe } as React.CSSProperties} aria-labelledby={`titel-${project.slug}`}>
+    {cases.map((project, i) => <section key={project.slug} id={`szene-${project.slug}`} className="szene" data-szene data-von="-55" data-bis={szenenmass[i].bis} style={{ '--hoehe': szenenmass[i].hoehe } as React.CSSProperties} aria-labelledby={`titel-${project.slug}`}>
       {!film && <Standbild nr={szenenmass[i].bild} />}
       <div className="szene-fest"><article className="szene-text">
         <p className="szene-art"><span>{project.category}</span><span>{project.status}</span></p>
@@ -133,7 +133,7 @@ export default function Start() {
 
     <LeadPilotTeaser />
 
-    <section id="kontakt" className="szene" data-szene data-von="70" data-bis="9999" style={{ '--hoehe': 420 } as React.CSSProperties}>
+    <section id="kontakt" className="szene" data-szene data-von="30" data-bis="9999" style={{ '--hoehe': 220 } as React.CSSProperties}>
       {!film && <Standbild nr={300} />}
       <div className="szene-fest"><div className="szene-text"><Kontakt /></div></div>
     </section>
