@@ -40,6 +40,15 @@ html:has(.dunkel) body { background: #000; }
 .dunkel .leiste { position: fixed; inset: 0 0 auto; padding-bottom: 14px; background: linear-gradient(#000 15%, rgba(0, 0, 0, .66) 60%, transparent); }
 .dunkel select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23eef2f4' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); }
 
+/* Höheneinheit der Startseite. Suchmaschinen rendern Seiten teils auf einem mehrere tausend
+   Pixel hohen Bildschirm; ohne Obergrenze rutscht die Überschrift dort weit nach unten.
+   Die Grenze steht auch in film/modus.ts, das dort auf die ruhige Fassung schaltet. */
+:root { --vh: 1vh; }
+@media (min-height: 2600px) {
+  :root { --vh: 9px; }
+  .filmschalter { display: none; }
+}
+
 .film, .film-poster, .film-poster img, .film canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; }
 .film { z-index: 0; overflow: hidden; pointer-events: none; background: #000; }
 .film-poster img { object-fit: cover; object-position: 72% 50%; }
@@ -67,20 +76,20 @@ html:has(.dunkel) body { background: #000; }
 .begriffe p { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
 
 /* Mit Film: Jede Szene ist eine lange Strecke, ihr Text bleibt darin stehen. */
-.mit-film .szene { height: calc(var(--hoehe) * 1vh); }
-.mit-film .szene-fest { position: sticky; top: 0; display: flex; align-items: center; min-height: 100vh; padding: 84px var(--gutter) 40px; }
+.mit-film .szene { height: calc(var(--hoehe) * var(--vh)); }
+.mit-film .szene-fest { position: sticky; top: 0; display: flex; align-items: center; min-height: calc(100 * var(--vh)); padding: 84px var(--gutter) 40px; }
 .film-an .szene .szene-text { opacity: 0; transform: translateY(14px); transition: opacity .35s ease, transform .45s var(--ease); pointer-events: none; }
 /* Der feste Rahmen darf keine Klicks auf andere Abschnitte abfangen. */
 .film-an .szene .szene-fest { pointer-events: none; }
 .film-an .szene.an .szene-text, .film-an .szene .szene-text:has(:focus-visible) { opacity: 1; transform: none; pointer-events: auto; }
-.mit-film .auftakt { display: flex; align-items: flex-start; height: 100vh; padding: 32vh var(--gutter) 0; }
+.mit-film .auftakt { display: flex; align-items: flex-start; height: calc(100 * var(--vh)); padding: calc(32 * var(--vh)) var(--gutter) 0; }
 /* Den Durchlauf durchs Bild steuert Film.tsx. */
 .film-an .auftakt .szene-text { position: fixed; left: var(--gutter); top: 0; max-width: calc(100% - 2 * var(--gutter)); opacity: 0; pointer-events: none; }
-.mit-film .fluss { padding: 60vh var(--gutter) 90px; }
-.mit-film #nachweise { padding-top: 24vh; padding-bottom: 40vh; }
+.mit-film .fluss { padding: calc(60 * var(--vh)) var(--gutter) 90px; }
+.mit-film #nachweise { padding-top: calc(24 * var(--vh)); padding-bottom: calc(40 * var(--vh)); }
 /* Direktsprünge landen ohne Kamerafahrt beim ersten Funnel-Bild. */
 html.film-an { scroll-behavior: auto; }
-.mit-film #arbeitsproben { scroll-margin-top: -130vh; }
+.mit-film #arbeitsproben { scroll-margin-top: calc(-130 * var(--vh)); }
 /* Menüziel = Haltepunkt im Film (siehe orte in Film.tsx) */
 .mit-film #demo { scroll-margin-top: calc(80px - clamp(72px, 9vw, 130px)); }
 @media (prefers-reduced-motion: no-preference) {
@@ -95,16 +104,16 @@ html.film-an { scroll-behavior: auto; }
   .film-an #profil .szene-text { transition: opacity .32s ease-out; }
   .film-an #profil .szene-text.wartet:not(:focus-within) { opacity: 0; transition-duration: 0s; }
 }
-.mit-film #profil { scroll-margin-top: calc(-60vh + 68px); }
-.mit-film #kontakt { scroll-margin-top: -120vh; }
+.mit-film #profil { scroll-margin-top: calc(calc(-60 * var(--vh)) + 68px); }
+.mit-film #kontakt { scroll-margin-top: calc(-120 * var(--vh)); }
 
 /* Ruhige Fassung: ein Standbild je Szene, normale Höhen. */
-.ruhig .szene, .ruhig .fluss, .ruhig .auftakt { display: flex; align-items: center; min-height: 100vh; padding: 110px var(--gutter) 70px; }
+.ruhig .szene, .ruhig .fluss, .ruhig .auftakt { display: flex; align-items: center; min-height: calc(100 * var(--vh)); padding: 110px var(--gutter) 70px; }
 .ruhig .auftakt { min-height: 0; }
 .ruhig .fluss { align-items: flex-start; }
 .standbild { position: absolute; inset: 0; z-index: -1; }
 .standbild img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
-.ruhig .fluss .standbild { bottom: auto; height: 100vh; }
+.ruhig .fluss .standbild { bottom: auto; height: calc(100 * var(--vh)); }
 
 .portraet { width: 112px; height: 112px; border-radius: 4px; object-fit: cover; }
 .fluss .large-copy { font-size: 20px; line-height: 1.5; color: var(--ink); }
@@ -172,16 +181,16 @@ html.film-an { scroll-behavior: auto; }
   .mit-film .szene-fest:has(details[open])::before { inset: 0; background: rgba(0, 0, 0, .9); }
   .funnel-zahlen { position: static; display: flex; flex-wrap: wrap; gap: 2px 14px; width: auto; height: auto; clip-path: none; font-size: 15px; color: var(--ink-2); }
   .funnel-zahlen strong { font-weight: 500; color: var(--ink); }
-  .mit-film .fluss { padding: 62vh var(--gutter) 60px; }
+  .mit-film .fluss { padding: calc(62 * var(--vh)) var(--gutter) 60px; }
   .mit-film .fluss .szene-text { position: relative; }
   .mit-film .fluss .szene-text::before { content: ''; position: absolute; inset: -70px calc(var(--gutter) * -1) -110px; z-index: -1; background: linear-gradient(transparent, rgba(0, 0, 0, .86) 90px calc(100% - 110px), transparent); }
-  .mit-film #nachweise { padding-top: 40vh; }
+  .mit-film #nachweise { padding-top: calc(40 * var(--vh)); }
   .ruhig .szene { align-items: flex-end; }
-  .standbild { bottom: auto; height: min(66vh, 133.4vw); }
+  .standbild { bottom: auto; height: min(calc(66 * var(--vh)), 133.4vw); }
   .standbild img { object-position: 50% 50%; }
   .standbild::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 70%, #000 86%); }
-  .ruhig .szene { padding-top: 46vh; }
-  .ruhig .fluss { padding-top: 62vh; }
+  .ruhig .szene { padding-top: calc(46 * var(--vh)); }
+  .ruhig .fluss { padding-top: calc(62 * var(--vh)); }
   .making-of-bilder { grid-template-columns: minmax(0, 1fr); }
 }
 

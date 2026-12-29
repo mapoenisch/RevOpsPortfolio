@@ -101,7 +101,7 @@ function DiagramViewer({ item }: { item: MediaItem }) {
   const [zoom, setZoom] = useState(1);
   const open = () => { setZoom(window.innerWidth < 768 ? 2.5 : 1); dialog.current?.showModal(); requestAnimationFrame(()=>{if(stage.current) { stage.current.scrollTop = 0; stage.current.scrollLeft = Math.max(0,(stage.current.scrollWidth-stage.current.clientWidth)/2); }}); };
   return <div className="diagram-viewer">
-    <figure><button type="button" className="diagram-trigger" onClick={open} aria-label={`${item.caption} vergrößern`}><img src={item.src} alt={item.alt} width={item.width} height={item.height} loading="lazy"/><span><Plus size={17} aria-hidden="true"/>Diagramm vergrößern</span></button><figcaption>{item.caption}</figcaption></figure>
+    <figure><button type="button" className="diagram-trigger" onClick={open} aria-label={`Diagramm vergrößern: ${item.caption}`}><img src={item.src} alt={item.alt} width={item.width} height={item.height} loading="lazy"/><span><Plus size={17} aria-hidden="true"/>Diagramm vergrößern</span></button><figcaption>{item.caption}</figcaption></figure>
     {!!item.description?.length && <details className="diagram-description"><summary>Diagramm als Text <ChevronDown size={16} aria-hidden="true"/></summary><ol>{item.description.map(text=><li key={text}>{text}</li>)}</ol></details>}
     <a className="text-link diagram-download" href={item.src} download>SVG herunterladen <Download size={15} aria-hidden="true"/></a>
     <dialog ref={dialog} className="diagram-dialog" aria-label="Diagramm vergrößert" onClick={event=>{if(event.target===dialog.current)dialog.current.close();}}>

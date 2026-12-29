@@ -15,13 +15,14 @@ const DIST = join(WURZEL, 'dist');
 const BASIS = 'https://marc-poenisch.de';
 
 // Muss mit BESCHREIBUNGEN in src/seo.ts übereinstimmen.
+// krume: Name der Seite in der BreadcrumbList; muss so sichtbar auf der Seite stehen.
 const SEITEN = [
-  { pfad: '/leadpilot', titel: 'LeadPilot-Projektchronik: von der Idee zum CRM · Marc Pönisch', beschreibung: 'Die LeadPilot-Projektchronik: von der Geschäftsidee über Marketing, Unternehmensdaten und Pitch bis zu Dashboard und Designsystem.' },
-  { pfad: '/nachweise', titel: 'Nachweise zu CRM, Vertrieb und KI · Marc Pönisch', beschreibung: 'Qualifikationen und Originalnachweise zu CRM, Vertrieb, Reporting und KI – mit Art des Nachweises und Filterung nach Thema.' },
-  { pfad: '/hinweise', noindex: true, titel: 'Impressum & Hinweise · Marc Pönisch', beschreibung: 'Impressum, Datenschutz und Hinweise zu Beispieldaten, KI-Unterstützung und Nachweisen im Portfolio von Marc Pönisch.' },
-  { pfad: '/cases/leadpilot', titel: 'LeadPilot: CRM-Dashboard und Funnel-Analyse · Marc Pönisch', beschreibung: 'Dashboard-CRM für ein fiktives B2B-SaaS-Unternehmen: Funnel, Lead-Übergabe, Unit Economics und Kundenbindung als Arbeitsprobe.' },
-  { pfad: '/cases/lead-routing', titel: 'Lead-Routing mit n8n und HubSpot · Marc Pönisch', beschreibung: 'Routing-Prototyp: Anfragen prüfen, Dubletten erkennen und genau eine Folgeaufgabe vorbereiten – getestet mit n8n und HubSpot.' },
-  { pfad: '/cases/ki-prospecting', titel: 'KI-Prospecting mit erklärbaren Regeln · Marc Pönisch', beschreibung: 'Priorisierung mit erklärbaren Regeln: 50 synthetische Profile, sechs Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.' },
+  { pfad: '/leadpilot', krume: 'Projektchronik', titel: 'LeadPilot-Projektchronik: von der Idee zum CRM · Marc Pönisch', beschreibung: 'Die LeadPilot-Projektchronik: von der Geschäftsidee über Marketing, Unternehmensdaten und Pitch bis zu Dashboard und Designsystem.' },
+  { pfad: '/nachweise', krume: 'Nachweise', titel: 'Nachweise zu CRM, Vertrieb und KI · Marc Pönisch', beschreibung: 'Qualifikationen und Originalnachweise zu CRM, Vertrieb, Reporting und KI – mit Art des Nachweises und Filterung nach Thema.' },
+  { pfad: '/hinweise', krume: 'Impressum', titel: 'Impressum & Hinweise · Marc Pönisch', beschreibung: 'Impressum, Datenschutz und Hinweise zu Beispieldaten, KI-Unterstützung und Nachweisen im Portfolio von Marc Pönisch.' },
+  { pfad: '/cases/leadpilot', krume: 'LeadPilot', titel: 'LeadPilot: CRM-Dashboard und Funnel-Analyse · Marc Pönisch', beschreibung: 'Dashboard-CRM für ein fiktives B2B-SaaS-Unternehmen: Funnel, Lead-Übergabe, Unit Economics und Kundenbindung als Arbeitsprobe.' },
+  { pfad: '/cases/lead-routing', krume: 'Lead-Routing', titel: 'Lead-Routing mit n8n und HubSpot · Marc Pönisch', beschreibung: 'Routing-Prototyp: Anfragen prüfen, Dubletten erkennen und genau eine Folgeaufgabe vorbereiten – getestet mit n8n und HubSpot.' },
+  { pfad: '/cases/ki-prospecting', krume: 'KI-Prospecting', titel: 'KI-Prospecting mit erklärbaren Regeln · Marc Pönisch', beschreibung: 'Priorisierung mit erklärbaren Regeln: 50 synthetische Profile, sechs Kriterien und ein lokaler KI-Schritt für Kontext und Kontaktentwürfe.' },
 ];
 
 // Die App einmal für Node bauen, damit jede Route als HTML gerendert werden kann.
@@ -105,16 +106,35 @@ function ersatzinhalt() {
     + `<ul>${links.map(([href, text]) => `<li><a href="${esc(href)}">${esc(text)}</a></li>`).join('')}</ul></div></noscript>`;
 }
 
-function mitMeta(html, { titel, beschreibung, url, noindex = false }) {
+function mitMeta(html, { titel, beschreibung, url }) {
   html = ersetze(html, /<title>[^<]*<\/title>/, `<title>${esc(titel)}</title>`);
   html = ersetze(html, /<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(beschreibung)}" />`);
   html = ersetze(html, /<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${esc(url)}" />`);
   html = ersetze(html, /<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${esc(url)}" />`);
   html = ersetze(html, /<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${esc(titel)}" />`);
   html = ersetze(html, /<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(beschreibung)}" />`);
-  // Impressum mit Wohnanschrift: erreichbar, aber nicht im Suchindex (SEO-Leitplanke 2).
-  if (noindex) html = html.replace('</head>', '    <meta name="robots" content="noindex" />\n  </head>');
   return html;
+}
+
+// index.html beschreibt die Startseite als ProfilePage. Unterseiten sind keine Profilseite:
+// Sie nennen die Person und ihren Platz in der Website (die 404-Seite nur die Person).
+const JSON_LD = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/;
+function mitDaten(html, seite) {
+  const { '@context': kontext, mainEntity: person } = JSON.parse(html.match(JSON_LD)?.[1] ?? '{}');
+  if (person?.['@type'] !== 'Person') throw new Error('dist/index.html ohne ProfilePage mit Person');
+  const krumen = seite.krume && {
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Startseite', `${BASIS}/`], [seite.krume, `${BASIS}${seite.pfad}`]]
+      .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+  };
+  const daten = krumen ? { '@context': kontext, '@graph': [krumen, person] } : { '@context': kontext, ...person };
+  const json = JSON.stringify(daten).replaceAll('<', '\\u003c');
+  return html.replace(JSON_LD, () => `<script type="application/ld+json">${json}</script>`);
+}
+
+function pruefeKrume(html, { pfad, krume }) {
+  const sichtbar = html.slice(html.indexOf('<main')).split('</main>')[0].replace(/<[^>]*>/g, ' ');
+  if (krume && !sichtbar.includes(krume)) throw new Error(`Name der BreadcrumbList nicht sichtbar: ${pfad} (${krume})`);
 }
 
 // Startseite: Titel und Beschreibung stehen bereits in index.html.
@@ -125,7 +145,9 @@ console.log('geschrieben: dist/index.html');
 for (const seite of SEITEN) {
   const datei = join(DIST, `${seite.pfad.slice(1)}.html`);
   mkdirSync(dirname(datei), { recursive: true });
-  writeFileSync(datei, mitInhalt(mitMeta(vorlage, { ...seite, url: `${BASIS}${seite.pfad}` }), seite.pfad));
+  const html = mitInhalt(mitDaten(mitMeta(vorlage, { ...seite, url: `${BASIS}${seite.pfad}` }), seite), seite.pfad);
+  pruefeKrume(html, seite);
+  writeFileSync(datei, html);
   console.log(`geschrieben: dist/${seite.pfad.slice(1)}.html`);
 }
 
@@ -137,5 +159,5 @@ const nichtGefunden = mitMeta(vorlage, {
 })
   .replace(/\s*<link rel="canonical"[^>]*\/?>/, '')
   .replace('</head>', '    <meta name="robots" content="noindex" />\n  </head>');
-writeFileSync(join(DIST, '404.html'), mitInhalt(nichtGefunden, '/404'));
+writeFileSync(join(DIST, '404.html'), mitInhalt(mitDaten(nichtGefunden, {}), '/404'));
 console.log('geschrieben: dist/404.html');

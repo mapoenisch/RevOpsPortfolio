@@ -15,7 +15,7 @@ npm run check    # Tests und Build
 - `src/Start.tsx` – Startseite mit den sechs Szenen, echte Texte neben dem Film
 - `src/film/Film.tsx` – verbindet Scrollposition und Filmbild (Tabelle `WEG`), Zahlen an den Blöcken
 - `src/film/lager.ts` – lädt die Filmpakete und hält nur die nächsten Bilder entpackt
-- `src/film/modus.ts` – Film oder ruhige Fassung (Schalter, reduzierte Bewegung, Datensparen)
+- `src/film/modus.ts` – Film oder ruhige Fassung (Schalter, reduzierte Bewegung, Datensparen, extrem hohe Bildschirme)
 - `src/film/MakingOf.tsx`, `making-of.json` – aufklappbares Making-of mit den Zahlen
 - `src/film/pakete/`, `standbilder/` – fertig verpackte Filmbilder, erzeugt durch `scripts/film-packen.mjs`
 - `src/App.tsx` – Case-Seiten, Nachweise, Hinweise (hell und ruhig)
